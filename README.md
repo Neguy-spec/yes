@@ -45,6 +45,23 @@ bundle version.
 The IPA is **unsigned** — sideload it with AltStore, Sideloadly, or add your
 own signing step to the workflow before distributing it.
 
+## Auto-release flow (CodeMagic → Actions → Release)
+
+1. Add a CodeMagic secret called `GITHUB_TOKEN`. Use a GitHub personal access
+   token with `repo` scope (a fine-grained token with Contents read/write also
+   works). A PAT is required so the push from CodeMagic triggers Actions.
+2. After each build, CodeMagic force-adds `Test App.ipa` and its checksum and
+   pushes a `nightly ipa ...` commit to `main`.
+3. That push runs `.github/workflows/release.yml`, which creates a
+   `nightly-<run>-<attempt>` GitHub Release with the IPA attached and rewrites
+   `apps.json` with the new download URL, size, and version date.
+4. Add this URL as a source in AltStore/Sideloadly:
+
+   `https://raw.githubusercontent.com/Neguy-spec/yes/main/apps.json`
+
+You can also run the Actions workflow manually with **workflow_dispatch**.
+The IPA is still unsigned, so AltStore/Sideloadly will sign it on install.
+
 ## Local build
 
 ```bash
