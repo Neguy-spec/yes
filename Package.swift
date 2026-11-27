@@ -9,6 +9,7 @@ let package = Package(
     products: [
         .executable(name: "Test App", targets: ["App"]),
     ],
+
     targets: [
         .executableTarget(
             name: "App",
@@ -18,5 +19,8 @@ let package = Package(
                 .copy("Info.plist")
             ]
         )
-    ]
+    ],
+    // SwiftUI/SceneKit code uses iOS 15-era APIs; Swift 5 mode keeps the
+    // main-actor warnings from becoming errors on newer toolchains.
+    swiftLanguageVersions: [.v5]
 )

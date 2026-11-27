@@ -8,46 +8,81 @@ cd "$SCRIPT_DIR"
 echo "Starting build_ipa.sh in $(pwd)"
 echo "Repo root is $REPO_ROOT"
 
-APP_NAME="rahhhhhh"
-IPA_NAME="rahhhhhh_Nightly.ipa"
+APP_NAME="Test App"
+IPA_NAME="${APP_NAME}.ipa"
 
-mkdir -p output/Payload/${APP_NAME}.app
+# Built against the newest installed iOS SDK, so the binary runs on iOS 27+
+# while still supporting older devices. Set MIN_IOS_VERSION=27.0 in CodeMagic
+# (or in your shell) if you want to require iOS 27+ instead.
+MIN_IOS_VERSION="${MIN_IOS_VERSION:-15.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-1}"
+
+rm -rf output
+mkdir -p "output/Payload/${APP_NAME}.app"
 
 SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)
+SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)
 if [ -z "$SDK_PATH" ]; then
   echo "xcrun not available or Xcode not installed. Exiting." >&2
   exit 1
 fi
 
 FRAMEWORKS_PATH="$SDK_PATH/System/Library/Frameworks"
-echo "SDK_PATH=$SDK_PATH"
+echo "SDK_PATH=$SDK_PATH (iOS SDK ${SDK_VERSION:-unknown})"
+echo "Deployment target: iOS ${MIN_IOS_VERSION} (build ${BUILD_NUMBER})"
 
-SOURCE_FILE="rahhh.swift"
-if [ ! -f "$SOURCE_FILE" ]; then
-  echo "Source file $SOURCE_FILE not found in working directory $(pwd)" >&2
-  ls -la
+# Compile every Swift source in FILES, not just the @main entry point.
+shopt -s nullglob
+SOURCE_FILES=(*.swift)
+shopt -u nullglob
+
+if [ "${#SOURCE_FILES[@]}" -eq 0 ]; then
+  echo "No .swift sources found in $SCRIPT_DIR" >&2
   exit 1
 fi
 
-# Compile binary named rahhhhhh
-swiftc -sdk "$SDK_PATH" \
-       -target arm64-apple-ios15.0 \
-       -F "$FRAMEWORKS_PATH" \
-       -parse-as-library \
-       -O -o output/Payload/${Test App}.app/${APP_NAME} \
-       "$SOURCE_FILE"
+MAIN_COUNT=$((grep -lE '^[[:space:]]*@main' "${SOURCE_FILES[@]}" || true) | wc -l | tr -d ' ')
+if [ "$MAIN_COUNT" -ne 1 ]; then
+  echo "Expected exactly one @main entry point, found $MAIN_COUNT" >&2
+  exit 1
+fi
 
-# Copy Info.plist
+echo "Compiling ${#SOURCE_FILES[@]} Swift files:"
+printf '  %s\n' "${SOURCE_FILES[@]}"
+
+swiftc -sdk "$SDK_PATH" \
+       -target "arm64-apple-ios${MIN_IOS_VERSION}" \
+       -F "$FRAMEWORKS_PATH" \
+       -swift-version 5 \
+       -parse-as-library \
+       -O \
+       -o "output/Payload/${APP_NAME}.app/${APP_NAME}" \
+       "${SOURCE_FILES[@]}"
+
+# Copy Info.plist and keep its deployment version/build number in sync with the binary.
+PLIST_SRC=""
 if [ -f Info.plist ]; then
-  cp Info.plist output/Payload/${Test App}.app/Info.plist
+  PLIST_SRC="Info.plist"
+elif [ -f info.plist ]; then
+  PLIST_SRC="info.plist"
 else
   echo "Info.plist not found in working directory" >&2
   exit 1
 fi
 
+TARGET_PLIST="output/Payload/${APP_NAME}.app/Info.plist"
+cp "$PLIST_SRC" "$TARGET_PLIST"
+if command -v plutil >/dev/null 2>&1; then
+  plutil -replace MinimumOSVersion -string "$MIN_IOS_VERSION" "$TARGET_PLIST"
+  plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$TARGET_PLIST"
+  plutil -lint "$TARGET_PLIST"
+else
+  echo "plutil unavailable; Info.plist values were not synchronized" >&2
+fi
+
 # Package IPA
 cd output
-zip -qy1r Test App.ipa Payload
+zip -qy1r "$IPA_NAME" Payload
 cd ..
 
 # Move IPA to script directory

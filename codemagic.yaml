@@ -6,6 +6,10 @@ workflows:
     working_directory: .
     environment:
       xcode: latest
+      vars:
+        # Built with the newest SDK: 15.0 supports iOS 15 through 27+.
+        # Change to 27.0 if you want the IPA to require iOS 27 or newer.
+        MIN_IOS_VERSION: "15.0"
 
     triggering:
       events:
@@ -17,8 +21,8 @@ workflows:
       - name: clean em up
         script: |
           set -euo pipefail
-          rm -rf FILES/output Test App.ipa Test App.ipa.sha256
-          mkdir -p FILES/output/Payload/rahhhhhh.app
+          rm -rf FILES/output "Test App.ipa" "Test App.ipa.sha256" "FILES/Test App.ipa" "FILES/Test App.ipa.sha256"
+          mkdir -p "FILES/output/Payload/Test App.app"
 
       - name: compiling
         script: |
@@ -26,16 +30,20 @@ workflows:
           chmod +x FILES/build_ipa.sh
           bash FILES/build_ipa.sh
 
-      - name: (useless but used to be useful part)
+      - name: build info
         script: |
           set -euo pipefail
           echo "PWD: $(pwd)"
+          echo "Deployment target: iOS ${MIN_IOS_VERSION:-15.0}"
+          echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "Swift sources:"
+          ls -1 FILES/*.swift
           ls -la
-          ls -la FILES || true
           ls -la FILES/output || true
+          (unzip -l "Test App.ipa" | head -30) || true
 
     artifacts:
-      - Test App.ipa
-      - Test App.sha256
+      - "Test App.ipa"
+      - "Test App.ipa.sha256"
       - FILES/output/*.ipa
       - FILES/output/*.sha256

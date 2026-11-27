@@ -1,0 +1,40 @@
+import SwiftUI
+
+struct HomeView: View {
+    private enum Tab: Hashable {
+        case learn
+        case practice
+        case reference
+        case memorize
+    }
+
+    @State private var selection: Tab = .learn
+
+    var body: some View {
+        TabView(selection: $selection) {
+            LearnView()
+                .tabItem {
+                    Label("Learn", systemImage: "book.fill")
+                }
+                .tag(Tab.learn)
+
+            PracticeView()
+                .tabItem {
+                    Label("Practice", systemImage: "cube.fill")
+                }
+                .tag(Tab.practice)
+
+            CFOPReferenceView()
+                .tabItem {
+                    Label("Reference", systemImage: "list.bullet.rectangle")
+                }
+                .tag(Tab.reference)
+
+            DrillzView()
+                .tabItem {
+                    Label("Memorize", systemImage: "doc.on.doc")
+                }
+                .tag(Tab.memorize)
+        }
+    }
+}
