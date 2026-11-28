@@ -92,6 +92,8 @@ INFO_PLIST = '''<?xml version="1.0" encoding="UTF-8"?>
   </array>
   <key>UILaunchScreen</key>
   <dict/>
+  <key>NSMotionUsageDescription</key>
+  <string>Shake for 10 seconds to unlock the secret chess lab.</string>
   <key>UIApplicationSceneManifest</key>
   <dict>
     <key>UIApplicationSupportsMultipleScenes</key>
