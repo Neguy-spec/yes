@@ -85,13 +85,13 @@ jobs:
               os.environ["REPO"], os.environ["TAG"], urllib.parse.quote(ipa_name)
           )
           source = {
-              "name": "Test App Stable Source",
+              "name": "cubething app stable source",
               "identifier": "com.neguyspec.testapp.stable.source",
               "website": "https://github.com/" + os.environ["REPO"],
-              "description": "stable CFOP cube trainer builds",
+              "description": "teaches things",
               "apps": [
                   {
-                      "name": "Test App",
+                      "name": "cubething app",
                       "bundleIdentifier": "com.neguyspec.TestApp",
                       "developerName": "Neguy-spec",
                       "version": os.environ["VERSION"],
