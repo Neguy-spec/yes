@@ -542,6 +542,24 @@ struct LessonDetailView: View {
         }
     }
 
+    private var completeFingertrickCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Complete Fingertrick Script", systemImage: "hand.raised.fingers.spread.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.purple)
+
+            Text(activeLesson.completeFingertrickScript)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.purple.opacity(0.09))
+        .cornerRadius(16)
+    }
+
     @ViewBuilder
     private var zbWalkthroughSection: some View {
         if let walkthrough = ZBWalkthroughStore.walkthrough(for: lesson.id) {
