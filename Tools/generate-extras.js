@@ -136,7 +136,7 @@ existingLessons.forEach((lesson) => {
     const entry = ctx.PLL[pllKey[1].toUpperCase()] || ctx.PLL[pllKey[1]];
     if (entry) pool = alternatives(Array.isArray(entry) ? entry[0] : entry);
   }
-  addOptions(lesson.id, pool || [lesson.algorithm], 'Curriculum');
+  addOptions(lesson.id, pool || [], 'Curriculum', lesson.algorithm);
 });
 
 const collLessons = [];
@@ -156,7 +156,7 @@ for (const [familyKey, cases] of Object.entries(ctx.COLL)) {
       whyItWorks: 'One corner-permutation algorithm solves the corners without disturbing edge orientation, so it bridges 2-Look OLL into full OLL and ZBLL.',
       alternativeComparison: algs.length + ' source algorithms for this COLL case. The shortest route is selected first.'
     });
-    addOptions(id, algs, 'Alg Trainer COLL');
+    addOptions(id, algs, 'Alg Trainer COLL', algorithm);
     collNumber += 1;
   });
 }
