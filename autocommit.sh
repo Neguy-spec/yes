@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 if [ -z "${AUTOCOMMIT_LOCKED:-}" ]; then
   exec 9>"/tmp/codespace-autocommit.lock"
   flock -x 9
   export AUTOCOMMIT_LOCKED=1
-  exec "$0" "$@"
+  exec "$SCRIPT_DIR/autocommit.sh" "$@"
 fi
 
-cd "$(dirname "$0")"
+cd "$SCRIPT_DIR"
 
 PUSH=0
 if [ "${1:-}" = "--push" ]; then
