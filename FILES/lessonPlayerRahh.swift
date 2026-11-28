@@ -161,7 +161,7 @@ struct LessonDetailView: View {
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                         .frame(width: 52, height: 52)
-                        .background(handColor(advice.hand))
+                        .background(TrainerTheme.handColor(advice.hand))
                         .cornerRadius(14)
                     Text(advice.finger.rawValue)
                         .font(.caption2.weight(.semibold))
@@ -369,8 +369,8 @@ struct LessonDetailView: View {
                             Text(move.notation)
                                 .font(.system(size: 15, weight: .bold, design: .rounded))
                                 .frame(width: 34, height: 28)
-                                .background(handColor(advice.hand).opacity(0.16))
-                                .foregroundColor(handColor(advice.hand))
+                                .background(TrainerTheme.handColor(advice.hand).opacity(0.16))
+                                .foregroundColor(TrainerTheme.handColor(advice.hand))
                                 .cornerRadius(7)
 
                             VStack(alignment: .leading, spacing: 1) {
