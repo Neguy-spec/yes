@@ -488,6 +488,7 @@ struct ChessLabView: View {
     private enum Section: String, CaseIterable, Identifiable {
         case analysis
         case openings
+        case middlegame
         case roadmap
         case bots
 
@@ -497,6 +498,7 @@ struct ChessLabView: View {
             switch self {
             case .analysis: return "Analysis"
             case .openings: return "Openings"
+            case .middlegame: return "Middlegame"
             case .roadmap: return "After Lessons"
             case .bots: return "Bots"
             }
@@ -505,6 +507,7 @@ struct ChessLabView: View {
 
     @State private var section: Section = .openings
     @State private var family: ChessFamily = .openGames
+    @State private var middleTheme: ChessMiddleTheme = .pawnStructure
     @State private var query: String = ""
 
     private var openings: [ChessOpening] {
@@ -534,6 +537,7 @@ struct ChessLabView: View {
                     switch section {
                     case .analysis: ChessAnalysisView()
                     case .openings: openingsSection
+                    case .middlegame: middlegameSection
                     case .roadmap: roadmapSection
                     case .bots: botsSection
                     }
