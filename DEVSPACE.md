@@ -40,6 +40,22 @@ When a build fails, `scripts/safe-build.sh` writes the log to `.build-fix/logs/`
 
 Semantic problems are reported instead of guessed. Original files are copied to `.build-fix/backup/` before any edit.
 
+## iOS support
+
+`Package.swift` declares `.iOS(.v15)` as the **minimum** deployment target and uses Swift tools 6.4 with Swift 5 language mode. SwiftPM has no "maximum iOS" setting: one minimum version means the app runs on iOS 15 through the newest Xcode SDK, including iOS 27. `FILES/Info.plist` carries the same `MinimumOSVersion` of 15.0. CodeMagic uses `xcode: latest`, so each build picks up the current SDK without a manifest change.
+
+## Publishing key
+
+CodeMagic needs a GitHub token to push the built IPAs back to `main`; GitHub Actions then creates the releases and rewrites `apps.json` with its own built-in token.
+
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Name it `codemagic-ipa-publish`, set resource owner `Neguy-spec`, and select only the `yes` repository.
+3. Under **Repository permissions**, set **Contents: Read and write**. Metadata stays read-only. No other permission is required.
+4. Generate the token and copy it once. A classic token works too, but needs the `repo` scope.
+5. In CodeMagic, open the app → **Environment variables** → add `GITHUB_TOKEN` as a **secret** variable and paste the token there. Never put it in a file, workflow, or chat.
+
+Nightly builds push on every commit to `main`. Stable builds push when you create and push a `v*` tag, for example `git tag v1.0.0 && git push origin v1.0.0`. In the GitHub repo, check **Settings → Actions → General → Workflow permissions** is **Read and write** if your organisation restricts the default token.
+
 ## Install on a device
 
 Add these sources in AltStore or Sideloadly:
