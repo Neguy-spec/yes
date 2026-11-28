@@ -571,7 +571,7 @@ struct ChessLabView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Secret lab unlocked")
                         .font(.headline)
-                    Text("Permanent unlock. The shake will not be needed again.")
+                    Text("Unlocked by shaking the phone for 10 seconds. Permanent unlock; the shake will not be needed again.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
