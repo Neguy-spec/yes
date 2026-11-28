@@ -325,11 +325,4 @@ struct PracticeView: View {
         controller.applySandboxMove(move.inverted)
     }
 
-    private func handColor(_ hand: FingerHand) -> Color {
-        switch hand {
-        case .right: return .blue
-        case .left: return .purple
-        case .both: return .orange
-        }
-    }
 }
