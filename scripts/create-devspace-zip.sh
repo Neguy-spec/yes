@@ -288,7 +288,9 @@ make fix
 
 - CodeMagic `nightly-build-ios` runs on pushes to `main`
 - CodeMagic `stable-build-ios` runs on `v*` tags
-- GitHub Actions `release.yml` publishes IPAs and rewrites `apps.json`
+- IPAs are named `cubething<short-sha>.ipa`, with matching `.ipa.sha256`
+- Nightly is served from `raw.githubusercontent.com`; only stable gets a GitHub release
+- GitHub Actions `release.yml` publishes the stable IPA and rewrites `stable/apps.json`
 - Set `GITHUB_TOKEN` as a CodeMagic secret to enable publishing
 - Use a fine-grained GitHub token with **Contents: Read and write** on this repo; a classic token needs `repo`
 - Nightly pushes on commits to `main`; stable pushes on `v*` tags

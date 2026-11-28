@@ -54,7 +54,7 @@ CodeMagic needs a GitHub token to push the built IPAs back to `main`. Artifacts 
 4. Generate the token and copy it once. A classic token works too, but needs the `repo` scope.
 5. In CodeMagic, open the app → **Environment variables** → add `GITHUB_TOKEN` as a **secret** variable and paste the token there. Never put it in a file, workflow, or chat.
 
-Nightly builds push on every commit to `main`. Stable builds push when you create and push a `v*` tag, for example `git tag v1.0.0 && git push origin v1.0.0`. In the GitHub repo, check **Settings → Actions → General → Workflow permissions** is **Read and write** if your organisation restricts the default token.
+Nightly builds push on every commit to `main`. Stable builds push when you create and push a `v*` tag, for example `git tag v1.0.0 && git push origin v1.0.0`. Pushing a stable IPA triggers `release.yml`, which creates the only GitHub release and rewrites `stable/apps.json`. In the GitHub repo, check **Settings → Actions → General → Workflow permissions** is **Read and write** if your organisation restricts the default token.
 
 ## Install on a device
 
