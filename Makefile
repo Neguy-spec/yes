@@ -14,6 +14,8 @@ help:
 	@echo "  make clean      Remove generated artifacts"
 	@echo "  make ci         check + build both variants"
 	@echo "  make zip        Rebuild ultimate-devspace.zip"
+	@echo "  make fix        Apply repairs from the last failed build log"
+	@echo "  make safe-build Build with automatic failure repair and retry"
 
 parse:
 	swiftc -parse FILES/*.swift
