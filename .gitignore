@@ -13,6 +13,8 @@ playground.xcworkspace
 .build/
 .build-fix/
 .vscode/
+__pycache__/
+*.pyc
 FILES/output/
 
 Carthage/Build/
