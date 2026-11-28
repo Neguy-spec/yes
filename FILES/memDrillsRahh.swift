@@ -269,14 +269,23 @@ struct DrillzView: View {
             missed.insert(card.id)
             streak = 0
         }
-        knownRaw = known.sorted().joined(separator: ",")
-        missedRaw = missed.sorted().joined(separator: ",")
+        knownRaw = LessonProgress.encodeIDs(known)
+        missedRaw = LessonProgress.encodeIDs(missed)
     }
 
     private func advance() {
         index = min(index + 1, cards.count)
         revealed = false
         picked = nil
+        buildOptions()
+    }
+
+    private func buildOptions() {
+        guard let card = current else {
+            options = []
+            return
+        }
+        options = MemCards.options(for: card, from: MemCards.all)
     }
 
     private func restart() {
@@ -285,8 +294,6 @@ struct DrillzView: View {
         index = 0
         revealed = false
         picked = nil
-        if let card = current {
-            options = MemCards.options(for: card, from: MemCards.all)
-        }
+        buildOptions()
     }
 }
