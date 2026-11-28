@@ -66,6 +66,10 @@ struct ChessAnalysisView: View {
                     Label("Sample", systemImage: "sparkles")
                         .font(.caption2.weight(.bold))
                 }
+                Button(action: { pastePGN() }) {
+                    Label("Paste", systemImage: "arrow.down.doc")
+                        .font(.caption2.weight(.bold))
+                }
                 Button(action: { copyPGN() }) {
                     Label(copied ? "Copied" : "Copy PGN", systemImage: copied ? "checkmark.circle.fill" : "doc.on.doc")
                         .font(.caption2.weight(.bold))
