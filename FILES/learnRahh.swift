@@ -66,10 +66,28 @@ struct LearnView: View {
     }
 
     private var coverageCard: some View {
-        HStack(spacing: 10) {
-            coveragePill(title: "F2L", value: "41 cases", color: .blue, icon: "square.grid.2x2.fill")
-            coveragePill(title: "OLL", value: "57 cases", color: .orange, icon: "sun.max.fill")
-            coveragePill(title: "PLL", value: "21 cases", color: .purple, icon: "arrow.triangle.2.circlepath")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                coveragePill(title: "F2L", value: "41", color: TrainerTheme.categoryColor(.fullF2L), icon: "square.grid.2x2.fill")
+                coveragePill(title: "OLL", value: "57", color: TrainerTheme.categoryColor(.fullOLL), icon: "sun.max.fill")
+                coveragePill(title: "PLL", value: "21", color: TrainerTheme.categoryColor(.fullPLL), icon: "arrow.triangle.2.circlepath")
+                coveragePill(title: "ZBLL", value: "12", color: TrainerTheme.categoryColor(.zbll), icon: "cube.transparent")
+            }
+            if let lesson = nextLesson {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .foregroundColor(.accentColor)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Next up")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                        Text(lesson.title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                }
+            }
         }
     }
 
