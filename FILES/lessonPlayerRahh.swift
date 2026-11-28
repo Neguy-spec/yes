@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct LessonDetailView: View {
     let lesson: CubeLesson
