@@ -859,3 +859,64 @@ struct ChessOpeningDetailView: View {
         .cornerRadius(15)
     }
 }
+
+struct ChessMiddlegameDetailView: View {
+    let plan: ChessMiddlegamePlan
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Image(systemName: plan.theme.icon)
+                            .foregroundColor(plan.theme.color)
+                        Text(plan.theme.title)
+                            .font(.caption.weight(.bold))
+                            .foregroundColor(plan.theme.color)
+                    }
+                    Text(plan.title)
+                        .font(.title3.weight(.bold))
+                    Text(plan.trigger)
+                        .font(.caption.monospaced().weight(.semibold))
+                        .foregroundColor(.accentColor)
+                    Text(plan.shape)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+
+                middleBlock(title: "Position Read", icon: "eye.fill", color: .blue, lines: [plan.shape])
+                middleBlock(title: "Main Plan", icon: "target", color: .green, lines: [plan.plan])
+                middleBlock(title: "Candidate Moves", icon: "arrow.branch", color: .purple, lines: plan.candidates)
+                middleBlock(title: "Drill", icon: "repeat", color: .orange, lines: [plan.drill])
+                middleBlock(title: "Trap to Avoid", icon: "exclamationmark.triangle.fill", color: .red, lines: [plan.trap])
+            }
+            .padding()
+        }
+        .navigationTitle(plan.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func middleBlock(title: String, icon: String, color: Color, lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: icon)
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(color)
+            ForEach(lines, id: \.self) { line in
+                HStack(alignment: .top, spacing: 8) {
+                    Circle()
+                        .fill(color)
+                        .frame(width: 5, height: 5)
+                        .padding(.top, 6)
+                    Text(line)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(15)
+    }
+}
