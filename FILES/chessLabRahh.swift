@@ -532,7 +532,7 @@ struct ChessLabView: View {
                             Text(option.title).tag(option)
                         }
                     }
-                    .pickerStyle(.segmented)
+                    .pickerStyle(.menu)
 
                     switch section {
                     case .analysis: ChessAnalysisView()
