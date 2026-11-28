@@ -47,6 +47,12 @@ struct HomeView: View {
                 }
                 .tag(Tab.memorize)
 
+            ZBAcademyView()
+                .tabItem {
+                    Label("ZB Lab", systemImage: "bolt.horizontal.circle.fill")
+                }
+                .tag(Tab.zb)
+
             if chessUnlocked {
                 ChessLabView()
                     .tabItem {

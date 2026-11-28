@@ -28,6 +28,7 @@ struct LessonDetailView: View {
                 algorithmStripCard
                 playbackControlsCard
                 coachingDetailsSection
+                zbWalkthroughSection
                 completeBar
             }
             .padding()
