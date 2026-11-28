@@ -8,7 +8,7 @@ echo "Setting up CFOP dev space in $REPO_ROOT"
 
 bash scripts/install-swift.sh
 
-chmod +x autocommit.sh watch-autocommit.sh FILES/build_ipa.sh scripts/*.sh
+chmod +x autocommit.sh watch-autocommit.sh FILES/build_ipa.sh scripts/*.sh scripts/*.py Tools/*.py
 
 if command -v pgrep >/dev/null 2>&1; then
   if ! pgrep -f 'watch-autocommit.sh' >/dev/null 2>&1; then
