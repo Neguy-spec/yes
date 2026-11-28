@@ -112,14 +112,18 @@ struct ZBAcademyView: View {
         case .f2l:
             cardList(ZBAcademyData.f2lAlternatives)
         case .zbls:
-            cardList(ZBAcademyData.zblsMethod)
+            zblsBrowser
         case .zbll:
             zbllBrowser
         }
     }
 
     private var searchPrompt: String {
-        section == .zbll ? "Search T, U2, sledge, R2, PLL..." : "Search this section"
+        switch section {
+        case .zbls: return "Search set, case, or move..."
+        case .zbll: return "Search T, U2, sledge, R2, PLL..."
+        default: return "Search this section"
+        }
     }
 
     private func cardList(_ cards: [ZBAcademyCard]) -> some View {
