@@ -287,6 +287,9 @@ verify_ipa() {
   actual="$(plutil -extract CFBundleIdentifier raw -o - "$scratch/Info.plist")"
   [ "$actual" = "$bundle" ] || die "bundle ID mismatch: $actual != $bundle"
   unzip -l "$ipa" | grep -q "Payload/$app.app/$app" || die "missing executable in $ipa"
+  if icon="$(plutil -extract CFBundleIconFile raw -o - "$scratch/Info.plist" 2>/dev/null)" && [ -n "$icon" ]; then
+    unzip -l "$ipa" | grep -q "Payload/$app.app/$icon" || die "missing app icon: $icon"
+  fi
   ok "IPA verified: $bundle"
 }
 

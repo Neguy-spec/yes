@@ -1,0 +1,7 @@
+{
+  "name": "Test App Nightly Source",
+  "identifier": "com.neguyspec.testapp.nightly.source",
+  "website": "https://github.com/Neguy-spec/yes",
+  "description": "nightly CFOP cube trainer builds",
+  "apps": []
+}
