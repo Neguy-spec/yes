@@ -75,7 +75,7 @@ struct ChessBotGuide: Identifiable {
 }
 
 enum ChessLabData {
-    static let openings: [ChessOpening] = [
+    static let coreOpenings: [ChessOpening] = [
         ChessOpening(
             id: "italian",
             name: "Italian Game",
