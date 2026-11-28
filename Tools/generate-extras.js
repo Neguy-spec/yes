@@ -229,7 +229,7 @@ pllOrder.forEach((key, index) => {
     whyItWorks: 'Every PLL algorithm is also a ZBLL algorithm once the last-layer edges are oriented.',
     alternativeComparison: algs.length + ' source algorithms for this PLL.'
   });
-  addOptions(id, algs, 'Alg Trainer PLL');
+  addOptions(id, algs, 'Alg Trainer PLL', algs[0]);
 });
 
 const extraLines = [
@@ -295,7 +295,7 @@ optionLines.push('enum AlgorithmAlternativeStore {');
 optionLines.push('    static let byLessonID: [String: [AlgorithmOption]] = [');
 
 for (const target of optionTargets) {
-  const ranked = rankAlternatives(target.algs, null);
+  const ranked = rankAlternatives(target.algs, target.primary);
   if (!ranked.length) continue;
   const entries = ranked.map((algorithm, index) => {
     const label = index === 0 ? 'Shortest · Easy' : index === 1 ? 'Fast Alt' : index === 2 ? 'Balanced' : 'Alt ' + (index + 1);
