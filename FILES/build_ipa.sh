@@ -424,6 +424,18 @@ if not isinstance(capabilities, list):
 if "accelerometer" not in capabilities:
     capabilities.append("accelerometer")
 info["UIRequiredDeviceCapabilities"] = capabilities
+url_types = info.get("CFBundleURLTypes")
+if not isinstance(url_types, list):
+    url_types = []
+if not any(
+    isinstance(entry, dict) and "cubething" in entry.get("CFBundleURLSchemes", [])
+    for entry in url_types
+):
+    url_types.append({
+        "CFBundleURLName": "com.neguyspec.cubething.spotify",
+        "CFBundleURLSchemes": ["cubething"],
+    })
+info["CFBundleURLTypes"] = url_types
 with open(path, "wb") as handle:
     plistlib.dump(info, handle)
 PY
