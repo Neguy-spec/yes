@@ -40,32 +40,96 @@ cp "$ROOT/FILES/AppIcon.png" "$STAGE/FILES/AppIcon.png"
 cat > "$STAGE/FILES/rahhh.swift" <<'SWIFT'
 import SwiftUI
 
+struct Solve: Identifiable {
+    let id = UUID()
+    let seconds: Double
+}
+
+struct ContentView: View {
+    @State private var solves: [Solve] = []
+    @State private var running = false
+    @State private var started = Date()
+
+    private var best: Double? {
+        solves.map(\.seconds).min()
+    }
+
+    private var average: Double? {
+        guard solves.count >= 3 else { return nil }
+        let recent = solves.suffix(3).map(\.seconds)
+        return recent.reduce(0, +) / Double(recent.count)
+    }
+
+    var body: some View {
+        NavigationView {
+            List {
+                Section {
+                    HStack(spacing: 16) {
+                        stat("Best", value: best.map(format) ?? "—")
+                        stat("Ao3", value: average.map(format) ?? "—")
+                        stat("Solves", value: "\(solves.count)")
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section {
+                    Button(running ? "Stop" : "Start solve") {
+                        if running {
+                            solves.insert(Solve(seconds: Date().timeIntervalSince(started)), at: 0)
+                            running = false
+                        } else {
+                            started = Date()
+                            running = true
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                Section("Recent") {
+                    if solves.isEmpty {
+                        Text("No solves yet").foregroundColor(.secondary)
+                    } else {
+                        ForEach(solves.prefix(8)) { solve in
+                            HStack {
+                                Text(format(solve.seconds)).monospaced()
+                                Spacer()
+                                Button("Remove") {
+                                    solves.removeAll { $0.id == solve.id }
+                                }
+                                .buttonStyle(.borderless)
+                                .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Session")
+        }
+        .navigationViewStyle(.stack)
+    }
+
+    private func stat(_ label: String, value: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.headline.monospaced())
+            Text(label)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func format(_ seconds: Double) -> String {
+        String(format: "%.2f", seconds)
+    }
+}
+
 @main
 struct RahhApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-    }
-}
-
-struct ContentView: View {
-    @State private var count = 0
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "cube.fill")
-                .font(.system(size: 72))
-                .foregroundColor(.accentColor)
-            Text("CFOP Dev Space")
-                .font(.largeTitle.bold())
-            Text("Tapped \(count) times")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-            Button("Tap me") { count += 1 }
-                .buttonStyle(.borderedProminent)
-        }
-        .padding()
     }
 }
 SWIFT
