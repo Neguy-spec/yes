@@ -74,7 +74,7 @@ struct CategoryChips: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(selected ? tint : Color(.secondarySystemBackground))
-            .foregroundColor(selected ? .white : .primary)
+            .foregroundColor(selected ? (category.map(TrainerTheme.contrastColor) ?? .white) : .primary)
             .cornerRadius(12)
         }
         .buttonStyle(.plain)
