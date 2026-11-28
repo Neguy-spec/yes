@@ -280,6 +280,150 @@ struct ZBAcademyView: View {
     private var filteredAlgorithms: [ZBLLAlgorithm] {
         ZBLLDatabase.search(searchText, family: selectedFamily)
     }
+
+    private var selectedZBLSset: ZBLSCaseSet? {
+        ZBLSCaseStore.sets.first { $0.number == selectedSetNumber }
+    }
+
+    private var filteredZBLSCases: [ZBLSCase] {
+        ZBLSCaseStore.search(searchText, set: selectedZBLSset)
+    }
+
+    private var zblsBrowser: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("ZBLS Case Library", systemImage: "square.on.circle")
+                    .font(.headline)
+                Text("Group mirrors and inverses into 125 core routes, then drill each concrete case. The finger lead shows the first trigger before you move.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            LazyVStack(spacing: 10) {
+                ForEach(ZBAcademyData.zblsMethod) { card in
+                    NavigationLink(destination: ZBAcademyCardDetailView(card: card)) {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: card.symbol)
+                                .font(.subheadline)
+                                .foregroundColor(.blue)
+                                .frame(width: 22)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(card.title)
+                                    .font(.subheadline.weight(.bold))
+                                Text(card.subtitle)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.blue.opacity(0.08))
+                        .cornerRadius(13)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ZBLSCaseStore.sets) { set in
+                        Button(action: { selectedSetNumber = set.number }) {
+                            VStack(spacing: 2) {
+                                Text("Set \(set.number)")
+                                    .font(.caption2.weight(.bold))
+                                Text("\(set.caseCount)")
+                                    .font(.caption2.monospacedDigit())
+                            }
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 8)
+                            .background(
+                                set.number == selectedSetNumber
+                                    ? Color.blue
+                                    : Color(.tertiarySystemBackground)
+                            )
+                            .foregroundColor(set.number == selectedSetNumber ? .white : .primary)
+                            .cornerRadius(11)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+
+            if let set = selectedZBLSset {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Set \(set.number) · \(set.caseCount) cases")
+                        .font(.subheadline.weight(.bold))
+                    Text(set.focus)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            HStack {
+                Text("Showing \(filteredZBLSCases.count) cases")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text("302 total · 125 grouped")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundColor(.blue)
+                if !searchText.isEmpty {
+                    Button("Clear") { searchText = "" }
+                        .font(.caption.weight(.semibold))
+                }
+            }
+
+            LazyVStack(spacing: 10) {
+                ForEach(filteredZBLSCases) { item in
+                    NavigationLink(destination: ZBLSCaseDetailView(caseItem: item)) {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 9)
+                                    .fill(Color.blue.opacity(0.16))
+                                    .frame(width: 32, height: 32)
+                                Image(systemName: "hand.point.up.left.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.blue)
+                            }
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.title)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(item.algorithm)
+                                    .font(.caption2.monospaced())
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(2)
+                                Text(item.fingerLead)
+                                    .font(.caption2)
+                                    .foregroundColor(.purple)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Text("#\(item.caseNumber)")
+                                .font(.caption.monospacedDigit().weight(.bold))
+                                .foregroundColor(.blue)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color(.secondarySystemBackground))
+                        .cornerRadius(13)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if filteredZBLSCases.isEmpty {
+                    Text("No ZBLS cases match that search.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding()
+                }
+            }
+        }
+    }
 }
 
 struct ZBAcademyCardDetailView: View {
