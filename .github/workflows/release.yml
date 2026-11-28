@@ -95,7 +95,28 @@ jobs:
             test -f "$ipa"
             test -f "$sha"
 
-            meta="$(python3 - "$ipa" <<'PY'
+            expected_sha="$(awk '{print $1}' "$sha")"
+            actual_sha="$(sha256sum "$ipa" | awk '{print $1}')"
+            if [ "$expected_sha" != "$actual_sha" ]; then
+              echo "checksum mismatch for $ipa" >&2
+              exit 1
+            fi
+
+            if [ -f "$dir/build-info.json" ]; then
+              meta="$(python3 - "$dir/build-info.json" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1]) as f:
+              info = json.load(f)
+          print(info["version"])
+          print(info["build"])
+          print(info["size"])
+          PY
+          )"
+            else
+              meta="$(python3 - "$ipa" <<'PY'
+          import os
           import plistlib
           import sys
           import zipfile
@@ -108,10 +129,10 @@ jobs:
                   plist = plistlib.load(f)
           print(plist['CFBundleShortVersionString'])
           print(plist['CFBundleVersion'])
-          import os
           print(os.path.getsize(sys.argv[1]))
           PY
           )"
+            fi
             version="$(echo "$meta" | sed -n '1p')"
             build="$(echo "$meta" | sed -n '2p')"
             size="$(echo "$meta" | sed -n '3p')"
