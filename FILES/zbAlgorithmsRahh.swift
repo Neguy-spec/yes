@@ -651,10 +651,10 @@ enum ZBExplanationEngine {
         return ZBExplanation(
             auf: auf,
             chunks: chunks,
-            familyNote: algorithm.family.recognition,
+            familyNote: familyNote,
             handPlan: handPlan(for: moves),
             trap: trap(for: moves, auf: auf),
-            summary: "\(algorithm.family.focus) Read the case before the first U; execute the chunks without stopping."
+            summary: "\(focus) Read the case before the first U; execute the chunks without stopping."
         )
     }
 
