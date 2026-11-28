@@ -363,7 +363,7 @@ final class SpotifyController: NSObject, ObservableObject, ASWebAuthenticationPr
             if allowed.contains(character) {
                 output.append(character)
             } else {
-                output.append(String(format: "%%%02X", byte))
+                output.append(String(format: "%%%02X", Int(byte)))
             }
         }
         return output
