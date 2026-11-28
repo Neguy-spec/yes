@@ -55,6 +55,10 @@ struct LearnView: View {
                     if selectedCategory == .f2lAlternatives || initialCategoryFilter == .f2lAlternatives {
                         f2lAlternativesExplainerCard
                     }
+                    if selectedCategory == .zbFlow || selectedCategory == .zbls || selectedCategory == .zbll
+                        || initialCategoryFilter == .zbFlow || initialCategoryFilter == .zbls || initialCategoryFilter == .zbll {
+                        zbExplainerCard
+                    }
                     lessonsListSection
                 }
                 .padding()
