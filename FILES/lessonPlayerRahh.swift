@@ -493,7 +493,7 @@ struct LessonDetailView: View {
                 color: .orange,
                 text: lesson.whyItWorks
             )
-            if let alt = lesson.alternativeComparison {
+            if let alt = activeLesson.alternativeComparison {
                 infoBox(
                     title: "Shortcut / Alternative Advantage",
                     icon: "sparkles",
