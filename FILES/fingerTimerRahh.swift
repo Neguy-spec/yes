@@ -113,10 +113,16 @@ struct FingerDrill: Identifiable, Hashable {
 }
 
 struct FingerTimerView: View {
+    private enum Mode: String {
+        case timer
+        case hands
+    }
+
     @StateObject private var controller = CubeSceneController()
     @AppStorage("fingerTimerBestRaw") private var bestRaw: String = "{}"
     @AppStorage("fingerTimerHistoryRaw") private var historyRaw: String = "{}"
 
+    @State private var mode: Mode = .timer
     @State private var drill: FingerDrill = FingerDrill.all[0]
     @State private var step: Int = 0
     @State private var startDate: Date?
