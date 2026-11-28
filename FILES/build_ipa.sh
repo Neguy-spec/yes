@@ -284,6 +284,7 @@ verify_ipa() {
   local scratch="$4"
   local actual
   local icon
+  local listing
 
   [ -f "$ipa" ] || die "missing IPA: $ipa"
   unzip -t "$ipa" >/dev/null || die "corrupt IPA: $ipa"
@@ -292,9 +293,11 @@ verify_ipa() {
   plutil -lint "$scratch/Info.plist" >/dev/null || die "invalid Info.plist in $ipa"
   actual="$(plutil -extract CFBundleIdentifier raw -o - "$scratch/Info.plist")"
   [ "$actual" = "$bundle" ] || die "bundle ID mismatch: $actual != $bundle"
-  unzip -l "$ipa" | grep -q "Payload/$app.app/$app" || die "missing executable in $ipa"
+  listing="$scratch/listing.txt"
+  unzip -l "$ipa" > "$listing" || die "could not list IPA: $ipa"
+  grep -Fq "Payload/$app.app/$app" "$listing" || die "missing executable in $ipa"
   if icon="$(plutil -extract CFBundleIconFile raw -o - "$scratch/Info.plist" 2>/dev/null)" && [ -n "$icon" ]; then
-    unzip -l "$ipa" | grep -q "Payload/$app.app/$icon" || die "missing app icon: $icon"
+    grep -Fq "Payload/$app.app/$icon" "$listing" || die "missing app icon: $icon"
   fi
   ok "IPA verified: $bundle"
 }
