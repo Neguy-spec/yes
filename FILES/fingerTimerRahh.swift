@@ -108,6 +108,78 @@ struct FingerDrill: Identifiable, Hashable {
             focus: "Wide r with the right wrist, then sledgehammer without a regrip.",
             targetTPS: "7–11 TPS",
             mask: .oll
+        ),
+        FingerDrill(
+            id: "sledge-single",
+            title: "Sledgehammer Single ×8",
+            algorithm: "R' F R F' R' F R F' R' F R F' R' F R F' R' F R F' R' F R F' R' F R F' R' F R F'",
+            focus: "Right thumb pushes F and lifts F'. Keep the wrist circular.",
+            targetTPS: "8–12 TPS",
+            mask: .full
+        ),
+        FingerDrill(
+            id: "hedge-single",
+            title: "Hedgeslammer Single ×8",
+            algorithm: "F R' F' R F R' F' R F R' F' R F R' F' R F R' F' R F R' F' R F R' F' R F R' F' R",
+            focus: "Right index pushes F, right thumb lifts F', no cube rotation.",
+            targetTPS: "8–11 TPS",
+            mask: .full
+        ),
+        FingerDrill(
+            id: "left-anti-sune",
+            title: "Left Antisune ×4",
+            algorithm: "L' U' L U' L' U2 L L' U' L U' L' U2 L L' U' L U' L' U2 L L' U' L U' L' U2 L",
+            focus: "Left wrist leads, right index handles U', no y rotation.",
+            targetTPS: "7–10 TPS",
+            mask: .oll
+        ),
+        FingerDrill(
+            id: "headlight-setup",
+            title: "Headlight Setup ×6",
+            algorithm: "F R U R' U' F' F R U R' U' F' F R U R' U' F' F R U R' U' F' F R U R' U' F' F R U R' U' F'",
+            focus: "Thumb-controlled F' after a crisp sexy move.",
+            targetTPS: "8–12 TPS",
+            mask: .oll
+        ),
+        FingerDrill(
+            id: "u-perm-engine",
+            title: "U Perm Engine ×3",
+            algorithm: "M2 U M U2 M' U M2 M2 U M U2 M' U M2 M2 U M U2 M' U M2",
+            focus: "Ring then middle on M, double flick on U2, thumbs anchored.",
+            targetTPS: "8–11 TPS",
+            mask: .full
+        ),
+        FingerDrill(
+            id: "jb-chain",
+            title: "Jb Perm Chain ×3",
+            algorithm: "R U R' F' R U R' U' R' F R2 U' R' R U R' F' R U R' U' R' F R2 U' R' R U R' F' R U R' U' R' F R2 U' R'",
+            focus: "One home grip through the whole chain, thumb owns F'.",
+            targetTPS: "8–11 TPS",
+            mask: .full
+        ),
+        FingerDrill(
+            id: "r2-reload",
+            title: "R2 Reload ×10",
+            algorithm: "R2 U R2 U' R2 U R2 U' R2 U R2 U' R2 U R2 U' R2 U R2 U' R2 U R2 U'",
+            focus: "Single wrist snap R2, no regrip before the next trigger.",
+            targetTPS: "9–13 TPS",
+            mask: .full
+        ),
+        FingerDrill(
+            id: "split-chain",
+            title: "Split Pair Chain ×6",
+            algorithm: "U R U' R' U R U' R' U R U' R' U R U' R' U R U' R' U R U' R'",
+            focus: "Track the corner through each split, close with R'.",
+            targetTPS: "8–12 TPS",
+            mask: .f2l
+        ),
+        FingerDrill(
+            id: "rotation-free-left",
+            title: "Rotation-Free Left ×10",
+            algorithm: "L U L' U L U L' U L U L' U L U L' U L U L' U L U L' U L U L' U L U L' U",
+            focus: "Left wrist mirrors R, right index handles U.",
+            targetTPS: "8–11 TPS",
+            mask: .full
         )
     ]
 }
