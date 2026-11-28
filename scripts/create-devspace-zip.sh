@@ -169,6 +169,8 @@ help:
 	@echo "  make stable   Build stable IPA"
 	@echo "  make verify   Verify existing IPAs"
 	@echo "  make clean    Remove generated artifacts"
+	@echo "  make safe-build Build with auto repair and retry"
+	@echo "  make fix      Repair from the last failed build log"
 
 parse:
 	swiftc -parse FILES/*.swift
@@ -176,13 +178,13 @@ parse:
 check: parse
 
 build:
-	bash FILES/build_ipa.sh --variant all --clean
+	bash scripts/safe-build.sh --variant all --clean
 
 nightly:
-	bash FILES/build_ipa.sh --variant nightly --clean
+	bash scripts/safe-build.sh --variant nightly --clean
 
 stable:
-	bash FILES/build_ipa.sh --variant stable --clean
+	bash scripts/safe-build.sh --variant stable --clean
 
 verify:
 	bash FILES/build_ipa.sh --variant all --verify
