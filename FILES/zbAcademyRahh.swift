@@ -55,8 +55,8 @@ struct ZBAcademyView: View {
                 .foregroundColor(.secondary)
             HStack(spacing: 12) {
                 Label("12 steps", systemImage: "list.number")
-                Label("8 cross drills", systemImage: "circlebadge.fill")
-                Label("8 F2L options", systemImage: "square.grid.2x2.fill")
+                Label("302 ZBLS cases", systemImage: "square.on.circle")
+                Label("493 ZBLL cases", systemImage: "crown.fill")
             }
             .font(.caption.weight(.semibold))
             .foregroundColor(.blue)
@@ -96,7 +96,7 @@ struct ZBAcademyView: View {
         case .f2l:
             return "These are easier F2L alternatives for pairs that are hidden, split, or blocked. Use them to keep the cube frame fixed instead of rotating to comfort."
         case .zbls:
-            return "ZBLS inserts the last pair and orients last-layer edges together. The resulting cross is the gate that allows ZBLL."
+            return "All 302 ZBLS cases are grouped into 41 sets (125 unique algorithms when mirrors and inverses are grouped). Pick a set, open a case, and learn the recognition cue, finger lead, chunks, trap, and replay."
         case .zbll:
             return "Choose a family, search any case, then open it for a chunk-by-chunk explanation, hand plan, trap, and 3D replay."
         }
