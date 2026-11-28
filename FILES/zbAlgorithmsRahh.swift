@@ -538,7 +538,7 @@ enum ZBLLDatabase {
     ]
 
     static func algorithms(in family: ZBLLFamily) -> [ZBLLAlgorithm] {
-        all.filter { $0.id.contains(family.id) || $0.family.id == family.id }
+        all.filter { $0.family.id == family.id }
     }
 
     static func search(_ needle: String, family: ZBLLFamily? = nil) -> [ZBLLAlgorithm] {
