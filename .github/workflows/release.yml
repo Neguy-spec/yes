@@ -98,7 +98,7 @@ jobs:
                       "versionDate": os.environ["DATE"],
                       "size": int(os.environ["SIZE"]),
                       "downloadURL": download,
-                      "localizedDescription": "CFOP 3D Rubik's cube trainer with full OLL, PLL, F2L and fingertricks timer."
+                      "localizedDescription": "teaches things"
                   }
               ]
           }
