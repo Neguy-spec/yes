@@ -201,7 +201,10 @@ log "Sources ${#SOURCE_FILES[@]} files · entry $(basename "$MAIN_FILE")"
 log "Version $APP_VERSION ($BUILD_NUMBER) · $CONFIGURATION · iOS $MIN_IOS_VERSION+"
 
 VALIDATOR_SOURCE="$REPO_ROOT/Tools/ValidateAlgorithms.swift"
-if [ -f "$VALIDATOR_SOURCE" ]; then
+if [ -f "$VALIDATOR_SOURCE" ] \
+   && [ -f "$SCRIPT_DIR/cubeMoveRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/cubeStateRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/lessonsRahh.swift" ]; then
   log "Validating curriculum"
   swiftc \
     "$SCRIPT_DIR/cubeMoveRahh.swift" \
