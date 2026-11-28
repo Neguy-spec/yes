@@ -532,6 +532,7 @@ struct ChessLabView: View {
                     .pickerStyle(.segmented)
 
                     switch section {
+                    case .analysis: ChessAnalysisView()
                     case .openings: openingsSection
                     case .roadmap: roadmapSection
                     case .bots: botsSection
