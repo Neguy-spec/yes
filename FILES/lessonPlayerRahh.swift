@@ -66,7 +66,11 @@ struct LessonDetailView: View {
         .navigationTitle(lesson.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            controller.loadLesson(lesson)
+            if selectedOptionID == nil { selectedOptionID = options.first?.id }
+            controller.loadLesson(activeLesson)
+        }
+        .onChange(of: selectedOptionID) { _ in
+            controller.loadLesson(activeLesson)
         }
         .onDisappear {
             controller.stopPlayback()
@@ -74,33 +78,98 @@ struct LessonDetailView: View {
     }
 
     private var headerCard: some View {
-        HStack(spacing: 10) {
-            Text(lesson.category.shortTitle)
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Color.accentColor.opacity(0.15))
-                .foregroundColor(.accentColor)
-                .cornerRadius(8)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: lesson.category.systemImage)
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(.white)
+                    .frame(width: 38, height: 38)
+                    .background(TrainerTheme.categoryColor(lesson.category))
+                    .cornerRadius(12)
 
-            Text(lesson.difficulty.rawValue)
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(TrainerTheme.difficultyColor(lesson.difficulty).opacity(0.15))
-                .foregroundColor(TrainerTheme.difficultyColor(lesson.difficulty))
-                .cornerRadius(8)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lesson.category.shortTitle)
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(.white.opacity(0.85))
+                    Text(lesson.title)
+                        .font(.headline.weight(.bold))
+                        .foregroundColor(.white)
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+            }
 
-            Spacer()
+            HStack(spacing: 8) {
+                Text(lesson.difficulty.rawValue)
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.white.opacity(0.18))
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
 
-            Label("\(lesson.moveCountHTM) moves", systemImage: "number")
-                .font(.caption)
-                .foregroundColor(.secondary)
+                Text("\(selectedOption.moveCountHTM) HTM")
+                    .font(.caption2.weight(.bold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.white.opacity(0.18))
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
 
-            Label(lesson.targetTPS, systemImage: "bolt.fill")
-                .font(.caption)
-                .foregroundColor(.orange)
+                Label(lesson.targetTPS, systemImage: "bolt.fill")
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(.yellow)
+
+                Spacer()
+
+                if selectedOption.label.contains("Shortest") {
+                    Label("EASIEST", systemImage: "sparkles")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(.yellow)
+                }
+            }
         }
+        .padding(16)
+        .background(
+            LinearGradient(
+                colors: [TrainerTheme.categoryColor(lesson.category), TrainerTheme.categoryColor(lesson.category).opacity(0.55)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        )
+        .cornerRadius(20)
+    }
+
+    private var routeCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Algorithm Route", systemImage: "route")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.teal)
+
+            Picker("Route", selection: $selectedOptionID) {
+                ForEach(options) { option in
+                    Text("\(option.label) · \(option.moveCountHTM) HTM").tag(option.id)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundColor(.green)
+                Text(options.count > 1 ? "\(options.count) routes loaded · shortest is selected first" : "Single curated route")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text(selectedOption.source)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.accentColor)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.teal.opacity(0.10))
+        .cornerRadius(16)
     }
 
     private var cubeViewportCard: some View {
