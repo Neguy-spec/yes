@@ -10,7 +10,8 @@ struct ChessPgnMove: Identifiable, Hashable, Sendable {
     let note: String
 
     var display: String {
-        "\(color == "White" ? "\(ply / 2 + 1)." : "\(ply / 2 + 1)...") \(san)"
+        let moveNumber = color == "White" ? (ply + 1) / 2 : ply / 2
+        return "\(moveNumber)\(color == "White" ? "." : "...") \(san)"
     }
 }
 
