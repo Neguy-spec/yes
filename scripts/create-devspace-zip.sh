@@ -274,6 +274,16 @@ The builder produces two IPAs with separate bundle IDs so both install side by s
 
 Each build writes `build-info.json` and a `.sha256` checksum. GitHub Actions verifies the checksum before publishing.
 
+## When a build fails
+
+`scripts/safe-build.sh` saves the full log under `.build-fix/logs/`, runs `scripts/fix-build.py`, and retries once if a safe repair was found. Repairs cover a missing entry point, missing plist or icon, missing imports, empty lesson text, and bad face-3 notation. Anything semantic is reported instead of guessed. Original files are copied to `.build-fix/backup/` before changes.
+
+```bash
+make safe-build
+python3 scripts/fix-build.py --log .build-fix/logs/nightly-<timestamp>.log
+make fix
+```
+
 ## CI
 
 - CodeMagic `nightly-build-ios` runs on pushes to `main`
