@@ -24,6 +24,7 @@ struct ZBAcademyView: View {
 
     @State private var section: Section = .steps
     @State private var selectedFamily: ZBLLFamily = .t
+    @State private var selectedSetNumber: Int = 1
     @State private var searchText: String = ""
 
     var body: some View {
