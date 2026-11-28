@@ -65,13 +65,13 @@ struct ValidateAlgorithms {
         }
 
         if failures.isEmpty {
-            print("validated \(lessons.count) lessons · F2L \(f2l) · OLL \(oll) · PLL \(pll)")
+            print("validated \(lessons.count) lessons · F2L \(f2l) · OLL \(oll) · PLL \(pll) · ZBLL \(zbll)")
             return
         }
 
         for failure in failures {
             print("FAIL: \(failure)")
         }
-        throw ValidationFailure(message: "\(failures.count) validation failure(s)")
+        exit(1)
     }
 }
