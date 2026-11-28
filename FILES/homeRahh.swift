@@ -80,8 +80,11 @@ struct HomeView: View {
         .overlay(alignment: .top) {
             if !chessUnlocked && shake.progress > 0 {
                 VStack(spacing: 6) {
-                    Label("Keep shaking", systemImage: "hand.raised.fingers.spread.fill")
+                    Label("Shake phone for 10 seconds", systemImage: "hand.raised.fingers.spread.fill")
                         .font(.caption.weight(.bold))
+                    Text("Keep shaking to unlock the chess easter egg")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
                     ProgressView(value: shake.progress)
                     Text(String(format: "%.1f / 10.0 seconds", shake.progress * 10))
                         .font(.caption2.monospacedDigit())
