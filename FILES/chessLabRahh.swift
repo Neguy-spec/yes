@@ -437,14 +437,14 @@ enum ChessLabData {
             icon: "robot.fill",
             color: .teal,
             lines: [
-                "Maia plays like a human and punishes human mistakes.",
-                "Stockfish tells the truth but does not teach you why unless you interrogate it.",
-                "Beat Maia at your rating, then ask Stockfish for the missed tactic."
+                "Maia-3 is the newest human-like sparring partner. It covers 600–2600 and predicts the human move 57.1% of the time.",
+                "Use Maia-1 bots (1100, 1500, 1900) for classic human mistakes, then Maia-3 5M or 23M for a modern human model.",
+                "Stockfish 19 is the microscope. Analyze yourself first, then check the missed tactic."
             ]
         )
     ]
 
-    static let bots: [ChessBotGuide] = [
+    static let coreBots: [ChessBotGuide] = [
         ChessBotGuide(
             id: "maia",
             name: "Maia",
