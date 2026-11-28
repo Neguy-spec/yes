@@ -39,7 +39,9 @@ struct LearnView: View {
             return lesson.title.lowercased().contains(query)
                 || lesson.algorithm.lowercased().contains(query)
                 || lesson.recognitionCue.lowercased().contains(query)
+                || lesson.whyItWorks.lowercased().contains(query)
                 || lesson.keyFingertrickFocus.lowercased().contains(query)
+                || lesson.category.rawValue.lowercased().contains(query)
         }
     }
 

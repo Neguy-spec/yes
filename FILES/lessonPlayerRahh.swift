@@ -8,7 +8,7 @@ struct LessonDetailView: View {
     @AppStorage("lessonRepsJSON") private var repsRaw: String = "{}"
 
     private var completedSet: Set<String> {
-        Set(completedIDsRaw.split(separator: ",").map(String.init))
+        LessonProgress.decodeIDs(completedIDsRaw)
     }
 
     private var isCompleted: Bool {
