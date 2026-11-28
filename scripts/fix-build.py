@@ -102,6 +102,7 @@ INFO_PLIST = '''<?xml version="1.0" encoding="UTF-8"?>
   <key>UIRequiredDeviceCapabilities</key>
   <array>
     <string>arm64</string>
+    <string>accelerometer</string>
   </array>
   <key>UISupportedInterfaceOrientations</key>
   <array>
