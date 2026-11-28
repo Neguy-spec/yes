@@ -410,6 +410,12 @@ if not isinstance(manifest, dict):
 manifest.setdefault("UIApplicationSupportsMultipleScenes", False)
 info["UIApplicationSceneManifest"] = manifest
 info.setdefault("NSMotionUsageDescription", "Shake for 10 seconds to unlock the secret chess lab.")
+capabilities = info.get("UIRequiredDeviceCapabilities")
+if not isinstance(capabilities, list):
+    capabilities = []
+if "accelerometer" not in capabilities:
+    capabilities.append("accelerometer")
+info["UIRequiredDeviceCapabilities"] = capabilities
 with open(path, "wb") as handle:
     plistlib.dump(info, handle)
 PY
