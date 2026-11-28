@@ -173,6 +173,10 @@ help:
 	@echo "  make clean    Remove generated artifacts"
 	@echo "  make safe-build Build with auto repair and retry"
 	@echo "  make fix      Repair from the last failed build log"
+	@echo "  make extras   Regenerate algorithm data from Tools/alg_list.js"
+
+extras:
+	node Tools/generate-extras.js
 
 parse:
 	swiftc -parse FILES/*.swift
