@@ -456,7 +456,7 @@ struct LessonDetailView: View {
         } else {
             set.insert(lesson.id)
         }
-        completedIDsRaw = set.sorted().joined(separator: ",")
+        completedIDsRaw = LessonProgress.encodeIDs(set)
     }
 
     private func incrementRep() {
