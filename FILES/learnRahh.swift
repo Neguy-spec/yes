@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Main curriculum hub organized across Fingertricks 3D, F2L Alternatives, and CFOP.
 struct LearnView: View {
     let initialCategoryFilter: LessonCategory?
 
@@ -35,6 +34,7 @@ struct LearnView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    coverageCard
                     progressBanner
                     if initialCategoryFilter == nil {
                         categoryFilterChips
@@ -46,10 +46,35 @@ struct LearnView: View {
                 }
                 .padding()
             }
-            .navigationTitle(initialCategoryFilter?.rawValue ?? "CFOP & Fingertricks 3D")
-            .searchable(text: $searchText, prompt: "Search Keyhole, Sune, U2, M2...")
+            .navigationTitle(initialCategoryFilter?.rawValue ?? "Full CFOP & Fingertricks")
+            .searchable(text: $searchText, prompt: "Search F2L cases, Sune, T-Perm, M2...")
         }
         .navigationViewStyle(.stack)
+    }
+
+    private var coverageCard: some View {
+        HStack(spacing: 10) {
+            coveragePill(title: "F2L", value: "41 cases", color: .blue, icon: "square.grid.2x2.fill")
+            coveragePill(title: "OLL", value: "57 cases", color: .orange, icon: "sun.max.fill")
+            coveragePill(title: "PLL", value: "21 cases", color: .purple, icon: "arrow.triangle.2.circlepath")
+        }
+    }
+
+    private func coveragePill(title: String, value: String, color: Color, icon: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundColor(color)
+            Text(value)
+                .font(.caption.weight(.bold))
+            Text(title)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(color.opacity(0.10))
+        .cornerRadius(14)
     }
 
     private var progressBanner: some View {

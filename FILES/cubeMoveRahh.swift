@@ -1,13 +1,11 @@
 import Foundation
 
-/// Hand involved in executing a fingertrick.
 enum FingerHand: String, Codable, Hashable, Sendable {
     case right = "Right Hand"
     case left = "Left Hand"
     case both = "Both / Regrip"
 }
 
-/// Specific finger or motion used to execute a move cleanly.
 enum FingerType: String, Codable, Hashable, Sendable {
     case index = "Index"
     case middle = "Middle"
@@ -17,23 +15,18 @@ enum FingerType: String, Codable, Hashable, Sendable {
     case regrip = "Regrip"
 }
 
-/// 3D sticker anchor and push direction used to visualize a fingertrick on the 3D cube.
 struct FingerIndicatorSpec: Hashable, Sendable {
-    /// Grid position of the cubie whose sticker the finger touches.
     let cubieX: Int
     let cubieY: Int
     let cubieZ: Int
-    /// Face normal pointing out of the sticker being pushed.
     let faceNormalX: Double
     let faceNormalY: Double
     let faceNormalZ: Double
-    /// Push direction vector in cube-space.
     let pushDirX: Double
     let pushDirY: Double
     let pushDirZ: Double
 }
 
-/// Coaching guidance for how to fingertrick a specific move.
 struct FingertrickAdvice: Hashable, Sendable {
     let hand: FingerHand
     let finger: FingerType
@@ -42,21 +35,18 @@ struct FingertrickAdvice: Hashable, Sendable {
     let indicator: FingerIndicatorSpec?
 }
 
-/// Rotation axis in standard cube coordinates (+X = Right, +Y = Up, +Z = Front).
 enum CubeAxis: String, Codable, Hashable, Sendable {
     case x
     case y
     case z
 }
 
-/// Base WCA face, slice, wide layer, or whole-cube rotation.
 enum CubeMoveBase: String, CaseIterable, Codable, Hashable, Sendable {
     case R, L, U, D, F, B
     case M, E, S
     case r, l, u, d, f, b
     case x, y, z
 
-    /// Rotation axis in right-handed cube space (+X Right, +Y Up, +Z Front).
     var axis: CubeAxis {
         switch self {
         case .R, .L, .M, .r, .l, .x: return .x
@@ -65,21 +55,15 @@ enum CubeMoveBase: String, CaseIterable, Codable, Hashable, Sendable {
         }
     }
 
-    /// Sign of a clockwise (+1 quarter turn) rotation about the positive axis.
-    /// Using right-hand rule around +X (right), +Y (up), +Z (front):
-    /// Clockwise R (looking from +X toward origin) is -pi/2 around +X -> sign = -1.
     var clockwiseAxisSign: Int {
         switch self {
         case .R, .r, .x, .U, .u, .y, .F, .f, .z:
             return -1
         case .L, .l, .M, .D, .d, .E, .B, .b, .S:
-            // L follows left face CW (+X), M follows L, D follows down face CW (+Y),
-            // E follows D, B follows back face CW (+Z), S follows F -> wait: S follows F!
             return self == .S ? -1 : 1
         }
     }
 
-    /// Which layer coordinates along `axis` rotate for this move.
     func matchesLayer(_ coord: Int) -> Bool {
         switch self {
         case .R, .U, .F: return coord == 1
@@ -92,7 +76,6 @@ enum CubeMoveBase: String, CaseIterable, Codable, Hashable, Sendable {
     }
 }
 
-/// Turn amount for a single move.
 enum MoveModifier: String, Codable, Hashable, Sendable {
     case single = ""
     case prime = "'"
@@ -115,7 +98,6 @@ enum MoveModifier: String, Codable, Hashable, Sendable {
     }
 }
 
-/// A single parsed move with optional trigger group id for UI visualization.
 struct CubeMove: Identifiable, Hashable, Sendable {
     let id: UUID
     let base: CubeMoveBase
@@ -142,13 +124,11 @@ struct CubeMove: Identifiable, Hashable, Sendable {
         CubeMove(base: base, modifier: modifier.inverted, triggerGroup: triggerGroup)
     }
 
-    /// Signed right-handed rotation angle in radians around `base.axis`.
     var angleRadians: Double {
         let turns = Double(base.clockwiseAxisSign * modifier.quarterTurns)
         return turns * (.pi / 2.0)
     }
 
-    /// Actionable speedcubing fingertrick cue for this move.
     var fingertrick: FingertrickAdvice {
         switch (base, modifier) {
         case (.R, .single):
@@ -358,14 +338,12 @@ struct CubeMove: Identifiable, Hashable, Sendable {
     }
 }
 
-/// Parses standard WCA/CFOP algorithm strings (including trigger parentheses & Rw/Uw notation).
 enum AlgorithmParser {
     static func parse(_ notation: String) -> [CubeMove] {
         var result: [CubeMove] = []
         var groupCounter = 0
         var activeGroup: Int? = nil
 
-        // Normalize wide notations like Rw -> r, Uw -> u, etc.
         let cleaned = notation
             .replacingOccurrences(of: "Rw", with: "r")
             .replacingOccurrences(of: "Lw", with: "l")
@@ -405,7 +383,6 @@ enum AlgorithmParser {
                     } else if next == "2" {
                         modifier = .double
                         i += 1
-                        // Handle optional "2'" like R2'
                         if i + 1 < chars.count && chars[i + 1] == "'" {
                             i += 1
                         }

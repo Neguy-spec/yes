@@ -14,13 +14,8 @@ let package = Package(
         .executableTarget(
             name: "App",
             path: "FILES",
-            exclude: ["build_ipa.sh"],
-            resources: [
-                .copy("Info.plist")
-            ]
+            exclude: ["build_ipa.sh", "Info.plist"]
         )
     ],
-    // SwiftUI/SceneKit code uses iOS 15-era APIs; Swift 5 mode keeps the
-    // main-actor warnings from becoming errors on newer toolchains.
     swiftLanguageVersions: [.v5]
 )

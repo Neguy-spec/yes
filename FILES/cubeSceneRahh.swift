@@ -3,7 +3,6 @@ import SceneKit
 import SwiftUI
 import UIKit
 
-/// Coordinates playback, scrubbing, fingertrick overlays, and SceneKit synchronization.
 @MainActor
 final class CubeSceneController: ObservableObject {
     @Published var moves: [CubeMove] = []
@@ -196,7 +195,6 @@ final class CubeSceneController: ObservableObject {
     }
 }
 
-/// Interactive SceneKit 3D Rubik's Cube View supporting orbit gestures, smooth turns, and 3D fingertrick cues.
 struct Cube3DView: UIViewRepresentable {
     @ObservedObject var controller: CubeSceneController
 
@@ -270,7 +268,6 @@ struct Cube3DView: UIViewRepresentable {
             resetCameraImmediate()
             scene.rootNode.addChildNode(cameraNode)
 
-            // Balanced 3-point lighting so dark plastic and all 6 sticker faces read crisply.
             let keyLight = SCNLight()
             keyLight.type = .directional
             keyLight.intensity = 900
@@ -376,7 +373,6 @@ struct Cube3DView: UIViewRepresentable {
                 cubieNodes[cubie.home] = node
             }
 
-            // Apply initial moves mathematically without animation.
             for move in moves {
                 applyImmediate(move: move)
             }
@@ -474,7 +470,6 @@ struct Cube3DView: UIViewRepresentable {
             indicatorNode.runAction(SCNAction.repeatForever(SCNAction.sequence([pulseOut, pulseBack])))
         }
 
-        // MARK: - Private Helpers
 
         private func applyImmediate(move: CubeMove) {
             let axisVec = axisVector(for: move.base.axis)
@@ -501,7 +496,6 @@ struct Cube3DView: UIViewRepresentable {
 
         private func snappedTransform(_ m: simd_float4x4) -> simd_float4x4 {
             var out = m
-            // Snap 3x3 orthogonal rotation basis to {-1, 0, 1} so drift can never accumulate.
             for col in 0..<3 {
                 out[col].x = round(out[col].x)
                 out[col].y = round(out[col].y)

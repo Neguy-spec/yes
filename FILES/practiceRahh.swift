@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Free-play 3D cube: scramble, drill moves with fingertrick coaching, undo, and time your solve.
 struct PracticeView: View {
     @StateObject private var controller = CubeSceneController()
 
@@ -60,7 +59,6 @@ struct PracticeView: View {
                 }
             }
             .onReceive(controller.$logicalState) { state in
-                // Stop the clock the moment the cube reaches a solved state.
                 if sessionStarted, state.isSolved, timerStart != nil {
                     timerStart = nil
                 }

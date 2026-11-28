@@ -1,15 +1,14 @@
 workflows:
   nightly-build-ios:
-    name: Start
+    name: Nightly IPA
     instance_type: mac_mini_m2
     max_build_duration: 60
     working_directory: .
     environment:
       xcode: latest
       vars:
-        # Built with the newest SDK: 15.0 supports iOS 15 through 27+.
-        # Change to 27.0 if you want the IPA to require iOS 27 or newer.
         MIN_IOS_VERSION: "15.0"
+        APP_VARIANT: "nightly"
 
     triggering:
       events:
@@ -21,46 +20,144 @@ workflows:
       - name: clean em up
         script: |
           set -euo pipefail
-          rm -rf FILES/output "Test App.ipa" "Test App.ipa.sha256" "FILES/Test App.ipa" "FILES/Test App.ipa.sha256"
-          mkdir -p "FILES/output/Payload/Test App.app"
+          rm -rf nightly FILES/output/nightly
+          mkdir -p nightly "FILES/output/nightly/Payload/Test App Nightly.app"
+
+      - name: check sources
+        script: |
+          set -euo pipefail
+          test -f FILES/rahhh.swift
+          test -f FILES/fingerTimerRahh.swift
+          test -f FILES/lessonsRahh.swift
+          test "$(grep -lE '^[[:space:]]*@main' FILES/*.swift | wc -l | tr -d ' ')" = "1"
+          ls -1 FILES/*.swift
 
       - name: compiling
         script: |
           set -euo pipefail
+          export BUILD_NUMBER="${CM_BUILD:-1}"
+          export APP_VARIANT="nightly"
           chmod +x FILES/build_ipa.sh
           bash FILES/build_ipa.sh
 
       - name: build info
         script: |
           set -euo pipefail
-          echo "PWD: $(pwd)"
-          echo "Deployment target: iOS ${MIN_IOS_VERSION:-15.0}"
+          echo "Build number: ${CM_BUILD:-1}"
           echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
-          echo "Swift sources:"
-          ls -1 FILES/*.swift
-          ls -la
-          ls -la FILES/output || true
-          (unzip -l "Test App.ipa" | head -30) || true
+          (unzip -l "nightly/Test App Nightly.ipa" | head -30) || true
 
-      - name: send ipa to github
+      - name: auto commit and push all changes
+        script: |
+          set -euo pipefail
+          if git log -1 --pretty=%s | grep -qE '^(nightly ipa|stable ipa|auto commit|update source manifest)'; then
+            echo "Automated commit detected; skipping publish to avoid a rebuild loop."
+            exit 0
+          fi
+          if [ -z "${GITHUB_TOKEN:-}" ]; then
+            echo "No GITHUB_TOKEN secret set, skipping GitHub publish."
+            exit 0
+          fi
+          test -f "nightly/Test App Nightly.ipa"
+          test -f "nightly/Test App Nightly.ipa.sha256"
+          git config user.name "codemagic"
+          git config user.email "codemagic@users.noreply.github.com"
+          git add -f nightly/*.ipa nightly/*.sha256
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "nightly ipa $(date -u +%Y%m%d-%H%M)"
+            PUSHED_SHA="$(git rev-parse HEAD)"
+            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/Neguy-spec/yes.git" HEAD:main
+            echo "Pushed ${PUSHED_SHA} with all changes and the nightly IPA."
+            echo "GitHub Actions release.yml will publish it."
+          else
+            echo "Nothing changed, nothing to push."
+          fi
+
+    artifacts:
+      - nightly/*.ipa
+      - nightly/*.sha256
+      - FILES/output/nightly/*.ipa
+
+  stable-build-ios:
+    name: Stable IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: .
+    environment:
+      xcode: latest
+      vars:
+        MIN_IOS_VERSION: "15.0"
+        APP_VARIANT: "stable"
+
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: v*
+
+    scripts:
+      - name: clean em up
+        script: |
+          set -euo pipefail
+          rm -rf stable FILES/output/stable
+          mkdir -p stable "FILES/output/stable/Payload/Test App.app"
+
+      - name: check sources
+        script: |
+          set -euo pipefail
+          test -f FILES/rahhh.swift
+          test -f FILES/fingerTimerRahh.swift
+          test -f FILES/lessonsRahh.swift
+          test "$(grep -lE '^[[:space:]]*@main' FILES/*.swift | wc -l | tr -d ' ')" = "1"
+          ls -1 FILES/*.swift
+
+      - name: compiling
+        script: |
+          set -euo pipefail
+          export BUILD_NUMBER="${CM_BUILD:-1}"
+          export APP_VARIANT="stable"
+          chmod +x FILES/build_ipa.sh
+          bash FILES/build_ipa.sh
+
+      - name: build info
+        script: |
+          set -euo pipefail
+          echo "Build number: ${CM_BUILD:-1}"
+          echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          (unzip -l "stable/Test App.ipa" | head -30) || true
+
+      - name: auto commit and push all changes
         script: |
           set -euo pipefail
           if [ -z "${GITHUB_TOKEN:-}" ]; then
             echo "No GITHUB_TOKEN secret set, skipping GitHub publish."
             exit 0
           fi
+          test -f "stable/Test App.ipa"
+          test -f "stable/Test App.ipa.sha256"
+          STASH_DIR="$(mktemp -d)"
+          cp "stable/Test App.ipa" "stable/Test App.ipa.sha256" "$STASH_DIR/"
+          REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/Neguy-spec/yes.git"
+          git fetch "$REMOTE" main
+          git checkout -B publish-main FETCH_HEAD
+          mkdir -p stable
+          cp "$STASH_DIR/Test App.ipa" "$STASH_DIR/Test App.ipa.sha256" stable/
           git config user.name "codemagic"
           git config user.email "codemagic@users.noreply.github.com"
-          git add -f "Test App.ipa" "Test App.ipa.sha256"
+          git add -f stable/*.ipa stable/*.sha256
+          git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "nightly ipa $(date -u +%Y%m%d-%H%M)"
-            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/Neguy-spec/yes.git" HEAD:main
+            git commit -m "stable ipa $(date -u +%Y%m%d-%H%M)"
+            PUSHED_SHA="$(git rev-parse HEAD)"
+            git push "$REMOTE" HEAD:main
+            echo "Pushed ${PUSHED_SHA} with all changes and the stable IPA."
+            echo "GitHub Actions release.yml will publish it."
           else
-            echo "IPA unchanged, nothing to push."
+            echo "Nothing changed, nothing to push."
           fi
 
     artifacts:
-      - "Test App.ipa"
-      - "Test App.ipa.sha256"
-      - FILES/output/*.ipa
-      - FILES/output/*.sha256
+      - stable/*.ipa
+      - stable/*.sha256
+      - FILES/output/stable/*.ipa

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Interactive 3D lesson player with step scrubbing, fingertrick cues, and practice counter.
 struct LessonDetailView: View {
     let lesson: CubeLesson
 
@@ -354,7 +353,6 @@ struct LessonDetailView: View {
                 )
             }
 
-            // Full step-by-step fingertrick table
             VStack(alignment: .leading, spacing: 8) {
                 Text("Move-by-Move Fingertrick Breakdown")
                     .font(.subheadline.weight(.semibold))

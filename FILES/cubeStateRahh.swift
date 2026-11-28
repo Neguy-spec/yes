@@ -1,6 +1,5 @@
 import Foundation
 
-/// Standard Rubik's cube sticker color.
 enum StickerColor: String, CaseIterable, Codable, Hashable, Sendable {
     case white
     case yellow
@@ -11,7 +10,6 @@ enum StickerColor: String, CaseIterable, Codable, Hashable, Sendable {
     case masked
 }
 
-/// Visual masking preset to highlight relevant CFOP pieces.
 enum CubeMaskMode: String, CaseIterable, Codable, Hashable, Sendable, Identifiable {
     case full = "Full Cube"
     case crossOnly = "Cross Only"
@@ -21,23 +19,20 @@ enum CubeMaskMode: String, CaseIterable, Codable, Hashable, Sendable, Identifiab
     var id: String { rawValue }
 }
 
-/// Which 3x3 face a sticker belongs to in world or local cubie coordinates.
 enum CubieFace: Int, CaseIterable, Hashable, Sendable {
-    case up = 0     // +Y
-    case down = 1   // -Y
-    case front = 2  // +Z
-    case back = 3   // -Z
-    case right = 4  // +X
-    case left = 5   // -X
+    case up = 0
+    case down = 1
+    case front = 2
+    case back = 3
+    case right = 4
+    case left = 5
 }
 
-/// Discrete integer 3D grid coordinate in {-1, 0, 1}.
 struct GridPoint: Hashable, Sendable {
     var x: Int
     var y: Int
     var z: Int
 
-    /// Rotates a grid point by `quarterTurns` right-handed 90-degree increments around `axis`.
     func rotated(around axis: CubeAxis, quarterTurns: Int) -> GridPoint {
         let steps = ((quarterTurns % 4) + 4) % 4
         var p = self
@@ -55,11 +50,9 @@ struct GridPoint: Hashable, Sendable {
     }
 }
 
-/// Orientation-preserving sticker map for a single cubie.
 struct CubieState: Hashable, Sendable {
     let home: GridPoint
     var position: GridPoint
-    /// Colors currently facing world (+Y, -Y, +Z, -Z, +X, -X) on this cubie.
     var stickers: [CubieFace: StickerColor]
 
     mutating func rotateStickers(around axis: CubeAxis, quarterTurns: Int) {
@@ -68,19 +61,16 @@ struct CubieState: Hashable, Sendable {
             var next = stickers
             switch axis {
             case .x:
-                // +Y -> +Z -> -Y -> -Z -> +Y
                 next[.front] = stickers[.up]
                 next[.down] = stickers[.front]
                 next[.back] = stickers[.down]
                 next[.up] = stickers[.back]
             case .y:
-                // +Z -> +X -> -Z -> -X -> +Z (wait: right-hand rule +Y: +Z rotated +90 deg around +Y goes to +X!)
                 next[.right] = stickers[.front]
                 next[.back] = stickers[.right]
                 next[.left] = stickers[.back]
                 next[.front] = stickers[.left]
             case .z:
-                // +X -> +Y -> -X -> -Y -> +X
                 next[.up] = stickers[.right]
                 next[.left] = stickers[.up]
                 next[.down] = stickers[.left]
@@ -91,9 +81,6 @@ struct CubieState: Hashable, Sendable {
     }
 }
 
-/// Complete mathematical 3x3x3 Rubik's Cube model.
-/// Default CFOP orientation: Yellow on Top (+Y), White on Bottom (-Y),
-/// Green Front (+Z), Blue Back (-Z), Red Right (+X), Orange Left (-X).
 struct CubeState: Equatable, Sendable {
     private(set) var cubies: [CubieState]
 
@@ -164,7 +151,6 @@ struct CubeState: Equatable, Sendable {
         }
     }
 
-    /// Determines whether a sticker at cubie's home location should be displayed in full color or muted.
     static func displayColor(
         for sticker: StickerColor,
         home: GridPoint,
@@ -178,19 +164,16 @@ struct CubeState: Equatable, Sendable {
         case .full:
             return sticker
         case .crossOnly:
-            // Show centers + 4 bottom cross edges
             let isCenter = abs(home.x) + abs(home.y) + abs(home.z) == 1
             let isCrossEdge = home.y == -1 && (abs(home.x) + abs(home.z) == 1)
             return (isCenter || isCrossEdge) ? sticker : .masked
         case .f2l:
-            // Show bottom & middle layers (y <= 0) + centers; gray out top-layer pieces (y == 1)
             let isCenter = abs(home.x) + abs(home.y) + abs(home.z) == 1
             if home.y <= 0 || isCenter {
                 return sticker
             }
             return .masked
         case .oll:
-            // Show F2L (y <= 0) and only top-color stickers on top layer (classic OLL view)
             let isCenter = abs(home.x) + abs(home.y) + abs(home.z) == 1
             if home.y <= 0 || isCenter {
                 return sticker
@@ -202,7 +185,6 @@ struct CubeState: Equatable, Sendable {
         }
     }
 
-    /// Generates a random 20-move WCA-style scramble avoiding redundant same-axis repeats.
     static func generateScramble(length: Int = 20) -> [CubeMove] {
         let faces: [CubeMoveBase] = [.R, .L, .U, .D, .F, .B]
         let modifiers: [MoveModifier] = [.single, .prime, .double]
@@ -214,9 +196,7 @@ struct CubeState: Equatable, Sendable {
         while moves.count < length {
             guard let base = faces.randomElement() else { continue }
             if base == lastBase { continue }
-            // Avoid e.g. R L R redundant axis oscillations
             if base.axis == lastAxis && base.axis == secondLastAxis { continue }
-            // Also avoid same face after opposite face if same axis repeated
             if base.axis == lastAxis && moves.last?.base == base { continue }
 
             let mod = modifiers.randomElement() ?? .single

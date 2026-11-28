@@ -4,6 +4,7 @@ struct HomeView: View {
     private enum Tab: Hashable {
         case learn
         case practice
+        case timer
         case reference
         case memorize
     }
@@ -23,6 +24,12 @@ struct HomeView: View {
                     Label("Practice", systemImage: "cube.fill")
                 }
                 .tag(Tab.practice)
+
+            FingerTimerView()
+                .tabItem {
+                    Label("Finger Timer", systemImage: "timer")
+                }
+                .tag(Tab.timer)
 
             CFOPReferenceView()
                 .tabItem {
