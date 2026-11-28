@@ -378,6 +378,32 @@ class Fixer:
                 continue
             write_text(path, text[:start] + updated + text[end:], self, f"normalized notation quotes in {lesson_id}")
 
+    def fix_coremotion_members(self):
+        pattern = re.compile(
+            r"(?P<path>[^\s:]+\.swift):\d+:\d+: error: "
+            r"instance member '(?P<member>[A-Za-z0-9_]+)' cannot be used on type 'CMMotionManager'"
+        )
+        targets = {}
+        for match in pattern.finditer(self.log):
+            raw_path = match.group("path")
+            path = Path(raw_path)
+            if not path.is_absolute():
+                path = ROOT / path
+            targets.setdefault(path, set()).add(match.group("member"))
+        for path, members in targets.items():
+            if not path.exists() or path.parent != FILES:
+                continue
+            text = read_text(path)
+            updated = text
+            for member in members:
+                updated = updated.replace(f"CMMotionManager.{member}", f"manager.{member}")
+            if updated == text:
+                continue
+            if not self.apply_changes:
+                self.applied.append(f"use manager instance for {', '.join(sorted(members))} in {path.name}")
+                continue
+            write_text(path, updated, self, f"used manager instance for {', '.join(sorted(members))} in {path.name}")
+
     def fix_manual_cases(self):
         if "duplicate lesson ids" in self.log:
             self.manual_note("Duplicate lesson ids: keep one definition per id and rename the rest")
