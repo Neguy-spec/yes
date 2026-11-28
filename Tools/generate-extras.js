@@ -36,6 +36,7 @@ function rankAlternatives(list, primary) {
   const seen = new Set();
   const values = [];
   for (const alg of [primary].concat(list || [])) {
+    if (alg == null) continue;
     const value = clean(alg);
     if (!value || seen.has(value)) continue;
     seen.add(value);
@@ -332,4 +333,4 @@ fs.writeFileSync(path.join(ROOT, 'FILES/extraLessonsRahh.swift'), extraLines);
 fs.writeFileSync(path.join(ROOT, 'FILES/algorithmAlternativesRahh.swift'), optionLines.join('\n'));
 
 console.log('generated', collLessons.length, 'COLL,', zblsLibraryLessons.length, 'ZBLS library,', zbllLibraryLessons.length, 'ZBLL library lessons');
-console.log('generated', optionTargets.length, 'lesson option groups,', optionTargets.reduce((sum, t) => sum + rankAlternatives(t.algs, null).length, 0), 'algorithm options');
+console.log('generated', optionTargets.length, 'lesson option groups,', optionTargets.reduce((sum, t) => sum + rankAlternatives(t.algs, t.primary).length, 0), 'algorithm options');
