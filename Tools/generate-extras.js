@@ -153,6 +153,7 @@ for (const [familyKey, cases] of Object.entries(ctx.COLL)) {
       category: 'coll',
       difficulty: 'alternative',
       algorithm,
+      maskMode: 'oll',
       recognitionCue: 'COLL ' + familyKey + ' case ' + (index + 1) + '. Corners are permuted while all edges stay oriented.',
       whyItWorks: 'One corner-permutation algorithm solves the corners without disturbing edge orientation, so it bridges 2-Look OLL into full OLL and ZBLL.',
       alternativeComparison: algs.length + ' source algorithms for this COLL case. The shortest route is selected first.'
