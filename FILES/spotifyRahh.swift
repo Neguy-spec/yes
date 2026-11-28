@@ -605,7 +605,7 @@ struct SpotifyView: View {
             TextField("Spotify Client ID", text: $spotify.clientID)
                 .textFieldStyle(.roundedBorder)
                 .textInputAutocapitalization(.never)
-                .autocorrectionDisabled(true)
+                .disableAutocorrection(true)
 
             Button(action: { spotify.signIn() }) {
                 Label("Connect Spotify", systemImage: "person.crop.circle.badge.checkmark")
