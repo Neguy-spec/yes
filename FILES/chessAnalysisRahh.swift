@@ -228,8 +228,31 @@ struct ChessAnalysisView: View {
         copied = false
     }
 
+    private func pastePGN() {
+        if let pasted = UIPasteboard.general.string, !pasted.isEmpty {
+            pgn = pasted
+            analyze()
+        }
+    }
+
     private func copyPGN() {
         UIPasteboard.general.string = pgn
+        copied = true
+    }
+
+    private func copySummary() {
+        let lines = ChessPgnAnalyzer.insights(for: game).map { "\($0.title): \($0.value) — \($0.detail)" }
+        let summary = """
+        \(game.eventName)
+        \(game.whiteName) vs \(game.blackName) · \(game.result)
+        \(game.openingLine)
+
+        \(lines.joined(separator: "\n"))
+
+        PGN:
+        \(pgn)
+        """
+        UIPasteboard.general.string = summary
         copied = true
     }
 
