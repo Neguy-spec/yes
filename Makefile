@@ -13,9 +13,13 @@ help:
 	@echo "  make verify     Verify existing IPAs and checksums"
 	@echo "  make clean      Remove generated artifacts"
 	@echo "  make ci         check + build both variants"
+	@echo "  make extras     Regenerate COLL, ZBLS/ZBLL libraries and algorithm alternatives"
 	@echo "  make zip        Rebuild ultimate-devspace.zip"
 	@echo "  make fix        Apply repairs from the last failed build log"
 	@echo "  make safe-build Build with automatic failure repair and retry"
+
+extras:
+	node Tools/generate-extras.js
 
 parse:
 	swiftc -parse FILES/*.swift
