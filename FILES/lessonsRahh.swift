@@ -83,6 +83,9 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
         case .zbFlow: return "bolt.horizontal.circle"
         case .zbls: return "square.on.circle"
         case .zbll: return "cube.transparent"
+        case .coll: return "triangle.fill"
+        case .zblsLibrary: return "square.stack.3d.up.fill"
+        case .zbllLibrary: return "cube.fill"
         }
     }
 }
