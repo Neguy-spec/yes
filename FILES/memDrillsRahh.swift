@@ -180,7 +180,7 @@ struct DrillzView: View {
                         .font(.caption.weight(.bold))
                         .foregroundColor(.green)
                 } else {
-                    Text("nope lol, it was \(card.alg)")
+                    Text("Missed · \(card.alg)")
                         .font(.caption.weight(.bold))
                         .foregroundColor(.orange)
                 }
@@ -192,7 +192,7 @@ struct DrillzView: View {
         HStack(spacing: 10) {
             if !quizMode {
                 Button(action: { record(card, knew: false); advance() }) {
-                    Text("i forgor")
+                    Text("Review again")
                         .font(.caption.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .background(Color.orange.opacity(0.18))
