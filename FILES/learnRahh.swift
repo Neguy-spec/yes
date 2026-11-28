@@ -85,7 +85,13 @@ struct LearnView: View {
                 coveragePill(title: "F2L", value: "41", color: TrainerTheme.categoryColor(.fullF2L), icon: "square.grid.2x2.fill")
                 coveragePill(title: "OLL", value: "57", color: TrainerTheme.categoryColor(.fullOLL), icon: "sun.max.fill")
                 coveragePill(title: "PLL", value: "21", color: TrainerTheme.categoryColor(.fullPLL), icon: "arrow.triangle.2.circlepath")
-                coveragePill(title: "ZBLL", value: "12", color: TrainerTheme.categoryColor(.zbll), icon: "cube.transparent")
+                coveragePill(title: "COLL", value: "40", color: TrainerTheme.categoryColor(.coll), icon: "triangle.fill")
+            }
+            HStack(spacing: 10) {
+                coveragePill(title: "ZBLS", value: "302", color: TrainerTheme.categoryColor(.zblsLibrary), icon: "square.stack.3d.up.fill")
+                coveragePill(title: "ZBLL", value: "493", color: TrainerTheme.categoryColor(.zbllLibrary), icon: "cube.fill")
+                coveragePill(title: "Algs", value: "\(AlgorithmAlternativeStore.totalOptions)", color: .teal, icon: "sparkles")
+                coveragePill(title: "Hands", value: "ALL", color: .purple, icon: "hand.raised.fingers.spread.fill")
             }
             if let lesson = nextLesson {
                 HStack(spacing: 8) {
