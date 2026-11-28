@@ -12,6 +12,9 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
     case zbFlow = "ZB Flow"
     case zbls = "ZBLS"
     case zbll = "ZBLL"
+    case coll = "COLL"
+    case zblsLibrary = "ZBLS Library"
+    case zbllLibrary = "ZBLL Library"
 
     var id: String { rawValue }
 
