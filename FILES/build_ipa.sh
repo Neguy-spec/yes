@@ -380,7 +380,7 @@ build_one() {
   plutil -replace CFBundleName -string "$APP_NAME" "$target_plist"
   plutil -replace CFBundleDisplayName -string "$DISPLAY_NAME" "$target_plist"
   plutil -replace CFBundleExecutable -string "$APP_NAME" "$target_plist"
-  plutil -replace ITSAppUsesNonExemptEncryption -bool false "$target_plist"
+  plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$target_plist"
   plutil -convert xml1 "$target_plist"
   plutil -lint "$target_plist" >/dev/null
   ok "Info.plist synchronized"
