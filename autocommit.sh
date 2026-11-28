@@ -2,7 +2,10 @@
 set -euo pipefail
 
 if [ -z "${AUTOCOMMIT_LOCKED:-}" ]; then
-  AUTOCOMMIT_LOCKED=1 exec 9>/tmp/codespace-autocommit.lock flock -x 9 "$0" "$@"
+  exec 9>"/tmp/codespace-autocommit.lock"
+  flock -x 9
+  export AUTOCOMMIT_LOCKED=1
+  exec "$0" "$@"
 fi
 
 cd "$(dirname "$0")"
