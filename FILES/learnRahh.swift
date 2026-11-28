@@ -117,7 +117,7 @@ struct LearnView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(initialCategoryFilter == .f2lAlternatives ? "Skip Memorizing 41 F2L Cases" : "3D Speedcubing Progress")
+                    Text(initialCategoryFilter == .f2lAlternatives ? "Alternatives Instead Of 41 Cases" : "Drill Log")
                         .font(.headline)
                     Text("\(done) of \(relevant.count) lessons mastered")
                         .font(.caption)
