@@ -39,9 +39,10 @@ bash FILES/build_ipa.sh --help
 1. Checks required tools, the iOS SDK, Swift sources, and exactly one `@main`.
 2. Compiles the curriculum validator and verifies all 152 lessons parse correctly.
 3. Compiles the app with `arm64-apple-ios<min-version>` and release or debug flags.
-4. Patches the bundled `Info.plist` with variant bundle ID, name, version, build, and minimum iOS.
-5. Optionally codesigns the app with `CODE_SIGN_IDENTITY` and `PROVISIONING_PROFILE`.
-6. Zips a valid `Payload/` IPA, computes SHA-256, verifies the archive, and writes `build-info.json`.
+4. Patches the bundled `Info.plist` with variant bundle ID, name, version, build, minimum iOS, and app icon keys.
+5. Bundles `FILES/AppIcon.png` and anything under `FILES/Resources/`.
+6. Optionally codesigns the app with `CODE_SIGN_IDENTITY` and `PROVISIONING_PROFILE`.
+7. Zips a valid `Payload/` IPA, computes SHA-256, verifies the archive, executable, and icon, then writes `build-info.json`.
 
 ## Artifacts
 
