@@ -29,7 +29,7 @@ struct ZBLLAlgorithm: Identifiable, Hashable, Sendable {
     }
 }
 
-enum ZBLLDatabase {
+extension ZBLLFamily {
     static let t = ZBLLFamily(id: "t", title: "T", caseCount: 72, symbol: "crown", recognition: "T cases show two adjacent matching corner pairs and a U-shaped edge cycle. Read the headlights before the edge direction.", focus: "Sexy-trigger variants. Keep the right wrist loose and let U flicks stay small.")
     static let u = ZBLLFamily(id: "u", title: "U", caseCount: 72, symbol: "bolt.fill", recognition: "U cases have a horizontal bar on one side plus the remaining corners in the U shape. The bar direction is the split point.", focus: "Long R/U runs with U2 double flicks. Avoid a regrip before the final trigger.")
     static let l = ZBLLFamily(id: "l", title: "L", caseCount: 72, symbol: "square.grid.2x2.fill", recognition: "L cases show an L-shaped corner block. Find the block first, then trace the edge cycle around it.", focus: "R2 and U2 combos. Finish rotations with both hands so the front reference stays fixed.")
@@ -38,7 +38,9 @@ enum ZBLLDatabase {
     static let antiSune = ZBLLFamily(id: "antiSune", title: "Anti-Sune", caseCount: 72, symbol: "moon.fill", recognition: "Anti-Sune mirrors Sune. Headlights point toward you with the oriented edges still up.", focus: "Left- or right-hand antisune rhythm. Drill against Sune until the split is instant.")
     static let h = ZBLLFamily(id: "h", title: "H", caseCount: 40, symbol: "cube.transparent", recognition: "H cases have the opposite edge pattern and 40 total cases. The corner shape is stable, so edge pairing decides the case.", focus: "Short repeated U rhythms. Keep the top layer flat and count the U flicks.")
     static let pll = ZBLLFamily(id: "pll", title: "PLL/O", caseCount: 21, symbol: "list.bullet.rectangle", recognition: "These are the 21 PLL cases with edges already oriented. Recognition is pure permutation: headlights, bars, and block swaps.", focus: "Your existing PLL algs are ZBLL algs here. The only new job is reading them before the first U.")
+}
 
+enum ZBLLDatabase {
     static let families: [ZBLLFamily] = [
         .t,
         .u,
