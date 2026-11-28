@@ -138,26 +138,8 @@ struct LearnView: View {
     }
 
     private var categoryFilterChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                filterChip(title: "All", category: nil)
-                ForEach(LessonCategory.allCases) { category in
-                    filterChip(title: category.shortTitle, category: category)
-                }
-            }
-        }
-    }
-
-    private func filterChip(title: String, category: LessonCategory?) -> some View {
-        let isSelected = selectedCategory == category
-        return Button(action: { selectedCategory = category }) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(isSelected ? Color.accentColor : Color(.secondarySystemBackground))
-                .foregroundColor(isSelected ? .white : .primary)
-                .cornerRadius(12)
+        CategoryChips(selection: selectedCategory, categories: LessonCategory.allCases) { category in
+            selectedCategory = category
         }
     }
 
