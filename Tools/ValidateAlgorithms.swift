@@ -29,7 +29,7 @@ struct ValidateAlgorithms {
         if zbls != 6 { failures.append("ZBLS count \(zbls), expected 6") }
         if zbll != 12 { failures.append("ZBLL count \(zbll), expected 12") }
 
-        let expectedF2L = Set(1...41).map { "f2l-\($0)" }
+        let expectedF2L = Set(1...41).map { String(format: "f2l-%02d", $0) }
         let missingF2L = expectedF2L.filter { !ids.contains($0) }
         if !missingF2L.isEmpty {
             failures.append("missing F2L cases: \(missingF2L.joined(separator: ", "))")
