@@ -86,13 +86,13 @@ jobs:
           )
           source = {
               "name": "cubething app stable source",
-              "identifier": "com.neguyspec.testapp.stable.source",
+              "identifier": "com.neguyspec.cubethingapp.stable.source",
               "website": "https://github.com/" + os.environ["REPO"],
               "description": "teaches things",
               "apps": [
                   {
                       "name": "cubething app",
-                      "bundleIdentifier": "com.neguyspec.TestApp",
+                      "bundleIdentifier": "com.neguyspec.cubethingapp",
                       "developerName": "Neguy-spec",
                       "version": os.environ["VERSION"],
                       "versionDate": os.environ["DATE"],

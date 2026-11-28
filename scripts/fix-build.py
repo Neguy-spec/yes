@@ -50,13 +50,13 @@ INFO_PLIST = '''<?xml version="1.0" encoding="UTF-8"?>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleIdentifier</key>
-  <string>com.neguyspec.TestApp</string>
+  <string>com.neguyspec.cubethingapp</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Test App</string>
+  <string>cubething app</string>
   <key>CFBundleDisplayName</key>
-  <string>CFOP 3D Trainer</string>
+  <string>cubething app</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleSupportedPlatforms</key>
@@ -68,7 +68,7 @@ INFO_PLIST = '''<?xml version="1.0" encoding="UTF-8"?>
   <key>CFBundleShortVersionString</key>
   <string>1.0</string>
   <key>CFBundleExecutable</key>
-  <string>Test App</string>
+  <string>cubething app</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIcons</key>

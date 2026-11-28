@@ -1,12 +1,12 @@
 {
   "name": "cubething app nightly source",
-  "identifier": "com.neguyspec.testapp.nightly.source",
+  "identifier": "com.neguyspec.cubethingapp.nightly.source",
   "website": "https://github.com/Neguy-spec/yes",
   "description": "teaches things",
   "apps": [
     {
       "name": "cubething app",
-      "bundleIdentifier": "com.neguyspec.TestApp.nightly",
+      "bundleIdentifier": "com.neguyspec.cubethingapp.nightly",
       "developerName": "Neguy-spec",
       "version": "1.0",
       "versionDate": "2026-11-28T10:56:49Z",

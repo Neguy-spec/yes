@@ -2,7 +2,7 @@
   "variant": "nightly",
   "appName": "cubething app",
   "displayName": "cubething app",
-  "bundleIdentifier": "com.neguyspec.TestApp.nightly",
+  "bundleIdentifier": "com.neguyspec.cubethingapp.nightly",
   "version": "1.0",
   "build": "1",
   "minimumIOS": "15.0",

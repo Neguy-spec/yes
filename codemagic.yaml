@@ -73,7 +73,7 @@ workflows:
               info = json.load(handle)
           source = {
               "name": "cubething app nightly source",
-              "identifier": "com.neguyspec.testapp.nightly.source",
+              "identifier": "com.neguyspec.cubethingapp.nightly.source",
               "website": "https://github.com/Neguy-spec/yes",
               "description": "teaches things",
               "apps": [
