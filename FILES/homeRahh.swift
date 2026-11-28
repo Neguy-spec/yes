@@ -8,6 +8,7 @@ struct HomeView: View {
         case reference
         case memorize
         case zb
+        case songs
         case chess
     }
 
@@ -52,6 +53,12 @@ struct HomeView: View {
                     Label("ZB Lab", systemImage: "bolt.horizontal.circle.fill")
                 }
                 .tag(Tab.zb)
+
+            SpotifyView()
+                .tabItem {
+                    Label("Songs", systemImage: "music.note")
+                }
+                .tag(Tab.songs)
 
             if chessUnlocked {
                 ChessLabView()
