@@ -209,6 +209,7 @@ for (const [setName, cases] of Object.entries(ctx.zbll_full)) {
       category: 'zbllLibrary',
       difficulty: 'intermediate',
       algorithm,
+      maskMode: 'oll',
       recognitionCue: 'ZBLL ' + family + ' family. Read the corner shape first, then trace the edge cycle.',
       whyItWorks: 'One-look last layer after edge orientation. The selected route is the shortest available from the combined databases.',
       alternativeComparison: ranked.length + ' source algorithms for this case.'
@@ -228,6 +229,7 @@ pllOrder.forEach((key, index) => {
     category: 'zbllLibrary',
     difficulty: 'intermediate',
     algorithm: algs[0],
+    maskMode: 'oll',
     recognitionCue: 'PLL/O case ' + key + '. Edges are already oriented; recognition is pure permutation.',
     whyItWorks: 'Every PLL algorithm is also a ZBLL algorithm once the last-layer edges are oriented.',
     alternativeComparison: algs.length + ' source algorithms for this PLL.'
