@@ -31,6 +31,9 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
         case .zbFlow: return "ZB Flow"
         case .zbls: return "ZBLS"
         case .zbll: return "ZBLL"
+        case .coll: return "COLL"
+        case .zblsLibrary: return "ZBLS Library"
+        case .zbllLibrary: return "ZBLL Library"
         }
     }
 
@@ -58,6 +61,12 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
             return "Insert the last pair while orienting every LL edge"
         case .zbll:
             return "One-look LL after EO: 493 cases, common subsets first"
+        case .coll:
+            return "Permute corners without disturbing oriented edges"
+        case .zblsLibrary:
+            return "All 302 ZBLS cases as shortest-route lessons"
+        case .zbllLibrary:
+            return "All 493 ZBLL cases with every source alternative"
         }
     }
 
