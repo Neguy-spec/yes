@@ -446,9 +446,23 @@ build_one() {
   ok "Checksum: $IPA_PATH.sha256"
 }
 
+artifact_name_from_info() {
+  local subdir="$1"
+  local info="$OUTPUT_ROOT/$subdir/build-info.json"
+  [ -f "$info" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("ipa", ""))' "$info" 2>/dev/null || true
+}
+
 verify_one() {
   local variant="$1"
+  local recorded
   variant_config "$variant"
+  recorded="$(artifact_name_from_info "$OUT_SUBDIR")"
+  if [ -n "$recorded" ]; then
+    IPA_NAME="$recorded"
+    IPA_PATH="$OUT_DIR/$IPA_NAME"
+  fi
   [ -f "$IPA_PATH.sha256" ] || die "missing checksum: $IPA_PATH.sha256"
   local expected actual
   expected="$(awk '{print $1}' "$IPA_PATH.sha256")"
