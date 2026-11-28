@@ -139,3 +139,5 @@ workflows:
       - stable/*.sha256
       - stable/build-info.json
       - FILES/output/stable/*
+      - .build-fix/report.json
+      - .build-fix/logs/*

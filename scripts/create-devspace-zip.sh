@@ -13,7 +13,9 @@ mkdir -p \
   "$STAGE/FILES" \
   "$STAGE/nightly" \
   "$STAGE/stable" \
-  "$STAGE/scripts"
+  "$STAGE/scripts" \
+  "$STAGE/Tools" \
+  "$STAGE/Templates"
 
 cp "$ROOT/.devcontainer/devcontainer.json" "$STAGE/.devcontainer/devcontainer.json"
 cp "$ROOT/.github/workflows/release.yml" "$STAGE/.github/workflows/release.yml"
