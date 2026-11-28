@@ -604,7 +604,15 @@ enum ZBExplanationEngine {
     ]
 
     static func explain(_ algorithm: ZBLLAlgorithm) -> ZBExplanation {
-        let aufAndBody = extractAUF(algorithm.algorithm)
+        explain(
+            algorithm.algorithm,
+            familyNote: algorithm.family.recognition,
+            focus: algorithm.family.focus
+        )
+    }
+
+    static func explain(_ notation: String, familyNote: String, focus: String) -> ZBExplanation {
+        let aufAndBody = extractAUF(notation)
         let auf = aufAndBody.0
         let body = aufAndBody.1
         let moves = AlgorithmParser.parse(body)
