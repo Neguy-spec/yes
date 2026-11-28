@@ -55,8 +55,10 @@ struct LearnView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     coverageCard
+                    shortcutCard
                     progressBanner
                     brainTrainingLink
+                    fingertrickEncyclopediaLink
                     if initialCategoryFilter == nil {
                         categoryFilterChips
                     }
@@ -118,6 +120,64 @@ struct LearnView: View {
         .padding(.vertical, 12)
         .background(color.opacity(0.10))
         .cornerRadius(14)
+    }
+
+    private var shortcutCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Shortest Routes First", systemImage: "sparkles")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.teal)
+            Text("Every lesson opens on the shortest sourced algorithm with a full hand script. Switch routes any time to compare alternatives.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            Toggle("Show only shortest-route lessons", isOn: $shortestOnly)
+                .font(.caption.weight(.semibold))
+                .tint(.teal)
+
+            HStack(spacing: 6) {
+                Text("\(AlgorithmAlternativeStore.totalOptions) algorithms")
+                Text("·")
+                Text("\(CubeCurriculum.allLessons.count) lessons")
+                Text("·")
+                Text("all fingertricks")
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundColor(.accentColor)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.teal.opacity(0.10))
+        .cornerRadius(16)
+    }
+
+    private var fingertrickEncyclopediaLink: some View {
+        NavigationLink(destination: FingertrickEncyclopediaView()) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.purple.opacity(0.16))
+                        .frame(width: 42, height: 42)
+                    Image(systemName: "hand.raised.fingers.spread.fill")
+                        .foregroundColor(.purple)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Fingertrick Encyclopedia")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Every move, hand, finger, tip and 3D cue")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+            .padding(13)
+            .background(Color(.secondarySystemBackground))
+            .cornerRadius(15)
+        }
+        .buttonStyle(.plain)
     }
 
     private var progressBanner: some View {
