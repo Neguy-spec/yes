@@ -323,6 +323,12 @@ struct PracticeView: View {
     private func undoMove() {
         guard let move = moveHistory.popLast() else { return }
         controller.applySandboxMove(move.inverted)
+        guard sessionStarted else { return }
+        if controller.logicalState.isSolved {
+            timerStart = nil
+        } else if timerStart == nil {
+            timerStart = Date().addingTimeInterval(-elapsed)
+        }
     }
 
 }
