@@ -9,6 +9,9 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
     case fullOLL = "Full OLL"
     case twoLookPLL = "2-Look PLL"
     case fullPLL = "Full PLL"
+    case zbFlow = "ZB Flow"
+    case zbls = "ZBLS"
+    case zbll = "ZBLL"
 
     var id: String { rawValue }
 

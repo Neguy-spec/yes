@@ -292,7 +292,7 @@ make fix
 - Set `GITHUB_TOKEN` as a CodeMagic secret to enable publishing
 MD
 
-chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh"
+chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/Tools/make_app_icon.py"
 
 rm -f "$OUTPUT"
 (cd "$TMP_ROOT" && zip -qry "$OUTPUT" ultimate-devspace)
