@@ -125,6 +125,49 @@ struct ValidateAlgorithms {
             }
         }
 
+        let zblsCases = ZBLSCaseStore.all
+        if zblsCases.count != 302 {
+            failures.append("ZBLS full case count \(zblsCases.count), expected 302")
+        }
+        if ZBLSCaseStore.sets.count != 41 {
+            failures.append("ZBLS set count \(ZBLSCaseStore.sets.count), expected 41")
+        }
+        if ZBLSCaseStore.uniqueAlgorithmGroupCount != 125 {
+            failures.append("ZBLS grouped count \(ZBLSCaseStore.uniqueAlgorithmGroupCount), expected 125")
+        }
+        let zblsIDs = zblsCases.map(\.id)
+        if Set(zblsIDs).count != zblsIDs.count {
+            failures.append("duplicate ZBLS case ids")
+        }
+        for set in ZBLSCaseStore.sets {
+            let count = zblsCases.filter { $0.setNumber == set.number }.count
+            if count != set.caseCount {
+                failures.append("ZBLS \(set.title) count \(count), expected \(set.caseCount)")
+            }
+        }
+        for item in zblsCases {
+            if item.moves.isEmpty {
+                failures.append("\(item.id): no moves parsed")
+            }
+            if item.fingerLead.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                failures.append("\(item.id): empty finger lead")
+            }
+            if ZBExplanationEngine.explain(
+                item.algorithm,
+                familyNote: item.recognitionCue,
+                focus: "ZBLS full case"
+            ).chunks.isEmpty {
+                failures.append("\(item.id): no explanation chunks")
+            }
+        }
+
+        let pgnGame = ChessPgnAnalyzer.parse(ChessPgnAnalyzer.samplePGN())
+        if pgnGame.moves.isEmpty { failures.append("PGN sample parsed no moves") }
+        if pgnGame.result != "1-0" { failures.append("PGN sample result \(pgnGame.result), expected 1-0") }
+        if ChessPgnAnalyzer.insights(for: pgnGame).count != 6 {
+            failures.append("PGN sample produced wrong insight count")
+        }
+
         let academyCards = ZBAcademyData.steps + ZBAcademyData.cross
             + ZBAcademyData.f2lAlternatives + ZBAcademyData.zblsMethod
         if ZBAcademyData.steps.count != 12 { failures.append("ZB step count \(ZBAcademyData.steps.count), expected 12") }
