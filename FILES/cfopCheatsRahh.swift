@@ -16,7 +16,9 @@ struct CFOPReferenceView: View {
             return lesson.title.lowercased().contains(query)
                 || lesson.algorithm.lowercased().contains(query)
                 || lesson.recognitionCue.lowercased().contains(query)
+                || lesson.whyItWorks.lowercased().contains(query)
                 || lesson.keyFingertrickFocus.lowercased().contains(query)
+                || lesson.category.rawValue.lowercased().contains(query)
         }
     }
 
@@ -26,7 +28,7 @@ struct CFOPReferenceView: View {
                 categoryChips
                 List {
                     Section {
-                        Text("\(matchedLessons.count) algorithms · Cross → F2L → OLL → PLL. Tap to copy or open the animated 3D breakdown.")
+                        Text("\(matchedLessons.count) cases · Cross → F2L → OLL → PLL → ZB. Tap to copy or open the 3D breakdown.")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
