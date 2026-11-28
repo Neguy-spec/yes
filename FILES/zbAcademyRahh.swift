@@ -729,3 +729,267 @@ struct ZBLLAlgorithmDetailView: View {
         copied = true
     }
 }
+
+struct ZBLSCaseDetailView: View {
+    let caseItem: ZBLSCase
+
+    @StateObject private var controller = CubeSceneController()
+    @State private var copied: Bool = false
+
+    private var solution: [CubeMove] {
+        caseItem.moves
+    }
+
+    private var explanation: ZBExplanation {
+        ZBExplanationEngine.explain(
+            caseItem.algorithm,
+            familyNote: caseItem.recognitionCue,
+            focus: "ZBLS solves the last F2L pair while orienting the last-layer edges. Read the pair connection first, trust the edge flip, then enter ZBLL."
+        )
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                headerCard
+                fingerLeadCard
+                cubeCard
+                playbackCard
+                copyButton
+                explanationCard
+                chunksCard
+                moveStripCard
+            }
+            .padding()
+        }
+        .navigationTitle(caseItem.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            controller.playbackSpeed = 2.5
+            controller.configureSandbox(maskMode: .f2l)
+            loadCase()
+        }
+        .onDisappear {
+            controller.stopPlayback()
+        }
+    }
+
+    private var headerCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "square.on.circle")
+                    .foregroundColor(.blue)
+                Text("Set \(caseItem.setNumber) · Case \(caseItem.caseNumber)")
+                    .font(.caption.weight(.bold))
+                Spacer()
+                Text("\(solution.count) moves")
+                    .font(.caption.monospacedDigit())
+                    .foregroundColor(.secondary)
+            }
+            Text(caseItem.algorithm)
+                .font(.footnote.monospaced())
+                .foregroundColor(.primary)
+            Text(caseItem.recognitionCue)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(15)
+    }
+
+    private var fingerLeadCard: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Label("Finger Lead", systemImage: "hand.point.up.left.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.purple)
+            Text(caseItem.fingerLead)
+                .font(.caption)
+                .foregroundColor(.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.purple.opacity(0.10))
+        .cornerRadius(15)
+    }
+
+    private var cubeCard: some View {
+        ZStack(alignment: .topTrailing) {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(Color(.secondarySystemBackground))
+            Cube3DView(controller: controller)
+                .frame(height: 230)
+            Button(action: { controller.resetCamera() }) {
+                Label("Reset", systemImage: "view.3d")
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 6)
+                    .background(.ultraThinMaterial)
+                    .cornerRadius(9)
+            }
+            .padding(10)
+        }
+        .frame(height: 230)
+    }
+
+    private var playbackCard: some View {
+        HStack(spacing: 8) {
+            Button(action: { loadCase() }) {
+                Label("Show Case", systemImage: "cube.fill")
+                    .font(.caption.weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(Color.accentColor)
+                    .foregroundColor(.white)
+                    .cornerRadius(11)
+            }
+            Button(action: { replay() }) {
+                Label(controller.isPlaying ? "Pause" : "Solve", systemImage: controller.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.caption.weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(Color.green.opacity(0.18))
+                    .foregroundColor(.green)
+                    .cornerRadius(11)
+            }
+            Button(action: { controller.seek(to: max(0, controller.currentStep - 1)) }) {
+                Label("Back", systemImage: "backward.fill")
+                    .font(.caption.weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(Color(.tertiarySystemBackground))
+                    .cornerRadius(11)
+            }
+        }
+    }
+
+    private var copyButton: some View {
+        Button(action: { copyAlgorithm() }) {
+            Label(copied ? "Copied" : "Copy Algorithm", systemImage: copied ? "checkmark.circle.fill" : "doc.on.doc")
+                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity, minHeight: 42)
+                .background(Color(.tertiarySystemBackground))
+                .cornerRadius(12)
+        }
+    }
+
+    private var explanationCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("How This ZBLS Case Works", systemImage: "lightbulb.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.orange)
+            if let auf = explanation.auf {
+                detailLine(title: "AUF First", text: auf, color: .red)
+            }
+            detailLine(title: "Recognition", text: explanation.familyNote, color: .blue)
+            detailLine(title: "Hand Plan", text: explanation.handPlan, color: .purple)
+            detailLine(title: "Main Trap", text: explanation.trap, color: .orange)
+            detailLine(title: "One-Look Summary", text: explanation.summary, color: .green)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(16)
+    }
+
+    private var chunksCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Chunk-by-Chunk Explanation", systemImage: "square.stack.3d.up.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.blue)
+            ForEach(explanation.chunks) { chunk in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(chunk.notation)
+                            .font(.caption.monospaced().weight(.bold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.blue)
+                            .cornerRadius(7)
+                        Text(chunk.name)
+                            .font(.caption.weight(.bold))
+                    }
+                    Text(chunk.purpose)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(16)
+    }
+
+    private var moveStripCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Move Fingertricks")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    ForEach(Array(solution.enumerated()), id: \.element.id) { idx, move in
+                        Button(action: { controller.seek(to: idx) }) {
+                            VStack(spacing: 2) {
+                                Text(move.notation)
+                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                                Text(move.fingertrick.hand == .right ? "R" : (move.fingertrick.hand == .left ? "L" : "•"))
+                                    .font(.system(size: 9, weight: .bold))
+                                    .opacity(0.8)
+                            }
+                            .frame(minWidth: 38, minHeight: 40)
+                            .padding(.horizontal, 5)
+                            .background(Color(.tertiarySystemBackground))
+                            .cornerRadius(9)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 9)
+                                    .stroke(idx == controller.currentStep ? Color.blue : Color.clear, lineWidth: 1.5)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(16)
+    }
+
+    private func detailLine(title: String, text: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundColor(color)
+            Text(text)
+                .font(.caption)
+                .foregroundColor(.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func loadCase() {
+        let solve = solution
+        let setup = solve.reversed().map(\.inverted)
+        controller.applySandboxScramble(setup)
+        controller.moves = solve
+        controller.seek(to: 0)
+    }
+
+    private func replay() {
+        if controller.isPlaying {
+            controller.stopPlayback()
+            return
+        }
+        if controller.currentStep >= controller.moves.count {
+            loadCase()
+        }
+        controller.togglePlay()
+    }
+
+    private func copyAlgorithm() {
+        UIPasteboard.general.string = AlgorithmParser.format(solution)
+        copied = true
+    }
+}
