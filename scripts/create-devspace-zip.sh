@@ -191,6 +191,14 @@ verify:
 
 clean:
 	rm -rf nightly/*.ipa nightly/*.sha256 nightly/build-info.json stable/*.ipa stable/*.sha256 stable/build-info.json FILES/output
+
+safe-build:
+	bash scripts/safe-build.sh --variant all --clean
+
+fix:
+	@LOG=$$(ls -t .build-fix/logs/*.log 2>/dev/null | head -1); \
+	if [ -z "$$LOG" ]; then echo "no build log found"; exit 1; fi; \
+	python3 scripts/fix-build.py --apply --log "$$LOG" --report .build-fix/report.json
 MAKE
 
 cat > "$STAGE/README.md" <<'MD'
@@ -208,6 +216,7 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 - `.devcontainer/devcontainer.json` — Codespaces dev container
 - `scripts/install-swift.sh` — installs Swiftly, Swift 6.4.3, and Swift 5.9.2
 - `scripts/setup-devspace.sh` — runs on container creation
+- `scripts/safe-build.sh` + `scripts/fix-build.py` — repair obvious build failures and retry once
 - `autocommit.sh` and `watch-autocommit.sh` — auto add/commit/push all changes
 
 ## Start
