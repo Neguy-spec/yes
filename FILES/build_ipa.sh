@@ -382,6 +382,8 @@ build_one() {
     -framework SceneKit
     -framework UIKit
     -framework CoreMotion
+    -framework AuthenticationServices
+    -framework Security
     -swift-version 5
     -parse-as-library
   )
