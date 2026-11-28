@@ -110,9 +110,16 @@ workflows:
       - name: auto commit and push all changes
         script: |
           set -euo pipefail
+          LAST_MSG="$(git log -1 --pretty=%s)"
+          case "$LAST_MSG" in
+            "nightly ipa "*|"stable ipa "*|"auto commit "*|"update source manifest"*)
+              echo "Automated commit detected; skipping publish to avoid a rebuild loop."
+              exit 0
+              ;;
+          esac
           if [ -z "${GITHUB_TOKEN:-}" ]; then
-            echo "No GITHUB_TOKEN secret set, skipping GitHub publish."
-            exit 0
+            echo "GITHUB_TOKEN is required to publish from CodeMagic." >&2
+            exit 1
           fi
           test -f "stable/Test App.ipa"
           test -f "stable/Test App.ipa.sha256"
