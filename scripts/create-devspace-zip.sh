@@ -160,7 +160,7 @@ let package = Package(
 SWIFT
 
 cat > "$STAGE/Makefile" <<'MAKE'
-.PHONY: help parse check build nightly stable verify clean safe-build fix
+.PHONY: help parse check build nightly stable verify clean safe-build fix extras
 
 help:
 	@echo "Dev space targets"
