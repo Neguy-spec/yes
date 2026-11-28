@@ -50,15 +50,15 @@ struct DrillzView: View {
     private var topBits: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("u know \(knownSet.count) of \(MemCards.all.count) algos")
+                Text("Known \(knownSet.count) / \(MemCards.all.count)")
                     .font(.subheadline.weight(.bold))
-                Text("streak: \(streak) (dont mess it up)")
+                Text("Streak \(streak)")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
             Spacer()
             Button(action: { restart() }) {
-                Label("shuffle em", systemImage: "shuffle")
+                Label("Shuffle", systemImage: "shuffle")
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.bordered)
@@ -70,17 +70,18 @@ struct DrillzView: View {
 
     private var modeBit: some View {
         VStack(spacing: 10) {
-            Picker("wat mode", selection: $quizMode) {
-                Text("study").tag(false)
-                Text("quiz me").tag(true)
+            Picker("Mode", selection: $quizMode) {
+                Text("Study").tag(false)
+                Text("Quiz").tag(true)
             }
             .pickerStyle(.segmented)
             .onChange(of: quizMode) { _ in
                 revealed = false
                 picked = nil
+                buildOptions()
             }
 
-            Toggle("only da ones u messed up", isOn: $onlyMissed)
+            Toggle("Only missed cases", isOn: $onlyMissed)
                 .font(.caption.weight(.semibold))
                 .onChange(of: onlyMissed) { _ in restart() }
         }
