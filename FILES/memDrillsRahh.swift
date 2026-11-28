@@ -1,8 +1,14 @@
 import SwiftUI
 
 struct DrillzView: View {
+    private enum Mode: String {
+        case cards
+        case brain
+    }
+
     @AppStorage("memKnownIDS") private var knownRaw: String = ""
     @AppStorage("memMissedIDS") private var missedRaw: String = ""
+    @State private var mode: Mode = .cards
     @State private var cards: [MemCard] = []
     @State private var index: Int = 0
     @State private var quizMode: Bool = false
@@ -29,18 +35,28 @@ struct DrillzView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    topBits
-                    modeBit
-                    if let card = current {
-                        cardBit(card)
-                        controlsBit(card)
+                    Picker("Mode", selection: $mode) {
+                        Text("Cards").tag(Mode.cards)
+                        Text("Brain Lab").tag(Mode.brain)
+                    }
+                    .pickerStyle(.segmented)
+
+                    if mode == .brain {
+                        BrainTrainingView()
                     } else {
-                        doneBit
+                        topBits
+                        modeBit
+                        if let card = current {
+                            cardBit(card)
+                            controlsBit(card)
+                        } else {
+                            doneBit
+                        }
                     }
                 }
                 .padding()
             }
-            .navigationTitle("Algorithm Drill")
+            .navigationTitle("Training Lab")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { restart() }
         }
