@@ -432,23 +432,6 @@ struct LessonDetailView: View {
         .cornerRadius(16)
     }
 
-    private func handColor(_ hand: FingerHand) -> Color {
-        switch hand {
-        case .right: return .blue
-        case .left: return .purple
-        case .both: return .orange
-        }
-    }
-
-    private func difficultyColor(_ level: DifficultyLevel) -> Color {
-        switch level {
-        case .beginner: return .green
-        case .alternative: return .teal
-        case .intermediate: return .orange
-        case .advanced: return .red
-        }
-    }
-
     private func toggleCompleted() {
         var set = completedSet
         if set.contains(lesson.id) {
@@ -460,19 +443,8 @@ struct LessonDetailView: View {
     }
 
     private func incrementRep() {
-        var dict = Self.decodeReps(repsRaw)
-        dict[lesson.id, default: 0] += 1
-        if let data = try? JSONEncoder().encode(dict),
-           let str = String(data: data, encoding: .utf8) {
-            repsRaw = str
-        }
-    }
-
-    private static func decodeReps(_ json: String) -> [String: Int] {
-        guard let data = json.data(using: .utf8),
-              let dict = try? JSONDecoder().decode([String: Int].self, from: data) else {
-            return [:]
-        }
-        return dict
+        var reps = LessonProgress.decodeReps(repsRaw)
+        reps[lesson.id, default: 0] += 1
+        repsRaw = LessonProgress.encodeReps(reps)
     }
 }
