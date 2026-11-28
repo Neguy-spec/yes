@@ -38,47 +38,47 @@ enum ZBLSCaseStore {
     static let uniqueAlgorithmGroupCount = 125
 
     static let sets: [ZBLSCaseSet] = [
-        ZBLSCaseSet(id: "set-01", number: 1, title: "Set 01", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-02", number: 2, title: "Set 02", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-03", number: 3, title: "Set 03", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-04", number: 4, title: "Set 04", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-05", number: 5, title: "Set 05", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-06", number: 6, title: "Set 06", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-07", number: 7, title: "Set 07", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-08", number: 8, title: "Set 08", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-09", number: 9, title: "Set 09", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-10", number: 10, title: "Set 10", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger.")
-        ZBLSCaseSet(id: "set-11", number: 11, title: "Set 11", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-12", number: 12, title: "Set 12", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-13", number: 13, title: "Set 13", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-14", number: 14, title: "Set 14", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-15", number: 15, title: "Set 15", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-16", number: 16, title: "Set 16", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-17", number: 17, title: "Set 17", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-18", number: 18, title: "Set 18", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-19", number: 19, title: "Set 19", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-20", number: 20, title: "Set 20", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U.")
-        ZBLSCaseSet(id: "set-21", number: 21, title: "Set 21", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-22", number: 22, title: "Set 22", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-23", number: 23, title: "Set 23", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-24", number: 24, title: "Set 24", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-25", number: 25, title: "Set 25", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-26", number: 26, title: "Set 26", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-27", number: 27, title: "Set 27", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-28", number: 28, title: "Set 28", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-29", number: 29, title: "Set 29", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-30", number: 30, title: "Set 30", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves.")
-        ZBLSCaseSet(id: "set-31", number: 31, title: "Set 31", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-32", number: 32, title: "Set 32", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-33", number: 33, title: "Set 33", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-34", number: 34, title: "Set 34", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-35", number: 35, title: "Set 35", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-36", number: 36, title: "Set 36", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-37", number: 37, title: "Set 37", caseCount: 2, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-38", number: 38, title: "Set 38", caseCount: 4, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-39", number: 39, title: "Set 39", caseCount: 4, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-40", number: 40, title: "Set 40", caseCount: 2, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
-        ZBLSCaseSet(id: "set-41", number: 41, title: "Set 41", caseCount: 2, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer.")
+        ZBLSCaseSet(id: "set-01", number: 1, title: "Set 01", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-02", number: 2, title: "Set 02", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-03", number: 3, title: "Set 03", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-04", number: 4, title: "Set 04", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-05", number: 5, title: "Set 05", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-06", number: 6, title: "Set 06", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-07", number: 7, title: "Set 07", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-08", number: 8, title: "Set 08", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-09", number: 9, title: "Set 09", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-10", number: 10, title: "Set 10", caseCount: 8, focus: "Core insert shapes: name the pair connection before the first trigger."),
+        ZBLSCaseSet(id: "set-11", number: 11, title: "Set 11", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-12", number: 12, title: "Set 12", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-13", number: 13, title: "Set 13", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-14", number: 14, title: "Set 14", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-15", number: 15, title: "Set 15", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-16", number: 16, title: "Set 16", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-17", number: 17, title: "Set 17", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-18", number: 18, title: "Set 18", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-19", number: 19, title: "Set 19", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-20", number: 20, title: "Set 20", caseCount: 8, focus: "Split and rotated pairs: find the corner home before touching U."),
+        ZBLSCaseSet(id: "set-21", number: 21, title: "Set 21", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-22", number: 22, title: "Set 22", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-23", number: 23, title: "Set 23", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-24", number: 24, title: "Set 24", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-25", number: 25, title: "Set 25", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-26", number: 26, title: "Set 26", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-27", number: 27, title: "Set 27", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-28", number: 28, title: "Set 28", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-29", number: 29, title: "Set 29", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-30", number: 30, title: "Set 30", caseCount: 8, focus: "Edge-orientation routes: track the last-layer edges while the pair moves."),
+        ZBLSCaseSet(id: "set-31", number: 31, title: "Set 31", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-32", number: 32, title: "Set 32", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-33", number: 33, title: "Set 33", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-34", number: 34, title: "Set 34", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-35", number: 35, title: "Set 35", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-36", number: 36, title: "Set 36", caseCount: 8, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-37", number: 37, title: "Set 37", caseCount: 2, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-38", number: 38, title: "Set 38", caseCount: 4, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-39", number: 39, title: "Set 39", caseCount: 4, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-40", number: 40, title: "Set 40", caseCount: 2, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
+        ZBLSCaseSet(id: "set-41", number: 41, title: "Set 41", caseCount: 2, focus: "Keyhole and advanced routes: verify the first layer before you judge the last layer."),
     ]
 
     static let all: [ZBLSCase] = [
