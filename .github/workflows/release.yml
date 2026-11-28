@@ -47,13 +47,13 @@ jobs:
           else
             changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" || true)"
             channels=""
-            if echo "$changed" | grep -q '^nightly/'; then
-              channels="$channels nightly"
-            fi
-            if echo "$changed" | grep -q '^stable/'; then
-              channels="$channels stable"
-            fi
-            echo "channels=$(echo $channels | xargs)" >> "$GITHUB_OUTPUT"
+            case "$changed" in
+              *nightly/*.ipa*|*nightly/*.sha256*) channels="nightly" ;;
+            esac
+            case "$changed" in
+              *stable/*.ipa*|*stable/*.sha256*) channels="${channels:+$channels }stable" ;;
+            esac
+            echo "channels=$channels" >> "$GITHUB_OUTPUT"
           fi
 
       - name: release channels
