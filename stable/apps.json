@@ -3,5 +3,16 @@
   "identifier": "com.neguyspec.cubethingapp.stable.source",
   "website": "https://github.com/Neguy-spec/yes",
   "description": "teaches things",
-  "apps": []
+  "apps": [
+    {
+      "name": "cubething app",
+      "bundleIdentifier": "com.neguyspec.cubethingapp",
+      "developerName": "Neguy-spec",
+      "version": "1.0",
+      "versionDate": "2026-11-28T11:57:01Z",
+      "size": 588450,
+      "downloadURL": "https://github.com/Neguy-spec/yes/releases/download/stable-2-1/cubething61989d4.ipa",
+      "localizedDescription": "teaches things"
+    }
+  ]
 }
