@@ -178,7 +178,7 @@ for (let setNumber = 1; setNumber <= 41; setNumber += 1) {
       whyItWorks: 'This route finishes F2L and sets up one-look last layer. The finger-leading move is coached move by move.',
       alternativeComparison: algs.length + ' source algorithms. The shortest case route is selected first.'
     });
-    addOptions(id, algs, 'Alg Trainer ZBLS');
+    addOptions(id, algs, 'Alg Trainer ZBLS', algorithm);
   });
 }
 
@@ -210,7 +210,7 @@ for (const [setName, cases] of Object.entries(ctx.zbll_full)) {
       whyItWorks: 'One-look last layer after edge orientation. The selected route is the shortest available from the combined databases.',
       alternativeComparison: ranked.length + ' source algorithms for this case.'
     });
-    addOptions(id, ranked, 'AlgDB ZBLL');
+    addOptions(id, ranked, 'AlgDB ZBLL', algorithm);
   });
 }
 
