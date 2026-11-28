@@ -138,10 +138,14 @@ jobs:
             size="$(echo "$meta" | sed -n '3p')"
             date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
+            release_assets=("$ipa" "$sha")
+            if [ -f "$dir/build-info.json" ]; then
+              release_assets+=("$dir/build-info.json")
+            fi
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "Release $tag already exists."
             else
-              gh release create "$tag" "$ipa" "$sha" \
+              gh release create "$tag" "${release_assets[@]}" \
                 --title "$app_name $version ($build)" \
                 --notes "${channel} build from ${{ github.sha }}" \
                 --target main
