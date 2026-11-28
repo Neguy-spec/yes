@@ -43,7 +43,15 @@ clean:
 	rm -rf nightly stable FILES/output
 
 ci: check
-	bash FILES/build_ipa.sh --variant all --clean
+	bash scripts/safe-build.sh --variant all --clean
 
 zip:
 	bash scripts/create-devspace-zip.sh
+
+fix:
+	@LOG=$$(ls -t .build-fix/logs/*.log 2>/dev/null | head -1); \
+	if [ -z "$$LOG" ]; then echo "no build log found"; exit 1; fi; \
+	python3 scripts/fix-build.py --apply --log "$$LOG" --report .build-fix/report.json
+
+safe-build:
+	bash scripts/safe-build.sh --variant all --clean
