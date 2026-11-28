@@ -1260,17 +1260,17 @@ enum CubeCurriculum {
             targetTPS: "7–11 TPS"
         ),
         CubeLesson(
-            id: "f2l-42",
-            title: "F2L 42 · Pair Insert",
-            category: .fullF2L,
-            difficulty: .intermediate,
+            id: "f2l-41b",
+            title: "F2L 41 · Wide Variant",
+            category: .f2lAlternatives,
+            difficulty: .advanced,
             algorithm: "(R U' R') (r U' r') U2 (r U r')",
             setupOverride: nil,
             maskMode: .f2l,
             startSolved: false,
-            recognitionCue: "F2L case 42: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 42 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
-            alternativeComparison: nil,
+            recognitionCue: "F2L 41 alternative: same both-in-slot shape, using the wide pair before the final insert.",
+            whyItWorks: "The wide turns keep the slice paired with the outer layer so the case resolves without a cube rotation.",
+            alternativeComparison: "Compare execution speed against the standard F2L 41 before switching; the wide grip is slower for some cubers.",
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Wide R wrist up -> Left index flick",
             targetTPS: "7–11 TPS"
         )
