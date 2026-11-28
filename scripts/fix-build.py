@@ -323,7 +323,6 @@ class Fixer:
         pattern = re.compile(r"FAIL: ([^:]+): empty (recognitionCue|whyItWorks|keyFingertrickFocus|targetTPS)")
         for match in pattern.finditer(self.log):
             lesson_id, field = match.group(1), match.group(2)
-            _, _, _, _ = self.lesson_block(lesson_id)
             _, text, start, end = self.lesson_block(lesson_id)
             title = "this case"
             if text:
