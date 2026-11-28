@@ -1,4 +1,4 @@
-.PHONY: help parse validate check build nightly stable verify clean ci
+.PHONY: help parse validate check build nightly stable verify clean ci zip
 
 VALIDATE_BIN := /tmp/opencode/cfop-validate
 
