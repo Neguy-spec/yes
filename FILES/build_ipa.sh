@@ -215,7 +215,7 @@ if [ -f "$VALIDATOR_SOURCE" ] \
   "$STAGE_ROOT/validate-algorithms"
   ok "Curriculum validation passed"
 else
-  warn "Tools/ValidateAlgorithms.swift missing; skipping validation"
+  warn "Curriculum validator unavailable; skipping"
 fi
 
 hash_for() {
