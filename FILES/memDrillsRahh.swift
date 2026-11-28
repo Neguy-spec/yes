@@ -201,7 +201,7 @@ struct DrillzView: View {
                 }
 
                 Button(action: { record(card, knew: true); advance() }) {
-                    Text("i knew it lol")
+                    Text("Got it")
                         .font(.caption.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .background(Color.green.opacity(0.18))
@@ -223,13 +223,13 @@ struct DrillzView: View {
 
     private var doneBit: some View {
         VStack(spacing: 10) {
-            Text("all done, u did it i guess")
+            Text("Session complete")
                 .font(.headline)
-            Text("u know \(knownSet.count) algos and messed up \(missedSet.count).")
+            Text("\(knownSet.count) known · \(missedSet.count) in the review pile.")
                 .font(.caption)
                 .foregroundColor(.secondary)
             Button(action: { restart() }) {
-                Text("go again")
+                Text("Run it again")
                     .font(.subheadline.weight(.bold))
                     .padding(.horizontal, 18)
                     .padding(.vertical, 10)
