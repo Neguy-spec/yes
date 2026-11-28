@@ -11,7 +11,8 @@ struct ValidateAlgorithms {
             failures.append("duplicate lesson ids")
         }
 
-        let f2l = ids.filter { $0.hasPrefix("f2l-") }.count
+        let expectedF2L = Set(1...41).map { String(format: "f2l-%02d", $0) }
+        let f2l = expectedF2L.filter { ids.contains($0) }.count
         let oll = ids.filter { $0.hasPrefix("oll-") }.count
         let pll = ids.filter { $0.hasPrefix("pll-") }.count
         let twoLookOLL = ids.filter { $0.hasPrefix("tl-oll-") }.count
