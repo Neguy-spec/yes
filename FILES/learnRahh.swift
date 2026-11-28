@@ -5,6 +5,7 @@ struct LearnView: View {
 
     @State private var selectedCategory: LessonCategory?
     @State private var searchText: String = ""
+    @State private var shortestOnly: Bool = false
     @AppStorage("completedLessonIDs") private var completedIDsRaw: String = ""
 
     init(initialCategoryFilter: LessonCategory? = nil) {
