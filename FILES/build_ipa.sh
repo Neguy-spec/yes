@@ -366,6 +366,9 @@ build_one() {
     -sdk "$SDK_PATH"
     -target "arm64-apple-ios${MIN_IOS_VERSION}"
     -F "$FRAMEWORKS_PATH"
+    -framework SwiftUI
+    -framework SceneKit
+    -framework UIKit
     -swift-version 5
     -parse-as-library
   )
