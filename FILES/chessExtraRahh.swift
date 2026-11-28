@@ -469,7 +469,7 @@ extension ChessLabData {
             trigger: "Your bishop is blocked by your own pawns on the same color.",
             shape: "A passive bishop makes the whole position hard to play.",
             plan: "Change the pawn color complex, trade the bishop for a knight, or reroute it through a long diagonal.",
-            candidates: ["Advance the blocking pawn", "Bf1-e2-f3", "Trade bishop for knight", "Play ...b6 andBb7 for Black"],
+            candidates: ["Advance the blocking pawn", "Bf1-e2-f3", "Trade bishop for knight", "Play ...b6 and ...Bb7 for Black"],
             drill: "Find your worst piece in ten positions before choosing a move.",
             trap: "Do not spend four moves saving a bishop when a pawn break would free it in one."
         ),
