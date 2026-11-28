@@ -132,7 +132,7 @@ struct CubeLesson: Identifiable, Hashable, Sendable {
 }
 
 enum CubeCurriculum {
-    static let allLessons: [CubeLesson] = fingertrickLessons
+    static let coreLessons: [CubeLesson] = fingertrickLessons
         + f2lAlternativeLessons
         + crossAndF2LLessons
         + fullF2LLessons
@@ -143,7 +143,8 @@ enum CubeCurriculum {
         + zbFlowLessons
         + zblsLessons
         + zbllLessons
-        + extraLessons
+
+    static let allLessons: [CubeLesson] = coreLessons + extraLessons
 
     static func lessons(in category: LessonCategory) -> [CubeLesson] {
         allLessons.filter { $0.category == category }
