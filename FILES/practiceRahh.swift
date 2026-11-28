@@ -44,6 +44,7 @@ struct PracticeView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     cubeCard
                     statusCard
+                    thinkingCard
                     coachingCard
                     scrambleCard
                     movePadCard
