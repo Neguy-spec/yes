@@ -466,14 +466,6 @@ struct FingerTimerView: View {
         String(format: "%.2f", time)
     }
 
-    private func handColor(_ hand: FingerHand) -> Color {
-        switch hand {
-        case .right: return .blue
-        case .left: return .purple
-        case .both: return .orange
-        }
-    }
-
     private static func decodeTimes(_ raw: String) -> [String: Double] {
         guard let data = raw.data(using: .utf8),
               let value = try? JSONDecoder().decode([String: Double].self, from: data)

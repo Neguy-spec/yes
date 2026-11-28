@@ -167,7 +167,7 @@ struct PracticeView: View {
                     .font(.system(size: 22, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .frame(width: 48, height: 48)
-                    .background(handColor(advice.hand))
+                    .background(TrainerTheme.handColor(advice.hand))
                     .cornerRadius(12)
 
                 VStack(alignment: .leading, spacing: 3) {
