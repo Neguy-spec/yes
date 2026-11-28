@@ -429,6 +429,7 @@ class Fixer:
         self.fix_imports()
         self.fix_validator_fields()
         self.fix_notation()
+        self.fix_coremotion_members()
         self.fix_manual_cases()
         return {
             "ok": bool(self.applied) and not self.manual,

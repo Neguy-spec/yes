@@ -1,5 +1,5 @@
 import Combine
-import SceneKit
+@preconcurrency import SceneKit
 import SwiftUI
 import UIKit
 
