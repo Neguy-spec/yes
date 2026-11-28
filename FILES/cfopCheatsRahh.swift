@@ -67,12 +67,13 @@ struct CFOPReferenceView: View {
                 Text(lesson.title)
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                Button(action: { UIPasteboard.general.string = AlgorithmParser.format(lesson.moves) }) {
-                    Image(systemName: "doc.on.doc")
+                Button(action: { copy(lesson) }) {
+                    Image(systemName: copiedID == lesson.id ? "checkmark" : "doc.on.doc")
                         .font(.subheadline)
+                        .foregroundColor(copiedID == lesson.id ? .green : .accentColor)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Copy \(lesson.algorithm)")
+                .accessibilityLabel(copiedID == lesson.id ? "Copied" : "Copy \(lesson.algorithm)")
             }
 
             Text(AlgorithmParser.format(lesson.moves))
