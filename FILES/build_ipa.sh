@@ -385,6 +385,17 @@ build_one() {
   plutil -lint "$target_plist" >/dev/null
   ok "Info.plist synchronized"
 
+  if [ -f "$SCRIPT_DIR/AppIcon.png" ]; then
+    cp "$SCRIPT_DIR/AppIcon.png" "$app_dir/AppIcon.png"
+    ok "Bundled AppIcon.png"
+  else
+    warn "AppIcon.png missing; device icon will be blank"
+  fi
+  if [ -d "$SCRIPT_DIR/Resources" ]; then
+    cp -R "$SCRIPT_DIR/Resources/." "$app_dir/"
+    ok "Bundled Resources/"
+  fi
+
   if [ "$SIGN" -eq 1 ] || [ -n "${CODE_SIGN_IDENTITY:-}" ]; then
     [ -n "${CODE_SIGN_IDENTITY:-}" ] || die "CODE_SIGN_IDENTITY required when signing"
     if [ -n "${PROVISIONING_PROFILE:-}" ]; then
