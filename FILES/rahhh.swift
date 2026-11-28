@@ -1,3 +1,4 @@
+import SceneKit
 import SwiftUI
 
 @main
