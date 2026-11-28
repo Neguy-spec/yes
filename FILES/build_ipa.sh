@@ -259,16 +259,16 @@ variant_config() {
   case "$1" in
     nightly)
       VARIANT_NAME="nightly"
-      APP_NAME="Test App Nightly"
+      APP_NAME="cubething app"
       BUNDLE_ID="com.neguyspec.TestApp.nightly"
-      DISPLAY_NAME="CFOP Nightly"
+      DISPLAY_NAME="cubething app"
       OUT_SUBDIR="nightly"
       ;;
     stable)
       VARIANT_NAME="stable"
-      APP_NAME="Test App"
+      APP_NAME="cubething app"
       BUNDLE_ID="com.neguyspec.TestApp"
-      DISPLAY_NAME="CFOP 3D Trainer"
+      DISPLAY_NAME="cubething app"
       OUT_SUBDIR="stable"
       ;;
     *)
