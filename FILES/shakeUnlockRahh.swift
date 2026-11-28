@@ -25,7 +25,7 @@ final class ShakeUnlockMonitor: ObservableObject {
             progress = 1
             return
         }
-        guard CMMotionManager.isAccelerometerAvailable else { return }
+        guard manager.isAccelerometerAvailable else { return }
         guard !manager.isAccelerometerActive else { return }
         manager.accelerometerUpdateInterval = 0.05
         manager.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
