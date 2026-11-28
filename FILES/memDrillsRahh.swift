@@ -129,7 +129,7 @@ struct DrillzView: View {
         VStack(alignment: .leading, spacing: 10) {
             Button(action: { revealed.toggle() }) {
                 HStack {
-                    Text(revealed ? card.alg : "tap 2 see da alg")
+                    Text(revealed ? card.alg : "Reveal algorithm")
                         .font(revealed ? .caption.monospaced().weight(.bold) : .subheadline.weight(.semibold))
                         .foregroundColor(revealed ? .accentColor : .primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,7 +142,7 @@ struct DrillzView: View {
             .buttonStyle(.plain)
 
             if knownSet.contains(card.id) {
-                Text("u already got dis one b")
+                Text("Known")
                     .font(.caption2)
                     .foregroundColor(.green)
             }
