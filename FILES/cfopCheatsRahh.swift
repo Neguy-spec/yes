@@ -47,36 +47,18 @@ struct CFOPReferenceView: View {
             }
             .navigationTitle("CFOP Cheat Sheet")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "Search Sune, T-Perm, M2, F2L 17...")
+            .searchable(text: $searchText, prompt: "Sune, T-Perm, ZBLL, M2, F2L 17...")
         }
         .navigationViewStyle(.stack)
     }
 
     private var categoryChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(title: "All", category: nil)
-                ForEach(LessonCategory.allCases, id: \.self) { category in
-                    chip(title: category.shortTitle, category: category)
-                }
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
+        CategoryChips(selection: selectedCategory, categories: LessonCategory.allCases) { category in
+            selectedCategory = category
         }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
         .background(Color(.systemBackground))
-    }
-
-    private func chip(title: String, category: LessonCategory?) -> some View {
-        let isSelected = selectedCategory == category
-        return Button(action: { selectedCategory = category }) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(isSelected ? Color.accentColor : Color(.secondarySystemBackground))
-                .foregroundColor(isSelected ? .white : .primary)
-                .cornerRadius(11)
-        }
     }
 
     private func entryRow(_ lesson: CubeLesson) -> some View {
