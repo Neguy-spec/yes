@@ -13,11 +13,11 @@ struct DrillzView: View {
     @State private var streak: Int = 0
 
     private var knownSet: Set<String> {
-        Set(knownRaw.split(separator: ",").map(String.init))
+        LessonProgress.decodeIDs(knownRaw)
     }
 
     private var missedSet: Set<String> {
-        Set(missedRaw.split(separator: ",").map(String.init))
+        LessonProgress.decodeIDs(missedRaw)
     }
 
     private var current: MemCard? {
