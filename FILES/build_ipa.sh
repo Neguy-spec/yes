@@ -210,7 +210,10 @@ VALIDATOR_SOURCE="$REPO_ROOT/Tools/ValidateAlgorithms.swift"
 if [ -f "$VALIDATOR_SOURCE" ] \
    && [ -f "$SCRIPT_DIR/cubeMoveRahh.swift" ] \
    && [ -f "$SCRIPT_DIR/cubeStateRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/lessonsRahh.swift" ]; then
+   && [ -f "$SCRIPT_DIR/lessonsRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/zbAlgorithmsRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/zbWalkthroughRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/zbStepsRahh.swift" ]; then
   log "Validating curriculum"
   swiftc \
     "$SCRIPT_DIR/cubeMoveRahh.swift" \
