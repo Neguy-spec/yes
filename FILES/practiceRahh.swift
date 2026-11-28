@@ -207,7 +207,7 @@ struct PracticeView: View {
             }
 
             if scrambleNotation.isEmpty {
-                Text("Tap Scramble for a WCA-style random cube.")
+                Text("Tap Scramble for a random practice state.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
