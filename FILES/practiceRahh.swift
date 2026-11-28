@@ -159,6 +159,27 @@ struct PracticeView: View {
         .cornerRadius(16)
     }
 
+    private var thinkingCard: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Label("Think like a solver", systemImage: "brain.head.profile")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.purple)
+            Text("Cross: plan all four edges before the first turn.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text("F2L: find one corner, pair its edge, track the next slot while inserting.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Text("Last layer: recognize the shape before you move, then execute without thinking.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.purple.opacity(0.10))
+        .cornerRadius(16)
+    }
+
     @ViewBuilder
     private var coachingCard: some View {
         if let move = controller.displayMoveForCoaching {

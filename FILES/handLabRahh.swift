@@ -837,7 +837,7 @@ struct HandTutorialDetailView: View {
                         .foregroundColor(.accentColor)
                     HStack(spacing: 8) {
                         Label(tutorial.hand.rawValue, systemImage: "hand.point.up.left.fill")
-                        Label(tutorial.fingers, systemImage: "figure.hand.circle")
+                        Label(tutorial.fingers, systemImage: "hand.fill")
                         Label(tutorial.targetTPS, systemImage: "bolt.fill")
                     }
                     .font(.caption.weight(.semibold))
