@@ -185,7 +185,7 @@ struct ValidateAlgorithms {
         }
 
         if failures.isEmpty {
-            print("validated \(lessons.count) lessons · F2L \(f2l) · OLL \(oll) · PLL \(pll) · ZBLL \(zbll) · ZB library \(zbAlgorithms.count)")
+            print("validated \(lessons.count) lessons · F2L \(f2l) · OLL \(oll) · PLL \(pll) · ZBLS \(zblsCases.count) · ZBLL \(zbll) · ZB library \(zbAlgorithms.count) · PGN ready")
             return
         }
 
