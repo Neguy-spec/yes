@@ -39,7 +39,7 @@ struct HomeView: View {
 
             DrillzView()
                 .tabItem {
-                    Label("Memorize", systemImage: "doc.on.doc")
+                    Label("Training", systemImage: "brain.head.profile")
                 }
                 .tag(Tab.memorize)
         }
