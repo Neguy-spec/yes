@@ -1,12 +1,8 @@
 import Foundation
 
-struct ValidationFailure: Error {
-    let message: String
-}
-
 @main
 struct ValidateAlgorithms {
-    static func main() throws {
+    static func main() {
         let lessons = CubeCurriculum.allLessons
         var failures: [String] = []
 
@@ -39,7 +35,7 @@ struct ValidateAlgorithms {
             failures.append("missing F2L cases: \(missingF2L.joined(separator: ", "))")
         }
 
-        let illegalSuffix = try NSRegularExpression(pattern: "[URFDLBmMESxyzw]3", options: [])
+        let illegalSuffix = try! NSRegularExpression(pattern: "[URFDLBmMESxyzw]3", options: [])
 
         for lesson in lessons {
             let moves = AlgorithmParser.parse(lesson.algorithm)
