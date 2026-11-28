@@ -13,7 +13,20 @@ struct LearnView: View {
     }
 
     private var completedSet: Set<String> {
-        Set(completedIDsRaw.split(separator: ",").map(String.init))
+        LessonProgress.decodeIDs(completedIDsRaw)
+    }
+
+    private var nextLesson: CubeLesson? {
+        let order: [LessonCategory] = [
+            .cfopCrossAndF2L, .fullF2L, .twoLookOLL, .fullOLL,
+            .twoLookPLL, .fullPLL, .zbFlow, .zbls, .zbll
+        ]
+        for category in order {
+            if let lesson = CubeCurriculum.lessons(in: category).first(where: { !completedSet.contains($0.id) }) {
+                return lesson
+            }
+        }
+        return CubeCurriculum.allLessons.first(where: { !completedSet.contains($0.id) })
     }
 
     private var filteredLessons: [CubeLesson] {
