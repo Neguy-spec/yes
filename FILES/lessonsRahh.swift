@@ -25,6 +25,9 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
         case .fullOLL: return "Full OLL"
         case .twoLookPLL: return "2-Look PLL"
         case .fullPLL: return "Full PLL"
+        case .zbFlow: return "ZB Flow"
+        case .zbls: return "ZBLS"
+        case .zbll: return "ZBLL"
         }
     }
 
@@ -46,6 +49,12 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
             return "T, Y, U, H and Z perms to solve every PLL in two looks"
         case .fullPLL:
             return "All 21 PLLs including G perms, A perms and E perm"
+        case .zbFlow:
+            return "ZBLS into ZBLL, taught as one last-layer workflow"
+        case .zbls:
+            return "Insert the last pair while orienting every LL edge"
+        case .zbll:
+            return "One-look LL after EO: 493 cases, common subsets first"
         }
     }
 
