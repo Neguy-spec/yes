@@ -3,124 +3,447 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$SCRIPT_DIR"
 
 VARIANT="${APP_VARIANT:-nightly}"
+CONFIGURATION="${APP_CONFIGURATION:-release}"
+MIN_IOS_VERSION="${MIN_IOS_VERSION:-15.0}"
+BUILD_NUMBER="${BUILD_NUMBER:-${CM_BUILD:-1}}"
+APP_VERSION="${APP_VERSION:-}"
+OUTPUT_ROOT="${IPA_OUTPUT_DIR:-$REPO_ROOT}"
+CLEAN=0
+VERIFY_ONLY=0
+SIGN=0
 
-case "$VARIANT" in
-  nightly)
-    APP_NAME="Test App Nightly"
-    BUNDLE_ID="com.neguyspec.TestApp.nightly"
-    DISPLAY_NAME="CFOP Nightly"
-    OUT_DIR="$REPO_ROOT/nightly"
-    ;;
-  stable)
-    APP_NAME="Test App"
-    BUNDLE_ID="com.neguyspec.TestApp"
-    DISPLAY_NAME="CFOP 3D Trainer"
-    OUT_DIR="$REPO_ROOT/stable"
-    ;;
-  *)
-    echo "Unknown APP_VARIANT: $VARIANT (use nightly or stable)" >&2
-    exit 1
-    ;;
+usage() {
+  cat <<'EOF'
+CFOP 3D Trainer IPA builder
+
+Usage:
+  bash FILES/build_ipa.sh [options]
+
+Options:
+  -v, --variant NAME      nightly, stable, or all (default: nightly)
+  -c, --configuration N   release or debug (default: release)
+  -b, --build-number N    CFBundleVersion (default: CM_BUILD or 1)
+      --app-version V     CFBundleShortVersionString (default: tag or 1.0)
+      --min-ios V         Minimum iOS version (default: 15.0)
+  -o, --output-dir DIR    Artifact root (default: repository root)
+      --sign              Codesign with CODE_SIGN_IDENTITY and optional profile
+      --clean             Remove old artifacts before building
+      --verify            Verify existing artifacts instead of building
+  -h, --help              Show this help
+
+Environment:
+  APP_VARIANT, APP_CONFIGURATION, MIN_IOS_VERSION, BUILD_NUMBER,
+  APP_VERSION, IPA_OUTPUT_DIR, CODE_SIGN_IDENTITY, PROVISIONING_PROFILE,
+  EXTRA_SWIFT_FLAGS
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -v|--variant)
+      VARIANT="${2:-}"
+      shift 2
+      ;;
+    -c|--configuration)
+      CONFIGURATION="${2:-}"
+      shift 2
+      ;;
+    -b|--build-number)
+      BUILD_NUMBER="${2:-}"
+      shift 2
+      ;;
+    --app-version)
+      APP_VERSION="${2:-}"
+      shift 2
+      ;;
+    --min-ios)
+      MIN_IOS_VERSION="${2:-}"
+      shift 2
+      ;;
+    -o|--output-dir)
+      OUTPUT_ROOT="${2:-}"
+      shift 2
+      ;;
+    --sign)
+      SIGN=1
+      shift
+      ;;
+    --clean)
+      CLEAN=1
+      shift
+      ;;
+    --verify)
+      VERIFY_ONLY=1
+      shift
+      ;;
+    --nightly)
+      VARIANT="nightly"
+      shift
+      ;;
+    --stable)
+      VARIANT="stable"
+      shift
+      ;;
+    --all)
+      VARIANT="all"
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'ERROR: unknown option: %s\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+case "$CONFIGURATION" in
+  release|debug) ;;
+  *) printf 'ERROR: configuration must be release or debug\n' >&2; exit 2 ;;
 esac
 
-IPA_NAME="${APP_NAME}.ipa"
-MIN_IOS_VERSION="${MIN_IOS_VERSION:-15.0}"
-BUILD_NUMBER="${BUILD_NUMBER:-1}"
+case "$VARIANT" in
+  nightly|stable|all) ;;
+  *) printf 'ERROR: variant must be nightly, stable, or all\n' >&2; exit 2 ;;
+esac
 
-echo "Building $VARIANT IPA in $(pwd)"
-echo "Variant: $VARIANT · App: $APP_NAME · Bundle: $BUNDLE_ID"
-
-BUILD_ROOT="$SCRIPT_DIR/output/$VARIANT"
-rm -rf "$BUILD_ROOT"
-mkdir -p "$BUILD_ROOT/Payload/${APP_NAME}.app"
-
-SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)
-SDK_VERSION=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)
-if [ -z "$SDK_PATH" ]; then
-  echo "xcrun not available or Xcode not installed. Exiting." >&2
-  exit 1
+if [ "$VARIANT" = "all" ]; then
+  VARIANTS=(nightly stable)
+else
+  VARIANTS=("$VARIANT")
 fi
 
+if [ -z "$APP_VERSION" ]; then
+  APP_VERSION="1.0"
+  if git -C "$REPO_ROOT" describe --tags --exact-match >/dev/null 2>&1; then
+    APP_VERSION="$(git -C "$REPO_ROOT" describe --tags --exact-match | sed 's/^v//')"
+  fi
+fi
+
+if [ -z "$BUILD_NUMBER" ]; then
+  BUILD_NUMBER="1"
+fi
+
+GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
+BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+if [ -t 1 ]; then
+  C_RESET="$(printf '\033[0m')"
+  C_BLUE="$(printf '\033[0;34m')"
+  C_GREEN="$(printf '\033[0;32m')"
+  C_YELLOW="$(printf '\033[0;33m')"
+  C_RED="$(printf '\033[0;31m')"
+else
+  C_RESET=""
+  C_BLUE=""
+  C_GREEN=""
+  C_YELLOW=""
+  C_RED=""
+fi
+
+log() { printf '%s[%s]%s %s\n' "$C_BLUE" "$(date -u +%H:%M:%S)" "$C_RESET" "$*"; }
+ok() { printf '%s  OK%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
+warn() { printf '%s  !!%s %s\n' "$C_YELLOW" "$C_RESET" "$*"; }
+die() { printf '%sERROR%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; exit 1; }
+
+for tool in xcrun swiftc plutil zip unzip; do
+  command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
+done
+
+SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)"
+SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || printf 'unknown')"
+if [ -z "$SDK_PATH" ]; then
+  die "xcrun could not find the iphoneos SDK; run this on macOS with Xcode installed"
+fi
 FRAMEWORKS_PATH="$SDK_PATH/System/Library/Frameworks"
-echo "SDK_PATH=$SDK_PATH (iOS SDK ${SDK_VERSION:-unknown})"
-echo "Deployment target: iOS ${MIN_IOS_VERSION} (build ${BUILD_NUMBER})"
+SWIFT_VERSION="$(swiftc --version 2>&1 | head -1)"
 
 shopt -s nullglob
-SOURCE_FILES=(*.swift)
+SOURCE_FILES=("$SCRIPT_DIR"/*.swift)
 shopt -u nullglob
-
 if [ "${#SOURCE_FILES[@]}" -eq 0 ]; then
-  echo "No .swift sources found in $SCRIPT_DIR" >&2
-  exit 1
+  die "no Swift sources found in $SCRIPT_DIR"
 fi
 
-MAIN_COUNT=$((grep -lE '^[[:space:]]*@main' "${SOURCE_FILES[@]}" || true) | wc -l | tr -d ' ')
+MAIN_COUNT=0
+MAIN_FILE=""
+for source in "${SOURCE_FILES[@]}"; do
+  if grep -qE '^[[:space:]]*@main' "$source"; then
+    MAIN_COUNT=$((MAIN_COUNT + 1))
+    MAIN_FILE="$source"
+  fi
+done
 if [ "$MAIN_COUNT" -ne 1 ]; then
-  echo "Expected exactly one @main entry point, found $MAIN_COUNT" >&2
-  exit 1
+  die "expected exactly one @main entry point, found $MAIN_COUNT"
 fi
-
-echo "Compiling ${#SOURCE_FILES[@]} Swift files"
-
-swiftc -sdk "$SDK_PATH" \
-       -target "arm64-apple-ios${MIN_IOS_VERSION}" \
-       -F "$FRAMEWORKS_PATH" \
-       -swift-version 5 \
-       -parse-as-library \
-       -O \
-       -o "$BUILD_ROOT/Payload/${APP_NAME}.app/${APP_NAME}" \
-       "${SOURCE_FILES[@]}"
 
 PLIST_SRC=""
-if [ -f Info.plist ]; then
-  PLIST_SRC="Info.plist"
-elif [ -f info.plist ]; then
-  PLIST_SRC="info.plist"
+if [ -f "$SCRIPT_DIR/Info.plist" ]; then
+  PLIST_SRC="$SCRIPT_DIR/Info.plist"
+elif [ -f "$SCRIPT_DIR/info.plist" ]; then
+  PLIST_SRC="$SCRIPT_DIR/info.plist"
 else
-  echo "Info.plist not found in working directory" >&2
-  exit 1
+  die "Info.plist not found in $SCRIPT_DIR"
 fi
 
-TARGET_PLIST="$BUILD_ROOT/Payload/${APP_NAME}.app/Info.plist"
-cp "$PLIST_SRC" "$TARGET_PLIST"
-if command -v plutil >/dev/null 2>&1; then
-  plutil -replace MinimumOSVersion -string "$MIN_IOS_VERSION" "$TARGET_PLIST"
-  plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$TARGET_PLIST"
-  plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$TARGET_PLIST"
-  plutil -replace CFBundleName -string "$APP_NAME" "$TARGET_PLIST"
-  plutil -replace CFBundleDisplayName -string "$DISPLAY_NAME" "$TARGET_PLIST"
-  plutil -replace CFBundleExecutable -string "$APP_NAME" "$TARGET_PLIST"
-  plutil -lint "$TARGET_PLIST"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cfop-build.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT
+STAGE_ROOT="$TMP_DIR/stage"
+mkdir -p "$STAGE_ROOT"
+
+log "SDK iOS $SDK_VERSION · Swift $SWIFT_VERSION"
+log "Sources ${#SOURCE_FILES[@]} files · entry $(basename "$MAIN_FILE")"
+log "Version $APP_VERSION ($BUILD_NUMBER) · $CONFIGURATION · iOS $MIN_IOS_VERSION+"
+
+VALIDATOR_SOURCE="$REPO_ROOT/Tools/ValidateAlgorithms.swift"
+if [ -f "$VALIDATOR_SOURCE" ]; then
+  log "Validating curriculum"
+  swiftc \
+    "$SCRIPT_DIR/cubeMoveRahh.swift" \
+    "$SCRIPT_DIR/cubeStateRahh.swift" \
+    "$SCRIPT_DIR/lessonsRahh.swift" \
+    "$VALIDATOR_SOURCE" \
+    -o "$STAGE_ROOT/validate-algorithms"
+  "$STAGE_ROOT/validate-algorithms"
+  ok "Curriculum validation passed"
 else
-  echo "plutil unavailable; Info.plist values were not synchronized" >&2
+  warn "Tools/ValidateAlgorithms.swift missing; skipping validation"
 fi
 
-cd "$BUILD_ROOT"
-zip -qy1r "$IPA_NAME" Payload
-cd "$SCRIPT_DIR"
+hash_for() {
+  local file="$1"
+  local hash=""
+  if command -v sha256sum >/dev/null 2>&1; then
+    hash="$(sha256sum "$file" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then
+    hash="$(shasum -a 256 "$file" | awk '{print $1}')"
+  elif command -v openssl >/dev/null 2>&1; then
+    hash="$(openssl dgst -sha256 "$file" | awk '{print $NF}')"
+  else
+    die "no SHA-256 tool available"
+  fi
+  printf '%s' "$hash"
+}
 
-mkdir -p "$OUT_DIR"
-mv "$BUILD_ROOT/$IPA_NAME" "$OUT_DIR/$IPA_NAME"
+checksum_for() {
+  local file="$1"
+  local hash
+  hash="$(hash_for "$file")"
+  printf '%s  %s\n' "$hash" "$(basename "$file")" > "$file.sha256"
+  printf '%s' "$hash"
+}
 
-cd "$OUT_DIR"
-if command -v sha256sum >/dev/null 2>&1; then
-  sha256sum "$IPA_NAME" > "$IPA_NAME.sha256"
-elif command -v shasum >/dev/null 2>&1; then
-  shasum -a 256 "$IPA_NAME" > "$IPA_NAME.sha256"
-elif command -v openssl >/dev/null 2>&1; then
-  openssl dgst -sha256 "$IPA_NAME" | awk '{print $2 "  '"$IPA_NAME"'"}' > "$IPA_NAME.sha256"
-else
-  echo "No checksum tool available" >&2
-  exit 1
+file_size() {
+  if stat -f%z "$1" >/dev/null 2>&1; then
+    stat -f%z "$1"
+  else
+    stat -c%s "$1"
+  fi
+}
+
+variant_config() {
+  case "$1" in
+    nightly)
+      VARIANT_NAME="nightly"
+      APP_NAME="Test App Nightly"
+      BUNDLE_ID="com.neguyspec.TestApp.nightly"
+      DISPLAY_NAME="CFOP Nightly"
+      OUT_SUBDIR="nightly"
+      ;;
+    stable)
+      VARIANT_NAME="stable"
+      APP_NAME="Test App"
+      BUNDLE_ID="com.neguyspec.TestApp"
+      DISPLAY_NAME="CFOP 3D Trainer"
+      OUT_SUBDIR="stable"
+      ;;
+    *)
+      die "unknown variant: $1"
+      ;;
+  esac
+  IPA_NAME="${APP_NAME}.ipa"
+  OUT_DIR="$OUTPUT_ROOT/$OUT_SUBDIR"
+  IPA_PATH="$OUT_DIR/$IPA_NAME"
+}
+
+verify_ipa() {
+  local ipa="$1"
+  local app="$2"
+  local bundle="$3"
+  local scratch="$4"
+  local actual
+
+  [ -f "$ipa" ] || die "missing IPA: $ipa"
+  unzip -t "$ipa" >/dev/null || die "corrupt IPA: $ipa"
+  mkdir -p "$scratch"
+  unzip -p "$ipa" "Payload/$app.app/Info.plist" > "$scratch/Info.plist" || die "missing Info.plist in $ipa"
+  plutil -lint "$scratch/Info.plist" >/dev/null || die "invalid Info.plist in $ipa"
+  actual="$(plutil -extract CFBundleIdentifier raw -o - "$scratch/Info.plist")"
+  [ "$actual" = "$bundle" ] || die "bundle ID mismatch: $actual != $bundle"
+  unzip -l "$ipa" | grep -q "Payload/$app.app/$app" || die "missing executable in $ipa"
+  ok "IPA verified: $bundle"
+}
+
+write_build_info() {
+  env \
+    VARIANT="$VARIANT_NAME" \
+    APP_NAME="$APP_NAME" \
+    BUNDLE_ID="$BUNDLE_ID" \
+    DISPLAY_NAME="$DISPLAY_NAME" \
+    APP_VERSION="$APP_VERSION" \
+    BUILD_NUMBER="$BUILD_NUMBER" \
+    MIN_IOS_VERSION="$MIN_IOS_VERSION" \
+    SDK_VERSION="$SDK_VERSION" \
+    SWIFT_VERSION="$SWIFT_VERSION" \
+    CONFIGURATION="$CONFIGURATION" \
+    GIT_SHA="$GIT_SHA" \
+    BUILD_DATE="$BUILD_DATE" \
+    SOURCE_COUNT="${#SOURCE_FILES[@]}" \
+    SHA256="$SHA256" \
+    SIZE_BYTES="$SIZE_BYTES" \
+    IPA_NAME="$IPA_NAME" \
+    python3 - "$OUT_DIR/build-info.json" <<'PY'
+import json
+import os
+import sys
+
+info = {
+    "variant": os.environ["VARIANT"],
+    "appName": os.environ["APP_NAME"],
+    "displayName": os.environ["DISPLAY_NAME"],
+    "bundleIdentifier": os.environ["BUNDLE_ID"],
+    "version": os.environ["APP_VERSION"],
+    "build": os.environ["BUILD_NUMBER"],
+    "minimumIOS": os.environ["MIN_IOS_VERSION"],
+    "sdk": os.environ["SDK_VERSION"],
+    "swift": os.environ["SWIFT_VERSION"],
+    "configuration": os.environ["CONFIGURATION"],
+    "gitSHA": os.environ["GIT_SHA"],
+    "builtAt": os.environ["BUILD_DATE"],
+    "sourceCount": int(os.environ["SOURCE_COUNT"]),
+    "sha256": os.environ["SHA256"],
+    "size": int(os.environ["SIZE_BYTES"]),
+    "ipa": os.environ["IPA_NAME"],
+}
+with open(sys.argv[1], "w") as handle:
+    json.dump(info, handle, indent=2)
+    handle.write("\n")
+PY
+}
+
+build_one() {
+  local variant="$1"
+  local stage
+  local app_dir
+  local target_plist
+  local swift_flags=()
+
+  variant_config "$variant"
+  stage="$STAGE_ROOT/$variant"
+  app_dir="$stage/Payload/$APP_NAME.app"
+  target_plist="$app_dir/Info.plist"
+
+  log "Building $variant → $IPA_PATH"
+  rm -rf "$stage"
+  mkdir -p "$app_dir"
+
+  swift_flags=(
+    -sdk "$SDK_PATH"
+    -target "arm64-apple-ios${MIN_IOS_VERSION}"
+    -F "$FRAMEWORKS_PATH"
+    -swift-version 5
+    -parse-as-library
+  )
+  if [ "$CONFIGURATION" = "release" ]; then
+    swift_flags+=( -O )
+  else
+    swift_flags+=( -Onone -g -DDEBUG )
+  fi
+  if [ -n "${EXTRA_SWIFT_FLAGS:-}" ]; then
+    read -r -a extra_flags <<< "$EXTRA_SWIFT_FLAGS"
+    swift_flags+=( "${extra_flags[@]}" )
+  fi
+
+  swiftc "${swift_flags[@]}" -o "$app_dir/$APP_NAME" "${SOURCE_FILES[@]}"
+  ok "Compiled $APP_NAME"
+
+  cp "$PLIST_SRC" "$target_plist"
+  plutil -replace MinimumOSVersion -string "$MIN_IOS_VERSION" "$target_plist"
+  plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$target_plist"
+  plutil -replace CFBundleShortVersionString -string "$APP_VERSION" "$target_plist"
+  plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$target_plist"
+  plutil -replace CFBundleName -string "$APP_NAME" "$target_plist"
+  plutil -replace CFBundleDisplayName -string "$DISPLAY_NAME" "$target_plist"
+  plutil -replace CFBundleExecutable -string "$APP_NAME" "$target_plist"
+  plutil -replace ITSAppUsesNonExemptEncryption -bool false "$target_plist"
+  plutil -convert xml1 "$target_plist"
+  plutil -lint "$target_plist" >/dev/null
+  ok "Info.plist synchronized"
+
+  if [ "$SIGN" -eq 1 ] || [ -n "${CODE_SIGN_IDENTITY:-}" ]; then
+    [ -n "${CODE_SIGN_IDENTITY:-}" ] || die "CODE_SIGN_IDENTITY required when signing"
+    if [ -n "${PROVISIONING_PROFILE:-}" ]; then
+      cp "$PROVISIONING_PROFILE" "$app_dir/embedded.mobileprovision"
+    fi
+    codesign --force --sign "$CODE_SIGN_IDENTITY" --timestamp=none "$app_dir"
+    ok "Codesigned with $CODE_SIGN_IDENTITY"
+  fi
+
+  (cd "$stage" && zip -qy1r "$IPA_NAME" Payload)
+  mkdir -p "$OUT_DIR"
+  rm -f "$IPA_PATH" "$IPA_PATH.sha256" "$OUT_DIR/build-info.json"
+  cp "$stage/$IPA_NAME" "$IPA_PATH"
+
+  SHA256="$(checksum_for "$IPA_PATH")"
+  SIZE_BYTES="$(file_size "$IPA_PATH")"
+  verify_ipa "$IPA_PATH" "$APP_NAME" "$BUNDLE_ID" "$stage"
+
+  if command -v python3 >/dev/null 2>&1; then
+    write_build_info
+  else
+    warn "python3 unavailable; build-info.json skipped"
+  fi
+
+  ok "Artifact: $IPA_PATH"
+  ok "Checksum: $IPA_PATH.sha256"
+}
+
+verify_one() {
+  local variant="$1"
+  variant_config "$variant"
+  [ -f "$IPA_PATH.sha256" ] || die "missing checksum: $IPA_PATH.sha256"
+  local expected actual
+  expected="$(awk '{print $1}' "$IPA_PATH.sha256")"
+  actual="$(hash_for "$IPA_PATH")"
+  [ "$expected" = "$actual" ] || die "checksum mismatch for $IPA_PATH"
+  verify_ipa "$IPA_PATH" "$APP_NAME" "$BUNDLE_ID" "$STAGE_ROOT/$variant"
+  ok "Checksum: $expected"
+}
+
+if [ "$CLEAN" -eq 1 ] && [ "$VERIFY_ONLY" -eq 0 ]; then
+  rm -rf "$OUTPUT_ROOT/nightly" "$OUTPUT_ROOT/stable"
+  ok "Cleaned artifact directories"
 fi
-cd "$SCRIPT_DIR"
 
-if command -v unzip >/dev/null 2>&1; then
-  unzip -t "$OUT_DIR/$IPA_NAME" >/dev/null
-fi
+for variant in "${VARIANTS[@]}"; do
+  if [ "$VERIFY_ONLY" -eq 1 ]; then
+    verify_one "$variant"
+  else
+    build_one "$variant"
+  fi
+done
 
-echo "Created $OUT_DIR/$IPA_NAME"
-echo "Created $OUT_DIR/$IPA_NAME.sha256"
+log "Summary"
+printf '  %-8s %-36s %-12s %s\n' "VARIANT" "ARTIFACT" "SIZE" "SHA256"
+for variant in "${VARIANTS[@]}"; do
+  variant_config "$variant"
+  if [ -f "$IPA_PATH" ]; then
+    printf '  %-8s %-36s %-12s %s\n' \
+      "$variant" "$(basename "$IPA_PATH")" "$(file_size "$IPA_PATH")" "$(hash_for "$IPA_PATH")"
+  fi
+done
