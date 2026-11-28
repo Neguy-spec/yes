@@ -4,6 +4,7 @@ import UIKit
 struct CFOPReferenceView: View {
     @State private var searchText: String = ""
     @State private var selectedCategory: LessonCategory?
+    @State private var copiedID: String?
 
     private var matchedLessons: [CubeLesson] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
