@@ -6,6 +6,8 @@ workflows:
     working_directory: .
     environment:
       xcode: latest
+      groups:
+        - token
       vars:
         MIN_IOS_VERSION: "15.0"
         APP_VARIANT: "nightly"
