@@ -35,6 +35,10 @@ struct LearnView: View {
             if let selectedCategory, lesson.category != selectedCategory {
                 return false
             }
+            if shortestOnly {
+                guard let first = AlgorithmAlternativeStore.options(for: lesson).first,
+                      first.label.contains("Shortest") else { return false }
+            }
             let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             if query.isEmpty { return true }
             return lesson.title.lowercased().contains(query)
