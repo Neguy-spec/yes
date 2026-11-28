@@ -211,6 +211,8 @@ if [ -f "$VALIDATOR_SOURCE" ] \
    && [ -f "$SCRIPT_DIR/cubeMoveRahh.swift" ] \
    && [ -f "$SCRIPT_DIR/cubeStateRahh.swift" ] \
    && [ -f "$SCRIPT_DIR/lessonsRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/extraLessonsRahh.swift" ] \
+   && [ -f "$SCRIPT_DIR/algorithmAlternativesRahh.swift" ] \
    && [ -f "$SCRIPT_DIR/zbAlgorithmsRahh.swift" ] \
    && [ -f "$SCRIPT_DIR/zblsCasesRahh.swift" ] \
    && [ -f "$SCRIPT_DIR/zbWalkthroughRahh.swift" ] \
@@ -221,6 +223,8 @@ if [ -f "$VALIDATOR_SOURCE" ] \
     "$SCRIPT_DIR/cubeMoveRahh.swift" \
     "$SCRIPT_DIR/cubeStateRahh.swift" \
     "$SCRIPT_DIR/lessonsRahh.swift" \
+    "$SCRIPT_DIR/extraLessonsRahh.swift" \
+    "$SCRIPT_DIR/algorithmAlternativesRahh.swift" \
     "$SCRIPT_DIR/zbAlgorithmsRahh.swift" \
     "$SCRIPT_DIR/zblsCasesRahh.swift" \
     "$SCRIPT_DIR/zbWalkthroughRahh.swift" \
