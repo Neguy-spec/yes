@@ -485,7 +485,7 @@ struct LessonDetailView: View {
                 title: "Fingertrick Focus",
                 icon: "hand.raised.fill",
                 color: .purple,
-                text: lesson.keyFingertrickFocus
+                text: activeLesson.keyFingertrickFocus
             )
             infoBox(
                 title: "Why It Works",
