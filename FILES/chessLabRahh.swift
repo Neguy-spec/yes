@@ -56,7 +56,7 @@ struct ChessOpening: Identifiable, Hashable {
     let trap: String
 }
 
-struct ChessRoadmapStep: Identifiable, Hashable {
+struct ChessRoadmapStep: Identifiable {
     let id: String
     let title: String
     let icon: String
@@ -64,7 +64,7 @@ struct ChessRoadmapStep: Identifiable, Hashable {
     let lines: [String]
 }
 
-struct ChessBotGuide: Identifiable, Hashable {
+struct ChessBotGuide: Identifiable {
     let id: String
     let name: String
     let role: String
