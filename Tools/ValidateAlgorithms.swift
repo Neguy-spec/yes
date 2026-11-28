@@ -20,12 +20,24 @@ struct ValidateAlgorithms {
         let pll = ids.filter { $0.hasPrefix("pll-") }.count
         let twoLookOLL = ids.filter { $0.hasPrefix("tl-oll-") }.count
         let twoLookPLL = ids.filter { $0.hasPrefix("tl-pll-") }.count
+        let zbFlow = ids.filter { $0.hasPrefix("zb-") }.count
+        let zbls = ids.filter { $0.hasPrefix("zbls-") }.count
+        let zbll = ids.filter { $0.hasPrefix("zbll-") }.count
 
         if f2l != 41 { failures.append("F2L count \(f2l), expected 41") }
         if oll != 57 { failures.append("OLL count \(oll), expected 57") }
         if pll != 21 { failures.append("PLL count \(pll), expected 21") }
         if twoLookOLL != 7 { failures.append("2-Look OLL count \(twoLookOLL), expected 7") }
         if twoLookPLL != 6 { failures.append("2-Look PLL count \(twoLookPLL), expected 6") }
+        if zbFlow != 6 { failures.append("ZB Flow count \(zbFlow), expected 6") }
+        if zbls != 6 { failures.append("ZBLS count \(zbls), expected 6") }
+        if zbll != 12 { failures.append("ZBLL count \(zbll), expected 12") }
+
+        let expectedF2L = Set(1...41).map { "f2l-\($0)" }
+        let missingF2L = expectedF2L.filter { !ids.contains($0) }
+        if !missingF2L.isEmpty {
+            failures.append("missing F2L cases: \(missingF2L.joined(separator: ", "))")
+        }
 
         let illegalSuffix = try NSRegularExpression(pattern: "[URFDLBmMESxyzw]3", options: [])
 
