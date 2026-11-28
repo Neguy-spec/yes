@@ -90,10 +90,15 @@ struct CFOPReferenceView: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(.orange)
                 Spacer()
-                NavigationLink("Watch in 3D", destination: LessonDetailView(lesson: lesson))
+                NavigationLink("Open walkthrough", destination: LessonDetailView(lesson: lesson))
                     .font(.caption.weight(.semibold))
             }
         }
         .padding(.vertical, 4)
+    }
+
+    private func copy(_ lesson: CubeLesson) {
+        UIPasteboard.general.string = AlgorithmParser.format(lesson.moves)
+        copiedID = lesson.id
     }
 }
