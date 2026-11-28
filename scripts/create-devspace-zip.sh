@@ -153,7 +153,7 @@ let package = Package(
             exclude: ["build_ipa.sh", "Info.plist", "AppIcon.png"]
         )
     ],
-    swiftLanguageVersions: [.v5]
+    swiftLanguageModes: [.v5]
 )
 SWIFT
 
@@ -290,6 +290,8 @@ make fix
 - CodeMagic `stable-build-ios` runs on `v*` tags
 - GitHub Actions `release.yml` publishes IPAs and rewrites `apps.json`
 - Set `GITHUB_TOKEN` as a CodeMagic secret to enable publishing
+- Use a fine-grained GitHub token with **Contents: Read and write** on this repo; a classic token needs `repo`
+- Nightly pushes on commits to `main`; stable pushes on `v*` tags
 MD
 
 chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/Tools/make_app_icon.py"
