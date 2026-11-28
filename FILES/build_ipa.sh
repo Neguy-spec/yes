@@ -275,7 +275,7 @@ variant_config() {
       die "unknown variant: $1"
       ;;
   esac
-  IPA_NAME="${APP_NAME}.ipa"
+  IPA_NAME="cubething${GIT_SHA}.ipa"
   OUT_DIR="$OUTPUT_ROOT/$OUT_SUBDIR"
   IPA_PATH="$OUT_DIR/$IPA_NAME"
 }
