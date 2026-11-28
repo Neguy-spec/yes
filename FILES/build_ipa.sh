@@ -155,6 +155,9 @@ for tool in xcrun swiftc plutil zip unzip; do
   command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
 done
 
+SWIFTC="$(xcrun --sdk iphoneos --find swiftc 2>/dev/null || command -v swiftc)"
+[ -n "$SWIFTC" ] || die "could not locate swiftc for the iphoneos SDK"
+
 SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)"
 SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || printf 'unknown')"
 if [ -z "$SDK_PATH" ]; then
