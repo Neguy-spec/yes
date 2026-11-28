@@ -608,7 +608,7 @@ struct ChessLabView: View {
                 }
             }
 
-            Text("\(openings.count) opening plans · main families only")
+            Text("\(openings.count) opening plans · core + advanced families")
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(.secondary)
 
@@ -644,6 +644,87 @@ struct ChessLabView: View {
                     .cornerRadius(14)
                 }
                 .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private var middlegameSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("Search middlegame plans or triggers", text: $query)
+                .textFieldStyle(.roundedBorder)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ChessMiddleTheme.allCases) { option in
+                        Button(action: { middleTheme = option }) {
+                            HStack(spacing: 5) {
+                                Image(systemName: option.icon)
+                                Text(option.title)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(middleTheme == option ? option.color.opacity(0.22) : Color(.tertiarySystemBackground))
+                            .foregroundColor(middleTheme == option ? option.color : .primary)
+                            .cornerRadius(10)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(middleTheme.title)
+                    .font(.headline)
+                Text(middleTheme.focus)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            Text("\(middlegamePlans.count) middlegame plans")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(.secondary)
+
+            ForEach(middlegamePlans) { plan in
+                NavigationLink(destination: ChessMiddlegameDetailView(plan: plan)) {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(plan.theme.color.opacity(0.16))
+                                .frame(width: 44, height: 44)
+                            Image(systemName: plan.theme.icon)
+                                .foregroundColor(plan.theme.color)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(plan.title)
+                                .font(.subheadline.weight(.semibold))
+                            Text(plan.trigger)
+                                .font(.caption)
+                                .foregroundColor(.accentColor)
+                                .lineLimit(1)
+                            Text(plan.shape)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(2)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(12)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(14)
+                }
+                .buttonStyle(.plain)
+            }
+
+            if middlegamePlans.isEmpty {
+                Text("No middlegame plan matches that search.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
             }
         }
     }
