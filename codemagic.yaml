@@ -65,7 +65,7 @@ workflows:
           if ! git diff --cached --quiet; then
             git commit -m "nightly ipa $(date -u +%Y%m%d-%H%M)"
             PUSHED_SHA="$(git rev-parse HEAD)"
-            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/Neguy-spec/yes.git" HEAD:main
+            git push "https://x-access-token:${PUBLISH_TOKEN}@github.com/Neguy-spec/yes.git" HEAD:main
             echo "Pushed ${PUSHED_SHA} with all changes and the nightly IPA."
             echo "GitHub Actions release.yml will publish it."
           else
