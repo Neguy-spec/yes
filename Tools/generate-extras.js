@@ -297,32 +297,40 @@ optionLines.push('    }');
 optionLines.push('}');
 optionLines.push('');
 optionLines.push('enum AlgorithmAlternativeStore {');
-optionLines.push('    static let byLessonID: [String: [AlgorithmOption]] = [');
+optionLines.push('    static let rawOptions: [String: [String]] = [');
 
 for (const target of optionTargets) {
   const ranked = rankAlternatives(target.algs, target.primary);
   if (!ranked.length) continue;
-  const entries = ranked.map((algorithm, index) => {
-    const label = index === 0 ? 'Shortest · Easy' : index === 1 ? 'Fast Alt' : index === 2 ? 'Balanced' : 'Alt ' + (index + 1);
-    const id = target.id + '-a' + (index + 1);
-    return '            AlgorithmOption(id: ' + sw(id) + ', label: ' + sw(label) + ', algorithm: ' + sw(algorithm) + ', source: ' + sw(target.source) + ')';
-  });
-  optionLines.push('        ' + sw(target.id) + ': [');
-  optionLines.push(entries.join(',\n'));
-  optionLines.push('        ],');
+  const values = [target.source].concat(ranked).map(sw);
+  optionLines.push('        ' + sw(target.id) + ': [' + values.join(', ') + '],');
 }
 
 optionLines.push('    ]');
 optionLines.push('');
+optionLines.push('    static func htm(_ algorithm: String) -> Int {');
+optionLines.push('        AlgorithmParser.parse(algorithm).filter { $0.base != .x && $0.base != .y && $0.base != .z }.count');
+optionLines.push('    }');
+optionLines.push('');
 optionLines.push('    static func options(for lesson: CubeLesson) -> [AlgorithmOption] {');
-optionLines.push('        if let stored = byLessonID[lesson.id], !stored.isEmpty {');
-optionLines.push('            return stored');
+optionLines.push('        var source = "Curriculum"');
+optionLines.push('        var algorithms: [String] = []');
+optionLines.push('        if let raw = rawOptions[lesson.id], !raw.isEmpty {');
+optionLines.push('            source = raw[0]');
+optionLines.push('            algorithms = Array(raw.dropFirst())');
 optionLines.push('        }');
-optionLines.push('        return [AlgorithmOption(id: lesson.id + "-primary", label: "Curriculum", algorithm: lesson.algorithm, source: "Curriculum")]');
+optionLines.push('        if !algorithms.contains(lesson.algorithm) { algorithms.append(lesson.algorithm) }');
+optionLines.push('        var seen = Set<String>()');
+optionLines.push('        algorithms = algorithms.filter { seen.insert($0).inserted }');
+optionLines.push('        algorithms.sort { htm($0) < htm($1) || (htm($0) == htm($1) && $0 < $1) }');
+optionLines.push('        return algorithms.enumerated().map { index, algorithm in');
+optionLines.push('            let label = index == 0 ? "Shortest · Easy" : index == 1 ? "Fast Alt" : index == 2 ? "Balanced" : "Alt \\(index + 1)"');
+optionLines.push('            return AlgorithmOption(id: "\\(lesson.id)-a\\(index + 1)", label: label, algorithm: algorithm, source: source)');
+optionLines.push('        }');
 optionLines.push('    }');
 optionLines.push('');
 optionLines.push('    static var totalOptions: Int {');
-optionLines.push('        byLessonID.values.reduce(0) { $0 + $1.count }');
+optionLines.push('        rawOptions.values.reduce(0) { $0 + max(0, $1.count - 1) }');
 optionLines.push('    }');
 optionLines.push('}');
 optionLines.push('');
