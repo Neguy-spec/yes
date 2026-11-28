@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ -z "${AUTOCOMMIT_LOCKED:-}" ]; then
+  AUTOCOMMIT_LOCKED=1 exec 9>/tmp/codespace-autocommit.lock flock -x 9 "$0" "$@"
+fi
+
 cd "$(dirname "$0")"
 
 PUSH=0
@@ -27,9 +31,13 @@ SHA="$(git rev-parse --short HEAD)"
 echo "codespace autocommit: committed $SHA"
 
 if [ "$PUSH" -eq 1 ]; then
-  if git push origin HEAD:main; then
-    echo "codespace autocommit: pushed $SHA"
+  if git pull --rebase origin main; then
+    if git push origin HEAD:main; then
+      echo "codespace autocommit: pushed $SHA"
+    else
+      echo "codespace autocommit: push failed for $SHA"
+    fi
   else
-    echo "codespace autocommit: push failed for $SHA"
+    echo "codespace autocommit: rebase failed for $SHA"
   fi
 fi
