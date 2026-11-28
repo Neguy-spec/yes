@@ -176,6 +176,7 @@ for (let setNumber = 1; setNumber <= 41; setNumber += 1) {
       category: 'zblsLibrary',
       difficulty: 'alternative',
       algorithm,
+      maskMode: 'f2l',
       recognitionCue: 'ZBLS set ' + pad(setNumber, 2) + ' case ' + (index + 1) + '. Insert the last F2L pair while orienting every last-layer edge.',
       whyItWorks: 'This route finishes F2L and sets up one-look last layer. The finger-leading move is coached move by move.',
       alternativeComparison: algs.length + ' source algorithms. The shortest case route is selected first.'
