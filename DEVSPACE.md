@@ -46,7 +46,7 @@ Semantic problems are reported instead of guessed. Original files are copied to 
 
 ## Publishing key
 
-CodeMagic needs a GitHub token to push the built IPAs back to `main`; GitHub Actions then creates the releases and rewrites `apps.json` with its own built-in token.
+CodeMagic needs a GitHub token to push the built IPAs back to `main`. Artifacts are named `cubething<short-sha>.ipa` (plus `.ipa.sha256`). Nightly is served directly from `raw.githubusercontent.com`; only stable is published as a GitHub release, created by GitHub Actions with its built-in token.
 
 1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
 2. Name it `codemagic-ipa-publish`, set resource owner `Neguy-spec`, and select only the `yes` repository.

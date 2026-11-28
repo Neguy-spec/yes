@@ -9,9 +9,9 @@
       "bundleIdentifier": "com.neguyspec.TestApp.nightly",
       "developerName": "Neguy-spec",
       "version": "1.0",
-      "versionDate": "2026-11-28T10:57:21Z",
+      "versionDate": "2026-11-28T10:56:49Z",
       "size": 588493,
-      "downloadURL": "https://github.com/Neguy-spec/yes/releases/download/nightly-1-1/Test.App.Nightly.ipa",
+      "downloadURL": "https://raw.githubusercontent.com/Neguy-spec/yes/main/nightly/cubethingf6d20a8.ipa",
       "localizedDescription": "CFOP 3D Rubik's cube trainer with full OLL, PLL, F2L and fingertricks timer."
     }
   ]
