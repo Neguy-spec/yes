@@ -6,6 +6,33 @@ struct LessonDetailView: View {
     @StateObject private var controller = CubeSceneController()
     @AppStorage("completedLessonIDs") private var completedIDsRaw: String = ""
     @AppStorage("lessonRepsJSON") private var repsRaw: String = "{}"
+    @State private var selectedOptionID: String?
+
+    private var options: [AlgorithmOption] {
+        AlgorithmAlternativeStore.options(for: lesson)
+    }
+
+    private var selectedOption: AlgorithmOption {
+        options.first { $0.id == selectedOptionID } ?? options[0]
+    }
+
+    private var activeLesson: CubeLesson {
+        CubeLesson(
+            id: lesson.id,
+            title: lesson.title,
+            category: lesson.category,
+            difficulty: lesson.difficulty,
+            algorithm: selectedOption.algorithm,
+            setupOverride: nil,
+            maskMode: lesson.maskMode,
+            startSolved: lesson.startSolved,
+            recognitionCue: lesson.recognitionCue,
+            whyItWorks: lesson.whyItWorks,
+            alternativeComparison: "\(selectedOption.label) · \(selectedOption.moveCountHTM) HTM · \(selectedOption.source)",
+            keyFingertrickFocus: selectedOption.fingertrickFocus,
+            targetTPS: lesson.targetTPS
+        )
+    }
 
     private var completedSet: Set<String> {
         LessonProgress.decodeIDs(completedIDsRaw)
