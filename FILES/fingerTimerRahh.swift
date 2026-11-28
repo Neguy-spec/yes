@@ -170,17 +170,27 @@ struct FingerTimerView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    drillPickerCard
-                    timerCard
-                    cubeCard
-                    coachingCard
-                    actionCard
-                    statsCard
-                    historyCard
+                    Picker("Mode", selection: $mode) {
+                        Text("Timer").tag(Mode.timer)
+                        Text("Hand Lab").tag(Mode.hands)
+                    }
+                    .pickerStyle(.segmented)
+
+                    if mode == .timer {
+                        drillPickerCard
+                        timerCard
+                        cubeCard
+                        coachingCard
+                        actionCard
+                        statsCard
+                        historyCard
+                    } else {
+                        HandLabView()
+                    }
                 }
                 .padding()
             }
-            .navigationTitle("Finger Timer")
+            .navigationTitle("Finger & Hand Lab")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 controller.playbackSpeed = 3.0

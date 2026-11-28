@@ -27,7 +27,7 @@ struct HomeView: View {
 
             FingerTimerView()
                 .tabItem {
-                    Label("Finger Timer", systemImage: "timer")
+                    Label("Hands", systemImage: "hand.point.up.left.fill")
                 }
                 .tag(Tab.timer)
 
