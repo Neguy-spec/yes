@@ -453,7 +453,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Horizontal yellow bar across the top.",
-            whyItWorks: "This 2-look OLL case  uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "9–13 TPS"
@@ -468,7 +468,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow L at front-right (edges UF and UR).",
-            whyItWorks: "This 2-look OLL case  uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide F index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "9–13 TPS"
@@ -483,7 +483,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Only the yellow center is facing up.",
-            whyItWorks: "This 2-look OLL case  uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -498,7 +498,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at front-left.",
-            whyItWorks: "This 2-look OLL case  uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -513,7 +513,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at back-right.",
-            whyItWorks: "This 2-look OLL case  uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2 double flick -> Right wrist down -> Left index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -528,7 +528,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with no oriented corners and front-back headlights.",
-            whyItWorks: "This 2-look OLL case  uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -543,7 +543,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with no oriented corners and left headlights.",
-            whyItWorks: "This 2-look OLL case  uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look OLL: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2 double flick -> Right wrist 180 -> Left index flick -> Right wrist 180",
             targetTPS: "7–11 TPS"
@@ -561,7 +561,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Headlights on left with matching blocks on the left side.",
-            whyItWorks: "This 2-look PLL case  uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look PLL: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -576,7 +576,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "No headlights and a solved block at front-left.",
-            whyItWorks: "This 2-look PLL case  uses Sexy Move supplies the main trigger rhythm, Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look PLL: Sledge is the engine here. Keep it compact and let the cube settle before the next trigger. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right wrist up -> Left index flick -> Right wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -591,7 +591,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Solved bar at back; front edge cycles right.",
-            whyItWorks: "This 2-look PLL case  uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look PLL: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist up -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -606,7 +606,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Solved bar at back; front edge cycles left.",
-            whyItWorks: "This 2-look PLL case  uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look PLL: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist 180 -> Right index flick -> Right wrist up -> Right index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -621,7 +621,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "All corners solved; opposite edges swap straight across.",
-            whyItWorks: "This 2-look PLL case  uses slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look PLL: The M slice replaces a slow outer-layer workaround; flick it with your ring finger instead of regripping. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "M2 ring-middle flick -> Right index flick -> M2 ring-middle flick -> U2 double flick -> M2 ring-middle flick",
             targetTPS: "7–11 TPS"
@@ -636,7 +636,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "All corners solved; adjacent edge pairs swap.",
-            whyItWorks: "This 2-look PLL case  uses slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "2-Look PLL: The M slice replaces a slow outer-layer workaround; flick it with your ring finger instead of regripping. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "M slice ring flick -> Right index flick -> M2 ring-middle flick -> Right index flick -> M2 ring-middle flick",
             targetTPS: "7–11 TPS"
@@ -654,7 +654,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "Corner and edge are split in U with opposite colors on top.",
-            whyItWorks: "This full F2L case 1 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 1: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right wrist up -> Left index flick -> Right wrist down",
             targetTPS: "9–13 TPS"
@@ -669,7 +669,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "Corner and edge are split with matching colors on top; insert to the back-right.",
-            whyItWorks: "This full F2L case 2 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 2: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y reverse -> Left index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "9–13 TPS"
@@ -684,7 +684,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "Pair is connected in U; align the colored stickers before inserting.",
-            whyItWorks: "This full F2L case 3 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 3: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right thumb push -> Left index flick -> Right index push",
             targetTPS: "9–13 TPS"
@@ -699,7 +699,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "Pair is connected in U; align the colored stickers before inserting.",
-            whyItWorks: "This full F2L case 4 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 4: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down",
             targetTPS: "9–13 TPS"
@@ -714,7 +714,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "Pair is connected in U; align the colored stickers before inserting.",
-            whyItWorks: "This full F2L case 5 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 5: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Right index flick -> Right wrist down -> U2 double flick",
             targetTPS: "7–11 TPS"
@@ -729,7 +729,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "Pair is connected in U; align the colored stickers before inserting.",
-            whyItWorks: "This full F2L case 6 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 6: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide D ring push -> Right wrist down -> Left index flick -> Right wrist up -> U2'",
             targetTPS: "7–11 TPS"
@@ -744,7 +744,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 7: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 7 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 7: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> U2' -> Right wrist down -> U2 double flick",
             targetTPS: "7–11 TPS"
@@ -759,7 +759,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 8: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 8 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 8: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide D ring push -> Right wrist down -> U2 double flick -> Right wrist up -> U2'",
             targetTPS: "7–11 TPS"
@@ -774,7 +774,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 9: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 9 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 9: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Left index flick -> Right wrist down -> Wide D ring push",
             targetTPS: "7–11 TPS"
@@ -789,7 +789,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 10: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 10 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 10: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Right index flick -> Right wrist down -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -804,7 +804,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 11: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 11 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 11: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> U2' -> Right wrist down -> Wide D ring push",
             targetTPS: "7–11 TPS"
@@ -819,7 +819,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 12: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 12 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 12: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -834,7 +834,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 13: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 13 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 13: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide D ring push -> Right wrist down -> Right index flick -> Right wrist up -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -849,7 +849,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 14: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 14 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 14: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Left index flick -> Right wrist down -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -864,7 +864,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 15: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 15 uses D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 15: The bottom layer is part of the alg here. Push D with your ring finger without shifting your grip. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Right ring push -> Right wrist up -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -879,7 +879,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 16: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 16 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 16: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Right index flick -> Wide D ring push",
             targetTPS: "7–11 TPS"
@@ -894,7 +894,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 17: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 17 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 17: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2 double flick -> Right wrist down -> Left index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -909,7 +909,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 18: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 18 uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 18: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y reverse -> Right wrist down -> U2 double flick -> Right wrist up -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -924,7 +924,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 19: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 19 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 19: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right wrist up -> U2 double flick -> Right wrist down -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -939,7 +939,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 20: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 20 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 20: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y reverse -> Left index flick -> Right wrist down -> U2 double flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -954,7 +954,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 21: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 21 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 21: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> U2 double flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -969,7 +969,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 22: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 22 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 22: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y reverse -> Right wrist down -> Right index flick -> Right wrist up -> U2 double flick",
             targetTPS: "7–11 TPS"
@@ -984,7 +984,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 23: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 23 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 23: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right wrist 180 -> U2 double flick -> Right wrist down -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -999,7 +999,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 24: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 24 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 24: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Wide D ring push -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1014,7 +1014,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 25: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 25 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 25: The sledgehammer trigger handles the orientation change while the block in front stays intact. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist down -> Right index push -> Right wrist up -> Right thumb push",
             targetTPS: "7–11 TPS"
@@ -1029,7 +1029,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 26: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 26 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 26: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y reverse -> Right wrist up -> Right index flick -> Right wrist up -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -1044,7 +1044,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 27: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 27 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 27: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1059,7 +1059,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 28: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 28 uses Sexy Move supplies the main trigger rhythm, Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 28: Sledge is the engine here. Keep it compact and let the cube settle before the next trigger. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> Right index push",
             targetTPS: "7–11 TPS"
@@ -1074,7 +1074,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 29: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 29 uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 29: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y reverse -> Right wrist down -> Left index flick -> Right wrist up -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -1089,7 +1089,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 30: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 30 uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 30: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1104,7 +1104,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 31: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 31 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 31: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Wide D ring push -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1119,7 +1119,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 32: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 32 uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 32: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1134,7 +1134,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 33: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 33 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 33: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Left index flick -> Right wrist down -> U2'",
             targetTPS: "7–11 TPS"
@@ -1149,7 +1149,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 34: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 34 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 34: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right thumb push -> Right index flick -> Right index push -> U2 double flick",
             targetTPS: "7–11 TPS"
@@ -1164,7 +1164,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 35: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 35 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 35: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Right index flick -> Right wrist down -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -1179,7 +1179,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 36: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 36 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 36: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right thumb push -> Left index flick -> Right index push -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -1209,7 +1209,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 38: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 38 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 38: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Wide D ring push -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1224,7 +1224,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 39: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 39 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 39: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Left index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1239,7 +1239,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 40: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 40 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 40: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1254,7 +1254,7 @@ enum CubeCurriculum {
             maskMode: .f2l,
             startSolved: false,
             recognitionCue: "F2L case 41: read the corner and edge colors, then pair them into the front-right slot.",
-            whyItWorks: "This full F2L case 41 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F2L 41: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist up -> Left index flick -> Wide R wrist down -> U2 double flick -> Wide R wrist up",
             targetTPS: "7–11 TPS"
@@ -1287,7 +1287,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 1: match the Runway, Blank shape before executing.",
-            whyItWorks: "This full OLL case 1 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 1: Sledge is the engine here. Keep it compact and let the cube settle before the next trigger. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2' -> R2' -> Right index push -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1302,7 +1302,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 2: match the Zamboni shape before executing.",
-            whyItWorks: "This full OLL case 2 uses slice flicks replace slow outer-layer workarounds, Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 2: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -1317,7 +1317,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 3: match the Anti-Pinwheel, Anti-Mouse shape before executing.",
-            whyItWorks: "This full OLL case 3 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 3: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Wide F index push -> Right wrist up -> Right index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1332,7 +1332,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "No oriented corners with headlights on the left.",
-            whyItWorks: "This full OLL case 4 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 4: The F R U R' U' F' trigger flips edges without disturbing the rest of the cube; keep the closing F' as controlled as the opening F. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide F index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -1347,7 +1347,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at back-right.",
-            whyItWorks: "This full OLL case 5 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 5: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist down -> U2' -> Right wrist up -> Right index flick -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1362,7 +1362,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at back-right.",
-            whyItWorks: "This full OLL case 6 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 6: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Wide R wrist up -> U2 double flick -> Right wrist down -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -1377,7 +1377,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at front-left.",
-            whyItWorks: "This full OLL case 7 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 7: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1392,7 +1392,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at front-left.",
-            whyItWorks: "This full OLL case 8 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 8: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide L wrist up -> Left index flick -> Left wrist down -> Left index flick -> Left wrist up",
             targetTPS: "7–11 TPS"
@@ -1407,7 +1407,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 9: match the Kite shape before executing.",
-            whyItWorks: "This full OLL case 9 uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 9: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -1422,7 +1422,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 10: match the Anti-Kite shape before executing.",
-            whyItWorks: "This full OLL case 10 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 10: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right index flick -> Right thumb push -> Right wrist down -> Right index push",
             targetTPS: "7–11 TPS"
@@ -1437,7 +1437,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 11: match the Downstairs shape before executing.",
-            whyItWorks: "This full OLL case 11 uses wide-layer turns keep the slice aligned with the outer layer, slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 11: The M slice replaces a slow outer-layer workaround; flick it with your ring finger instead of regripping. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Wide R wrist down -> Right wrist 180 -> Right index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1452,7 +1452,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 12: match the Upstairs shape before executing.",
-            whyItWorks: "This full OLL case 12 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 12: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left index flick -> Wide R wrist up -> R2' -> Left index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1467,7 +1467,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 13: match the Gun, Trigger shape before executing.",
-            whyItWorks: "This full OLL case 13 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 13: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right index flick -> Right wrist up -> U2' -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1482,7 +1482,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 14: match the Anti-Gun, Anti-Trigger shape before executing.",
-            whyItWorks: "This full OLL case 14 uses the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 14: Edge orientation comes from the F trigger, not from force. Let the U layer flow between the two F turns. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Right index push -> Right wrist up -> Right index flick -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1497,7 +1497,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 15: match the Squeegee shape before executing.",
-            whyItWorks: "This full OLL case 15 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 15: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist down -> Left index flick -> Wide R wrist up -> Right wrist down -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -1512,7 +1512,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 16: match the Anti-Squeegee shape before executing.",
-            whyItWorks: "This full OLL case 16 uses wide-layer turns keep the slice aligned with the outer layer, Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 16: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Wide R wrist up -> Right index flick -> Wide R wrist down -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1527,7 +1527,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two diagonal oriented corners are oriented.",
-            whyItWorks: "This full OLL case 17 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 17: The sledgehammer trigger handles the orientation change while the block in front stays intact. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1542,7 +1542,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 18: match the Crown shape before executing.",
-            whyItWorks: "This full OLL case 18 uses wide-layer turns keep the slice aligned with the outer layer, slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 18: Slice movement is doing the heavy lifting. Keep your right hand anchored while the middle layer moves. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2 double flick -> Right wrist 180 -> Right index push -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1557,7 +1557,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 19: match the Bunny shape before executing.",
-            whyItWorks: "This full OLL case 19 uses wide-layer turns keep the slice aligned with the outer layer, Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 19: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist down -> Right wrist up -> Right index flick -> Right wrist up -> Right index flick",
             targetTPS: "5–9 TPS"
@@ -1572,7 +1572,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 20: match the X, Checkers shape before executing.",
-            whyItWorks: "This full OLL case 20 uses wide-layer turns keep the slice aligned with the outer layer, slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 20: The M slice replaces a slow outer-layer workaround; flick it with your ring finger instead of regripping. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist down -> Right wrist up -> Right index flick -> Right wrist up -> Right index flick",
             targetTPS: "5–9 TPS"
@@ -1587,7 +1587,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at front-left.",
-            whyItWorks: "This full OLL case 21 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 21: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1602,7 +1602,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "No oriented corners with headlights on the left.",
-            whyItWorks: "This full OLL case 22 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 22: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2' -> R2' -> Left index flick -> Right wrist 180",
             targetTPS: "7–11 TPS"
@@ -1617,7 +1617,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two oriented corners in back with headlights facing front.",
-            whyItWorks: "This full OLL case 23 uses D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 23: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "R2' -> Right ring push -> Right wrist up -> U2 double flick -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1632,7 +1632,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two oriented corners on the right side.",
-            whyItWorks: "This full OLL case 24 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 24: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist up -> Right index flick -> Right wrist down -> Left index flick -> Wide R wrist down",
             targetTPS: "7–11 TPS"
@@ -1647,7 +1647,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two diagonal oriented corners are oriented.",
-            whyItWorks: "This full OLL case 25 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 25: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right index push -> Right wrist down -> Right thumb push -> Wide R wrist up",
             targetTPS: "7–11 TPS"
@@ -1662,7 +1662,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at back-right.",
-            whyItWorks: "This full OLL case 26 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 26: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left wrist up -> Left index flick -> Left wrist down -> Left index flick -> Left wrist up",
             targetTPS: "7–11 TPS"
@@ -1677,7 +1677,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Yellow cross with one oriented corner at front-left.",
-            whyItWorks: "This full OLL case 27 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 27: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1692,7 +1692,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 28: match the Stealth, Arrow, Arrowhead, Fish shape before executing.",
-            whyItWorks: "This full OLL case 28 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 28: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist up -> Right index flick -> Right wrist down -> Left index flick -> Wide R wrist down",
             targetTPS: "7–11 TPS"
@@ -1707,7 +1707,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two oriented corners on the right side.",
-            whyItWorks: "This full OLL case 29 uses wide-layer turns keep the slice aligned with the outer layer, D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 29: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "r2' -> Right ring push -> Wide R wrist up -> Right index flick -> Wide R wrist down",
             targetTPS: "5–9 TPS"
@@ -1722,7 +1722,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two oriented corners on the right side.",
-            whyItWorks: "This full OLL case 30 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 30: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right index push -> Right index flick -> Right wrist up -> U2'",
             targetTPS: "5–9 TPS"
@@ -1737,7 +1737,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 31: match the Couch shape before executing.",
-            whyItWorks: "This full OLL case 31 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 31: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right wrist down -> Left index flick -> Right index push -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -1752,7 +1752,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 32: match the Anti-Couch shape before executing.",
-            whyItWorks: "This full OLL case 32 uses slice flicks replace slow outer-layer workarounds, Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 32: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "S slice push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -1767,7 +1767,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 33: match the Tying Shoelaces, Key shape before executing.",
-            whyItWorks: "This full OLL case 33 uses Sexy Move supplies the main trigger rhythm, Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 33: The sledgehammer trigger handles the orientation change while the block in front stays intact. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1782,7 +1782,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 34: match the City (C and T) shape before executing.",
-            whyItWorks: "This full OLL case 34 uses the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 34: Edge orientation comes from the F trigger, not from force. Let the U layer flow between the two F turns. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> R2' -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1797,7 +1797,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 35: match the Fish Salad shape before executing.",
-            whyItWorks: "This full OLL case 35 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 35: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2' -> R2' -> Right index push -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1812,7 +1812,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 36: match the Sea-Mew, Wario, Anti-Moustache shape before executing.",
-            whyItWorks: "This full OLL case 36 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 36: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Left wrist up -> Left index flick -> Left wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -1827,7 +1827,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 37: match the Mounted Fish, Untying Shoelaces shape before executing.",
-            whyItWorks: "This full OLL case 37 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 37: The sledgehammer trigger handles the orientation change while the block in front stays intact. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right index push -> Right wrist down -> Right thumb push -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1842,7 +1842,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 38: match the Mario, Moustache shape before executing.",
-            whyItWorks: "This full OLL case 38 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 38: Sledge is the engine here. Keep it compact and let the cube settle before the next trigger. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right wrist up -> Right index flick -> Right wrist down -> Right index flick",
             targetTPS: "5–9 TPS"
@@ -1857,7 +1857,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 39: match the Fung shape before executing.",
-            whyItWorks: "This full OLL case 39 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 39: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left wrist down -> Right thumb push -> Left wrist up -> Left index flick -> Left wrist down",
             targetTPS: "7–11 TPS"
@@ -1872,7 +1872,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 40: match the Anti-Fung shape before executing.",
-            whyItWorks: "This full OLL case 40 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 40: The F R U R' U' F' trigger flips edges without disturbing the rest of the cube; keep the closing F' as controlled as the opening F. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Right index push -> Right wrist up -> Right index flick -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -1887,7 +1887,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 41: match the Awkward Fish, Dalmation shape before executing.",
-            whyItWorks: "This full OLL case 41 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 41: Edge orientation comes from the F trigger, not from force. Let the U layer flow between the two F turns. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right wrist up -> Right index flick -> Right wrist down -> Right index flick",
             targetTPS: "5–9 TPS"
@@ -1902,7 +1902,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 42: match the Lefty Awkward Fish, Anti-Dalmation shape before executing.",
-            whyItWorks: "This full OLL case 42 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 42: The F R U R' U' F' trigger flips edges without disturbing the rest of the cube; keep the closing F' as controlled as the opening F. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Left index flick -> Right wrist up -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -1917,7 +1917,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 43: match the Anti-P shape before executing.",
-            whyItWorks: "This full OLL case 43 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 43: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right wrist down -> Left index flick -> Right thumb push -> Right index flick",
             targetTPS: "7–11 TPS"
@@ -1932,7 +1932,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 44: match the P shape before executing.",
-            whyItWorks: "This full OLL case 44 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 44: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "U2 double flick -> Right index push -> Right index flick -> Right wrist up -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -1947,7 +1947,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 45: match the Suit up, T shape before executing.",
-            whyItWorks: "This full OLL case 45 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 45: Edge orientation comes from the F trigger, not from force. Let the U layer flow between the two F turns. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "9–13 TPS"
@@ -1962,7 +1962,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "Two oriented corners in back with headlights facing front.",
-            whyItWorks: "This full OLL case 46 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 46: The sledgehammer trigger handles the orientation change while the block in front stays intact. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Left index flick -> Right wrist down -> Right index push -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -1977,7 +1977,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 47: match the Anti-Breakneck shape before executing.",
-            whyItWorks: "This full OLL case 47 uses Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 47: Sledge is the engine here. Keep it compact and let the cube settle before the next trigger. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Left index flick -> Right wrist down -> Right index push -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -1992,7 +1992,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 48: match the Breakneck shape before executing.",
-            whyItWorks: "This full OLL case 48 uses Sexy Move supplies the main trigger rhythm, the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 48: The F R U R' U' F' trigger flips edges without disturbing the rest of the cube; keep the closing F' as controlled as the opening F. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -2007,7 +2007,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 49: match the Right back squeezy shape before executing.",
-            whyItWorks: "This full OLL case 49 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 49: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Left ring pull -> R2' -> Right index push -> Right wrist 180",
             targetTPS: "7–11 TPS"
@@ -2022,7 +2022,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 50: match the Right front squeezy shape before executing.",
-            whyItWorks: "This full OLL case 50 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 50: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist down -> Right index flick -> Wide R 180 -> Left index flick -> r2'",
             targetTPS: "7–11 TPS"
@@ -2037,7 +2037,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 51: match the Bottlecap, Ant shape before executing.",
-            whyItWorks: "This full OLL case 51 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 51: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index push -> Right index flick -> Right wrist up -> Left index flick -> Right wrist down",
             targetTPS: "7–11 TPS"
@@ -2052,7 +2052,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 52: match the Rice Cooker shape before executing.",
-            whyItWorks: "This full OLL case 52 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 52: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "7–11 TPS"
@@ -2067,7 +2067,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 53: match the Frying Pan shape before executing.",
-            whyItWorks: "This full OLL case 53 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 53: The wide turn keeps the inner slice with the outer layer, so the pair travels together on the way in. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide L wrist up -> Left index flick -> Left wrist down -> Left index flick -> Left wrist up",
             targetTPS: "5–9 TPS"
@@ -2082,7 +2082,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 54: match the Anti-Frying Pan shape before executing.",
-            whyItWorks: "This full OLL case 54 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 54: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -2097,7 +2097,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 55: match the Highway, Freeway shape before executing.",
-            whyItWorks: "This full OLL case 55 uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 55: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right wrist down -> Right index push -> Right wrist up -> Right index flick",
             targetTPS: "5–9 TPS"
@@ -2112,7 +2112,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 56: match the Streetlights, Dead Man shape before executing.",
-            whyItWorks: "This full OLL case 56 uses wide-layer turns keep the slice aligned with the outer layer. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 56: A wide grip saves the rotation here. Move the two layers as one and keep your grip relaxed. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Wide R wrist up -> Right index flick -> Wide R wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -2127,7 +2127,7 @@ enum CubeCurriculum {
             maskMode: .oll,
             startSolved: false,
             recognitionCue: "OLL 57: match the Mummy, H, I, Brick shape before executing.",
-            whyItWorks: "This full OLL case 57 uses wide-layer turns keep the slice aligned with the outer layer, slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "OLL 57: The M slice replaces a slow outer-layer workaround; flick it with your ring finger instead of regripping. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> M slice ring flick",
             targetTPS: "7–11 TPS"
@@ -2145,7 +2145,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "H-Perm: all corners solved; read the edge swap pattern.",
-            whyItWorks: "This full PLL case H uses slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "H-Perm: Slice movement is doing the heavy lifting. Keep your right hand anchored while the middle layer moves. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "M2' -> Right index flick -> M2' -> U2 double flick -> M2'",
             targetTPS: "7–11 TPS"
@@ -2160,7 +2160,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Ua-Perm: solved bar at back; cycle the three remaining edges.",
-            whyItWorks: "This full PLL case Ua uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Ua-Perm: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -2175,7 +2175,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Ub-Perm: solved bar at back; cycle the three remaining edges.",
-            whyItWorks: "This full PLL case Ub uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Ub-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Right index flick -> Right wrist down -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -2190,7 +2190,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Z-Perm: all corners solved; read the edge swap pattern.",
-            whyItWorks: "This full PLL case Z uses slice flicks replace slow outer-layer workarounds. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Z-Perm: Slice movement is doing the heavy lifting. Keep your right hand anchored while the middle layer moves. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "M2' -> Right index flick -> M2' -> Right index flick -> M slice ring flick",
             targetTPS: "7–11 TPS"
@@ -2205,7 +2205,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Aa-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Aa uses D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Aa-Perm: The bottom layer is part of the alg here. Push D with your ring finger without shifting your grip. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube x reverse -> Right wrist 180 -> D ring double -> Right wrist down -> Left index flick",
             targetTPS: "7–11 TPS"
@@ -2220,7 +2220,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Ab-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Ab uses D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Ab-Perm: D turns are ring-finger pushes. Keep the cube still and let your hand do the turn, not your arm. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube x reverse -> Right wrist up -> Left index flick -> Right wrist up -> D ring double",
             targetTPS: "7–11 TPS"
@@ -2235,7 +2235,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "E-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case E uses D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "E-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Right ring push -> Right wrist up -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -2250,7 +2250,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "F-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case F uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "F-Perm: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Cube y -> Left wrist down -> Right wrist 180 -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -2265,7 +2265,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Ga-Perm: one solved 1x2 block; match it to the front-right for the correct G case.",
-            whyItWorks: "This full PLL case Ga uses the EO trigger flips edges without a regrip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Ga-Perm: Edge orientation comes from the F trigger, not from force. Let the U layer flow between the two F turns. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2' -> Right wrist down -> Left index flick -> Right thumb push",
             targetTPS: "5–9 TPS"
@@ -2280,7 +2280,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Gb-Perm: one solved 1x2 block; match it to the front-right for the correct G case.",
-            whyItWorks: "This full PLL case Gb uses D turns use ring-finger pushes. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Gb-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Left index flick -> Right wrist up -> Right index flick -> Right ring push",
             targetTPS: "5–9 TPS"
@@ -2295,7 +2295,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Gc-Perm: one solved 1x2 block; match it to the front-right for the correct G case.",
-            whyItWorks: "This full PLL case Gc uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Gc-Perm: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Left wrist up -> Left index flick -> Left wrist down -> Right index flick -> Left wrist down",
             targetTPS: "5–9 TPS"
@@ -2310,7 +2310,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Gd-Perm: one solved 1x2 block; match it to the front-right for the correct G case.",
-            whyItWorks: "This full PLL case Gd uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Gd-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2' -> Right wrist down -> Right index flick -> Left ring pull",
             targetTPS: "5–9 TPS"
@@ -2325,7 +2325,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Ja-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Ja uses Sexy Move supplies the main trigger rhythm, Sledgehammer flow handles the orientation change. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Ja-Perm: The sledgehammer trigger handles the orientation change while the block in front stays intact. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right wrist up -> Right index flick -> Right wrist down -> Left index flick",
             targetTPS: "5–9 TPS"
@@ -2340,7 +2340,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Jb-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Jb uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Jb-Perm: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right thumb push -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -2355,7 +2355,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Na-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Na uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Na-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Right index flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -2370,7 +2370,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Nb-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Nb uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Nb-Perm: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right ring pull -> Right wrist down -> Left index flick -> Right wrist up -> Right index flick",
             targetTPS: "5–9 TPS"
@@ -2385,7 +2385,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Ra-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Ra uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Ra-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Read the corner sticker before you pair; one clean U adjustment at the start saves a rebuild later.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> U2 double flick -> Right wrist down -> U2 double flick -> Right wrist up",
             targetTPS: "5–9 TPS"
@@ -2400,7 +2400,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Rb-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Rb uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Rb-Perm: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> U2 double flick -> Right wrist up -> U2 double flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -2415,7 +2415,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "T-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case T uses Sexy Move supplies the main trigger rhythm. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "T-Perm: The R U trigger is the heartbeat of this case. Build speed by smoothing the transitions, not by pushing harder. Keep the slot facing you and let the U layer do the aiming.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist up -> Right index flick -> Right wrist down -> Left index flick -> Right wrist down",
             targetTPS: "5–9 TPS"
@@ -2430,7 +2430,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "V-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case V uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "V-Perm: Short R U triggers keep this case in home grip; the insert stays close to your natural hand position. Once the insert feels automatic, speed comes from a smooth U flick instead of extra force.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Right index flick -> Right wrist down -> Left index flick -> Left ring pull",
             targetTPS: "5–9 TPS"
@@ -2445,7 +2445,7 @@ enum CubeCurriculum {
             maskMode: .full,
             startSolved: false,
             recognitionCue: "Y-Perm: identify the corner and edge cycles before executing.",
-            whyItWorks: "This full PLL case Y uses short trigger sequence stays in home grip. Keep both thumbs anchored and keep the rhythm continuous.",
+            whyItWorks: "Y-Perm: Sexy Move supplies the rhythm; keep the right wrist loose and let the U flick come from your index finger. Watch the side colour of the edge, not just what is visible on top.",
             alternativeComparison: nil,
             keyFingertrickFocus: "Right wrist down -> Left index flick -> Right wrist up -> Left index flick -> Left wrist down",
             targetTPS: "5–9 TPS"
