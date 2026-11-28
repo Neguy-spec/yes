@@ -67,6 +67,17 @@ bash FILES/build_ipa.sh --variant stable --sign
 
 If no signing identity is provided, the IPA stays unsigned for sideloading with AltStore or Sideloadly.
 
+## Installing on a real device
+
+The IPAs are unsigned by default. Add one of these sources in AltStore or Sideloadly:
+
+```text
+https://raw.githubusercontent.com/Neguy-spec/yes/main/nightly/apps.json
+https://raw.githubusercontent.com/Neguy-spec/yes/main/stable/apps.json
+```
+
+The committed `apps.json` files are valid empty sources. GitHub Actions fills them with the release download URL, version, date, and size after each build.
+
 ## CI flow
 
 - CodeMagic `nightly-build-ios` runs on pushes to `main`.
