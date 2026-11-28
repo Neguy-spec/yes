@@ -59,18 +59,52 @@ workflows:
             exit 1
           fi
           echo "Publish token present (length ${#PUBLISH_TOKEN})."
-          test -f "nightly/Test App Nightly.ipa"
-          test -f "nightly/Test App Nightly.ipa.sha256"
+          IPA_NAME="$(python3 -c 'import json; print(json.load(open("nightly/build-info.json"))["ipa"])')"
+          test -f "nightly/$IPA_NAME"
+          test -f "nightly/$IPA_NAME.sha256"
+          python3 - nightly "$IPA_NAME" <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.parse
+
+          channel, ipa_name = sys.argv[1], sys.argv[2]
+          with open(os.path.join(channel, "build-info.json")) as handle:
+              info = json.load(handle)
+          source = {
+              "name": "Test App Nightly Source",
+              "identifier": "com.neguyspec.testapp.nightly.source",
+              "website": "https://github.com/Neguy-spec/yes",
+              "description": "nightly CFOP cube trainer builds",
+              "apps": [
+                  {
+                      "name": info["appName"],
+                      "bundleIdentifier": info["bundleIdentifier"],
+                      "developerName": "Neguy-spec",
+                      "version": info["version"],
+                      "versionDate": info["builtAt"],
+                      "size": int(info["size"]),
+                      "downloadURL": "https://raw.githubusercontent.com/Neguy-spec/yes/main/{}/{}".format(
+                          channel, urllib.parse.quote(ipa_name)
+                      ),
+                      "localizedDescription": "CFOP 3D Rubik's cube trainer with full OLL, PLL, F2L and fingertricks timer."
+                  }
+              ]
+          }
+          with open(os.path.join(channel, "apps.json"), "w") as handle:
+              json.dump(source, handle, indent=2)
+              handle.write("\n")
+          PY
           git config user.name "codemagic"
           git config user.email "codemagic@users.noreply.github.com"
-          git add -f nightly/*.ipa nightly/*.sha256 nightly/build-info.json
+          git add -f nightly/*.ipa nightly/*.sha256 nightly/build-info.json nightly/apps.json
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "nightly ipa $(date -u +%Y%m%d-%H%M)"
             PUSHED_SHA="$(git rev-parse HEAD)"
             git push "https://x-access-token:${PUBLISH_TOKEN}@github.com/Neguy-spec/yes.git" HEAD:main
             echo "Pushed ${PUSHED_SHA} with all changes and the nightly IPA."
-            echo "GitHub Actions release.yml will publish it."
+            echo "Nightly is served from raw.githubusercontent.com; only stable creates a release."
           else
             echo "Nothing changed, nothing to push."
           fi
