@@ -160,8 +160,9 @@ jobs:
           import urllib.parse
 
           ipa_name = "Test App Nightly.ipa" if os.environ["CHANNEL"] == "nightly" else "Test App.ipa"
+          asset_name = ipa_name.replace(" ", ".")
           download = "https://github.com/{}/releases/download/{}/{}".format(
-              os.environ["REPO"], os.environ["TAG"], urllib.parse.quote(ipa_name)
+              os.environ["REPO"], os.environ["TAG"], urllib.parse.quote(asset_name)
           )
           source = {
               "name": os.environ["SOURCE_NAME"],
