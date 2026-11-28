@@ -13,6 +13,7 @@ help:
 	@echo "  make verify     Verify existing IPAs and checksums"
 	@echo "  make clean      Remove generated artifacts"
 	@echo "  make ci         check + build both variants"
+	@echo "  make zip        Rebuild ultimate-devspace.zip"
 
 parse:
 	swiftc -parse FILES/*.swift
@@ -41,3 +42,6 @@ clean:
 
 ci: check
 	bash FILES/build_ipa.sh --variant all --clean
+
+zip:
+	bash scripts/create-devspace-zip.sh
