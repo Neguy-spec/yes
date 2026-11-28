@@ -161,6 +161,41 @@ struct ValidateAlgorithms {
             }
         }
 
+        let collLessons = CubeCurriculum.collLessons
+        let zblsLibraryLessons = CubeCurriculum.zblsLibraryLessons
+        let zbllLibraryLessons = CubeCurriculum.zbllLibraryLessons
+        if collLessons.count != 40 {
+            failures.append("COLL lesson count \(collLessons.count), expected 40")
+        }
+        if zblsLibraryLessons.count != 302 {
+            failures.append("ZBLS library lesson count \(zblsLibraryLessons.count), expected 302")
+        }
+        if zbllLibraryLessons.count != 493 {
+            failures.append("ZBLL library lesson count \(zbllLibraryLessons.count), expected 493")
+        }
+        if AlgorithmAlternativeStore.totalOptions < 2000 {
+            failures.append("algorithm options \(AlgorithmAlternativeStore.totalOptions), expected at least 2000")
+        }
+        for lesson in lessons {
+            let options = AlgorithmAlternativeStore.options(for: lesson)
+            if options.isEmpty {
+                failures.append("\(lesson.id): no algorithm options")
+                continue
+            }
+            let shortest = options.map(\.moveCountHTM).min() ?? 0
+            if options.first?.moveCountHTM != shortest {
+                failures.append("\(lesson.id): options are not shortest-first")
+            }
+            for option in options {
+                if AlgorithmParser.parse(option.algorithm).isEmpty {
+                    failures.append("\(option.id): no moves parsed")
+                }
+                if option.fingertrickFocus.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    failures.append("\(option.id): empty fingertrick focus")
+                }
+            }
+        }
+
         let pgnGame = ChessPgnAnalyzer.parse(ChessPgnAnalyzer.samplePGN())
         if pgnGame.moves.isEmpty { failures.append("PGN sample parsed no moves") }
         if pgnGame.result != "1-0" { failures.append("PGN sample result \(pgnGame.result), expected 1-0") }
