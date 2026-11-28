@@ -300,13 +300,13 @@ struct FingerTimerView: View {
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                     .frame(width: 54, height: 54)
-                    .background(handColor(advice.hand))
+                    .background(TrainerTheme.handColor(advice.hand))
                     .cornerRadius(14)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(advice.hand.rawValue) · \(advice.finger.rawValue)")
                         .font(.caption.weight(.bold))
-                        .foregroundColor(handColor(advice.hand))
+                        .foregroundColor(TrainerTheme.handColor(advice.hand))
                     Text(advice.summary)
                         .font(.subheadline.weight(.semibold))
                     Text(advice.tip)
