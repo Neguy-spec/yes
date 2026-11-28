@@ -9,7 +9,7 @@ The builder produces two signed-or-unsigned IPAs from the same Swift sources:
 
 Both variants can be installed side by side.
 
-## Requirements
+## Requirementsa
 
 - macOS with Xcode command-line tools (`xcrun`, `swiftc`, `plutil`)
 - `zip`, `unzip`, and a SHA-256 tool
