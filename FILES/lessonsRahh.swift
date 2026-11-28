@@ -125,6 +125,9 @@ enum CubeCurriculum {
         + fullOLLLessons
         + twoLookPLLLessons
         + fullPLLLessons
+        + zbFlowLessons
+        + zblsLessons
+        + zbllLessons
 
     static func lessons(in category: LessonCategory) -> [CubeLesson] {
         allLessons.filter { $0.category == category }
@@ -1180,6 +1183,21 @@ enum CubeCurriculum {
             alternativeComparison: nil,
             keyFingertrickFocus: "Right index flick -> Right thumb push -> Left index flick -> Right index push -> Left index flick",
             targetTPS: "7–11 TPS"
+        ),
+        CubeLesson(
+            id: "f2l-37",
+            title: "F2L 37 · Pair in Slot",
+            category: .fullF2L,
+            difficulty: .advanced,
+            algorithm: "R2 U2 F R2 F' U2 R' U R'",
+            setupOverride: nil,
+            maskMode: .f2l,
+            startSolved: false,
+            recognitionCue: "F2L 37: both pieces sit in the front-right slot. The corner's white sticker faces right while the edge front colour faces front.",
+            whyItWorks: "The pair is already inserted but flipped in place. R2 U2 opens the slot, F R2 F' swaps the two pieces, and the final R' U R' closes it without a rotation.",
+            alternativeComparison: "This is the standard no-rotation option; a y L' U L U L' U' L U2 L' U L mirror works if left-hand algs feel smoother.",
+            keyFingertrickFocus: "Right wrist double -> left index double flick -> right thumb F -> right wrist double -> right thumb F' -> left index double flick -> right wrist down",
+            targetTPS: "5–9 TPS"
         ),
         CubeLesson(
             id: "f2l-38",
