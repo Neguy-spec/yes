@@ -40,7 +40,7 @@ struct DrillzView: View {
                 }
                 .padding()
             }
-            .navigationTitle("memorize dis")
+            .navigationTitle("Algorithm Drill")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { restart() }
         }
