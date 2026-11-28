@@ -277,6 +277,7 @@ verify_ipa() {
   local bundle="$3"
   local scratch="$4"
   local actual
+  local icon
 
   [ -f "$ipa" ] || die "missing IPA: $ipa"
   unzip -t "$ipa" >/dev/null || die "corrupt IPA: $ipa"
