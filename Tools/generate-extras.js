@@ -63,26 +63,18 @@ function focusText(alg) {
   };
 }
 
-function lessonLiteral(lesson) {
-  const focus = focusText(lesson.algorithm);
-  const comparison = lesson.alternativeComparison == null ? 'nil' : sw(lesson.alternativeComparison);
+function lessonRow(lesson) {
   return [
-    '        CubeLesson(',
-    '            id: ' + sw(lesson.id) + ',',
-    '            title: ' + sw(lesson.title) + ',',
-    '            category: .' + lesson.category + ',',
-    '            difficulty: .' + lesson.difficulty + ',',
-    '            algorithm: ' + sw(lesson.algorithm) + ',',
-    '            setupOverride: nil,',
-    '            maskMode: .' + lesson.maskMode + ',',
-    '            startSolved: false,',
-    '            recognitionCue: ' + sw(lesson.recognitionCue) + ',',
-    '            whyItWorks: ' + sw(lesson.whyItWorks) + ',',
-    '            alternativeComparison: ' + comparison + ',',
-    '            keyFingertrickFocus: ' + sw(focus.focus) + ',',
-    '            targetTPS: ' + sw(focus.tps),
-    '        )'
-  ].join('\n');
+    lesson.id,
+    lesson.title,
+    lesson.category,
+    lesson.difficulty,
+    lesson.algorithm,
+    lesson.maskMode,
+    lesson.recognitionCue,
+    lesson.whyItWorks,
+    lesson.alternativeComparison || ''
+  ].join('|');
 }
 
 const optionTargets = [];
