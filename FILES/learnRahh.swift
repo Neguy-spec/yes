@@ -296,11 +296,13 @@ struct LearnView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
             } else {
-                ForEach(filteredLessons) { lesson in
-                    NavigationLink(destination: LessonDetailView(lesson: lesson)) {
-                        lessonRow(lesson)
+                LazyVStack(spacing: 12) {
+                    ForEach(filteredLessons) { lesson in
+                        NavigationLink(destination: LessonDetailView(lesson: lesson)) {
+                            lessonRow(lesson)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
