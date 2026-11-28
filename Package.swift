@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Test App",
+    name: "cubething app",
     platforms: [
         .iOS(.v15)
     ],
     products: [
-        .executable(name: "Test App", targets: ["App"]),
+        .executable(name: "cubething app", targets: ["App"]),
     ],
 
     targets: [

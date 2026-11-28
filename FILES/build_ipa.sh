@@ -260,14 +260,14 @@ variant_config() {
     nightly)
       VARIANT_NAME="nightly"
       APP_NAME="cubething app"
-      BUNDLE_ID="com.neguyspec.TestApp.nightly"
+      BUNDLE_ID="com.neguyspec.cubethingapp.nightly"
       DISPLAY_NAME="cubething app"
       OUT_SUBDIR="nightly"
       ;;
     stable)
       VARIANT_NAME="stable"
       APP_NAME="cubething app"
-      BUNDLE_ID="com.neguyspec.TestApp"
+      BUNDLE_ID="com.neguyspec.cubethingapp"
       DISPLAY_NAME="cubething app"
       OUT_SUBDIR="stable"
       ;;
