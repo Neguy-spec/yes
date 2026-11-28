@@ -219,6 +219,9 @@ if [ -f "$VALIDATOR_SOURCE" ] \
     "$SCRIPT_DIR/cubeMoveRahh.swift" \
     "$SCRIPT_DIR/cubeStateRahh.swift" \
     "$SCRIPT_DIR/lessonsRahh.swift" \
+    "$SCRIPT_DIR/zbAlgorithmsRahh.swift" \
+    "$SCRIPT_DIR/zbWalkthroughRahh.swift" \
+    "$SCRIPT_DIR/zbStepsRahh.swift" \
     "$VALIDATOR_SOURCE" \
     -o "$STAGE_ROOT/validate-algorithms"
   "$STAGE_ROOT/validate-algorithms"

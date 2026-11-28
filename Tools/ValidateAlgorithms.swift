@@ -60,8 +60,89 @@ struct ValidateAlgorithms {
             }
         }
 
+        let zbAlgorithms = ZBLLDatabase.all
+        if zbAlgorithms.count != 493 {
+            failures.append("ZBLL database count \(zbAlgorithms.count), expected 493")
+        }
+        let zbIDs = zbAlgorithms.map(\.id)
+        if Set(zbIDs).count != zbIDs.count {
+            failures.append("duplicate ZBLL ids")
+        }
+        for family in ZBLLDatabase.families {
+            let count = zbAlgorithms.filter { $0.family.id == family.id }.count
+            if count != family.caseCount {
+                failures.append("\(family.title) ZBLL count \(count), expected \(family.caseCount)")
+            }
+        }
+        for algorithm in zbAlgorithms {
+            let moves = AlgorithmParser.parse(algorithm.algorithm)
+            if moves.isEmpty {
+                failures.append("\(algorithm.id): no moves parsed")
+            }
+            let range = NSRange(algorithm.algorithm.startIndex..., in: algorithm.algorithm)
+            if illegalSuffix.firstMatch(in: algorithm.algorithm, options: [], range: range) != nil {
+                failures.append("\(algorithm.id): illegal face-3 notation")
+            }
+            if ZBExplanationEngine.explain(algorithm).chunks.isEmpty {
+                failures.append("\(algorithm.id): no explanation chunks")
+            }
+        }
+
+        let pllLessons = CubeCurriculum.fullPLLLessons
+        let pllAlgorithms = zbAlgorithms.filter { $0.family.id == "pll" }
+        if pllAlgorithms.count != pllLessons.count {
+            failures.append("ZBLL PLL/O count \(pllAlgorithms.count), expected \(pllLessons.count)")
+        } else {
+            for (index, algorithm) in pllAlgorithms.enumerated() {
+                let parsed = AlgorithmParser.parse(algorithm.algorithm).map(\.notation)
+                let expected = AlgorithmParser.parse(pllLessons[index].algorithm).map(\.notation)
+                if parsed != expected {
+                    failures.append("\(algorithm.id): PLL/O algorithm differs from \(pllLessons[index].id)")
+                }
+            }
+        }
+
+        let walkthroughs = ZBWalkthroughStore.all
+        let zbLessonIDs = Set(lessons.filter { lesson in
+            lesson.id.hasPrefix("zb-") || lesson.id.hasPrefix("zbls-") || lesson.id.hasPrefix("zbll-")
+        }.map(\.id))
+        let walkthroughIDs = Set(walkthroughs.map(\.id))
+        if walkthroughs.count != 24 {
+            failures.append("ZB walkthrough count \(walkthroughs.count), expected 24")
+        }
+        if zbLessonIDs != walkthroughIDs {
+            let missing = zbLessonIDs.subtracting(walkthroughIDs).sorted()
+            let extra = walkthroughIDs.subtracting(zbLessonIDs).sorted()
+            if !missing.isEmpty { failures.append("missing ZB walkthroughs: \(missing.joined(separator: ", "))") }
+            if !extra.isEmpty { failures.append("extra ZB walkthroughs: \(extra.joined(separator: ", "))") }
+        }
+        for walkthrough in walkthroughs {
+            if walkthrough.chunks.isEmpty {
+                failures.append("\(walkthrough.id): no walkthrough chunks")
+            }
+            if walkthrough.goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                failures.append("\(walkthrough.id): empty walkthrough goal")
+            }
+        }
+
+        let academyCards = ZBAcademyData.steps + ZBAcademyData.cross
+            + ZBAcademyData.f2lAlternatives + ZBAcademyData.zblsMethod
+        if ZBAcademyData.steps.count != 12 { failures.append("ZB step count \(ZBAcademyData.steps.count), expected 12") }
+        if ZBAcademyData.cross.count != 8 { failures.append("advanced cross count \(ZBAcademyData.cross.count), expected 8") }
+        if ZBAcademyData.f2lAlternatives.count != 8 { failures.append("F2L alternative count \(ZBAcademyData.f2lAlternatives.count), expected 8") }
+        if ZBAcademyData.zblsMethod.count != 6 { failures.append("ZBLS method count \(ZBAcademyData.zblsMethod.count), expected 6") }
+        if Set(academyCards.map(\.id)).count != academyCards.count {
+            failures.append("duplicate ZB academy card ids")
+        }
+        for card in academyCards {
+            if card.bullets.isEmpty { failures.append("\(card.id): no coaching bullets") }
+            if card.drill.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                failures.append("\(card.id): empty drill")
+            }
+        }
+
         if failures.isEmpty {
-            print("validated \(lessons.count) lessons · F2L \(f2l) · OLL \(oll) · PLL \(pll) · ZBLL \(zbll)")
+            print("validated \(lessons.count) lessons · F2L \(f2l) · OLL \(oll) · PLL \(pll) · ZBLL \(zbll) · ZB library \(zbAlgorithms.count)")
             return
         }
 
