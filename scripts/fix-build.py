@@ -92,6 +92,11 @@ INFO_PLIST = '''<?xml version="1.0" encoding="UTF-8"?>
   </array>
   <key>UILaunchScreen</key>
   <dict/>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+  </dict>
   <key>UIRequiredDeviceCapabilities</key>
   <array>
     <string>arm64</string>
