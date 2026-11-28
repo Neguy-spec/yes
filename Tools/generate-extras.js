@@ -64,6 +64,7 @@ function focusText(alg) {
 
 function lessonLiteral(lesson) {
   const focus = focusText(lesson.algorithm);
+  const comparison = lesson.alternativeComparison == null ? 'nil' : sw(lesson.alternativeComparison);
   return [
     '        CubeLesson(',
     '            id: ' + sw(lesson.id) + ',',
@@ -76,7 +77,7 @@ function lessonLiteral(lesson) {
     '            startSolved: false,',
     '            recognitionCue: ' + sw(lesson.recognitionCue) + ',',
     '            whyItWorks: ' + sw(lesson.whyItWorks) + ',',
-    '            alternativeComparison: ' + sw(lesson.alternativeComparison) + ',',
+    '            alternativeComparison: ' + comparison + ',',
     '            keyFingertrickFocus: ' + sw(focus.focus) + ',',
     '            targetTPS: ' + sw(focus.tps),
     '        )'
@@ -84,8 +85,8 @@ function lessonLiteral(lesson) {
 }
 
 const optionTargets = [];
-function addOptions(lessonID, algs, source) {
-  optionTargets.push({ id: lessonID, algs: rankAlternatives(algs, null), source });
+function addOptions(lessonID, algs, source, primary) {
+  optionTargets.push({ id: lessonID, algs, source, primary });
 }
 
 const existingSource = fs.readFileSync(path.join(ROOT, 'FILES/lessonsRahh.swift'), 'utf8');
