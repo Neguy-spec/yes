@@ -68,6 +68,9 @@ enum LessonCategory: String, CaseIterable, Codable, Hashable, Identifiable, Send
         case .fullOLL: return "sun.max.fill"
         case .twoLookPLL: return "arrow.triangle.swap"
         case .fullPLL: return "arrow.triangle.2.circlepath"
+        case .zbFlow: return "bolt.horizontal.circle"
+        case .zbls: return "square.on.circle"
+        case .zbll: return "cube.transparent"
         }
     }
 }
