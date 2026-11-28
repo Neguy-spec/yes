@@ -177,15 +177,16 @@ workflows:
             exit 1
           fi
           echo "Publish token present (length ${#PUBLISH_TOKEN})."
-          test -f "stable/Test App.ipa"
-          test -f "stable/Test App.ipa.sha256"
+          IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
+          test -f "stable/$IPA_NAME"
+          test -f "stable/$IPA_NAME.sha256"
           STASH_DIR="$(mktemp -d)"
-          cp "stable/Test App.ipa" "stable/Test App.ipa.sha256" stable/build-info.json "$STASH_DIR/"
+          cp "stable/$IPA_NAME" "stable/$IPA_NAME.sha256" stable/build-info.json "$STASH_DIR/"
           REMOTE="https://x-access-token:${PUBLISH_TOKEN}@github.com/Neguy-spec/yes.git"
           git fetch "$REMOTE" main
           git checkout -B publish-main FETCH_HEAD
           mkdir -p stable
-          cp "$STASH_DIR/Test App.ipa" "$STASH_DIR/Test App.ipa.sha256" "$STASH_DIR/build-info.json" stable/
+          cp "$STASH_DIR/$IPA_NAME" "$STASH_DIR/$IPA_NAME.sha256" "$STASH_DIR/build-info.json" stable/
           git config user.name "codemagic"
           git config user.email "codemagic@users.noreply.github.com"
           git add -f stable/*.ipa stable/*.sha256 stable/build-info.json

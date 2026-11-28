@@ -1,24 +1,12 @@
-name: release ipa
+name: release stable ipa
 
 on:
   push:
     branches: [main]
     paths:
-      - 'nightly/*.ipa'
-      - 'nightly/*.sha256'
       - 'stable/*.ipa'
       - 'stable/*.sha256'
   workflow_dispatch:
-    inputs:
-      channel:
-        description: 'Channel to release'
-        required: true
-        default: 'both'
-        type: choice
-        options:
-          - nightly
-          - stable
-          - both
 
 permissions:
   contents: write
@@ -34,145 +22,77 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: detect channels
-        id: detect
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            case "${{ github.event.inputs.channel }}" in
-              nightly) echo "channels=nightly" >> "$GITHUB_OUTPUT" ;;
-              stable) echo "channels=stable" >> "$GITHUB_OUTPUT" ;;
-              *) echo "channels=nightly stable" >> "$GITHUB_OUTPUT" ;;
-            esac
-          else
-            changed="$(git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" || true)"
-            channels=""
-            case "$changed" in
-              *nightly/*.ipa*|*nightly/*.sha256*) channels="nightly" ;;
-            esac
-            case "$changed" in
-              *stable/*.ipa*|*stable/*.sha256*) channels="${channels:+$channels }stable" ;;
-            esac
-            echo "channels=$channels" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: release channels
+      - name: release stable IPA
         env:
-          CHANNELS: ${{ steps.detect.outputs.channels }}
           REPO: ${{ github.repository }}
           RUN_NUM: ${{ github.run_number }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ -z "$CHANNELS" ]; then
-            echo "No IPA channel changed."
-            exit 0
+          dir="stable"
+          IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
+          ipa="$dir/$IPA_NAME"
+          sha="$ipa.sha256"
+          test -f "$ipa"
+          test -f "$sha"
+
+          expected_sha="$(awk '{print $1}' "$sha")"
+          actual_sha="$(sha256sum "$ipa" | awk '{print $1}')"
+          if [ "$expected_sha" != "$actual_sha" ]; then
+            echo "checksum mismatch for $ipa" >&2
+            exit 1
           fi
 
-          for channel in $CHANNELS; do
-            if [ "$channel" = "nightly" ]; then
-              dir="nightly"
-              ipa="$dir/Test App Nightly.ipa"
-              sha="$ipa.sha256"
-              bundle="com.neguyspec.TestApp.nightly"
-              app_name="Test App Nightly"
-              source_name="Test App Nightly Source"
-              source_id="com.neguyspec.testapp.nightly.source"
-              description="nightly CFOP cube trainer builds"
-              tag="nightly-${RUN_NUM}-${RUN_ATTEMPT}"
-            else
-              dir="stable"
-              ipa="$dir/Test App.ipa"
-              sha="$ipa.sha256"
-              bundle="com.neguyspec.TestApp"
-              app_name="Test App"
-              source_name="Test App Stable Source"
-              source_id="com.neguyspec.testapp.stable.source"
-              description="stable CFOP cube trainer builds"
-              tag="stable-${RUN_NUM}-${RUN_ATTEMPT}"
-            fi
-
-            test -f "$ipa"
-            test -f "$sha"
-
-            expected_sha="$(awk '{print $1}' "$sha")"
-            actual_sha="$(sha256sum "$ipa" | awk '{print $1}')"
-            if [ "$expected_sha" != "$actual_sha" ]; then
-              echo "checksum mismatch for $ipa" >&2
-              exit 1
-            fi
-
-            if [ -f "$dir/build-info.json" ]; then
-              meta="$(python3 - "$dir/build-info.json" <<'PY'
+          meta="$(python3 - "$dir/build-info.json" <<'PY'
           import json
           import sys
 
-          with open(sys.argv[1]) as f:
-              info = json.load(f)
+          with open(sys.argv[1]) as handle:
+              info = json.load(handle)
           print(info["version"])
           print(info["build"])
           print(info["size"])
           PY
           )"
-            else
-              meta="$(python3 - "$ipa" <<'PY'
-          import os
-          import plistlib
-          import sys
-          import zipfile
+          version="$(echo "$meta" | sed -n '1p')"
+          build="$(echo "$meta" | sed -n '2p')"
+          size="$(echo "$meta" | sed -n '3p')"
+          date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          tag="stable-${RUN_NUM}-${RUN_ATTEMPT}"
 
-          with zipfile.ZipFile(sys.argv[1]) as archive:
-              names = [n for n in archive.namelist() if n.endswith('/Info.plist')]
-              if not names:
-                  raise SystemExit('Info.plist missing from IPA')
-              with archive.open(names[0]) as f:
-                  plist = plistlib.load(f)
-          print(plist['CFBundleShortVersionString'])
-          print(plist['CFBundleVersion'])
-          print(os.path.getsize(sys.argv[1]))
-          PY
-          )"
-            fi
-            version="$(echo "$meta" | sed -n '1p')"
-            build="$(echo "$meta" | sed -n '2p')"
-            size="$(echo "$meta" | sed -n '3p')"
-            date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          release_assets=("$ipa" "$sha")
+          if [ -f "$dir/build-info.json" ]; then
+            release_assets+=("$dir/build-info.json")
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+          else
+            gh release create "$tag" "${release_assets[@]}" \
+              --title "Test App $version ($build)" \
+              --notes "stable build from $COMMIT_SHA" \
+              --target main
+          fi
 
-            release_assets=("$ipa" "$sha")
-            if [ -f "$dir/build-info.json" ]; then
-              release_assets+=("$dir/build-info.json")
-            fi
-            if gh release view "$tag" >/dev/null 2>&1; then
-              echo "Release $tag already exists."
-            else
-              gh release create "$tag" "${release_assets[@]}" \
-                --title "$app_name $version ($build)" \
-                --notes "${channel} build from ${{ github.sha }}" \
-                --target main
-            fi
-
-            CHANNEL="$channel" DIR="$dir" REPO="$REPO" TAG="$tag" \
-            APP_NAME="$app_name" BUNDLE="$bundle" SOURCE_NAME="$source_name" \
-            SOURCE_ID="$source_id" DESCRIPTION="$description" VERSION="$version" \
-            DATE="$date" SIZE="$size" python3 - <<'PY'
+          IPA_PATH="$ipa" DIR="$dir" REPO="$REPO" TAG="$tag" \
+          VERSION="$version" DATE="$date" SIZE="$size" python3 - <<'PY'
           import json
           import os
           import urllib.parse
 
-          ipa_name = "Test App Nightly.ipa" if os.environ["CHANNEL"] == "nightly" else "Test App.ipa"
-          asset_name = ipa_name.replace(" ", ".")
+          ipa_name = os.path.basename(os.environ["IPA_PATH"])
           download = "https://github.com/{}/releases/download/{}/{}".format(
-              os.environ["REPO"], os.environ["TAG"], urllib.parse.quote(asset_name)
+              os.environ["REPO"], os.environ["TAG"], urllib.parse.quote(ipa_name)
           )
           source = {
-              "name": os.environ["SOURCE_NAME"],
-              "identifier": os.environ["SOURCE_ID"],
+              "name": "Test App Stable Source",
+              "identifier": "com.neguyspec.testapp.stable.source",
               "website": "https://github.com/" + os.environ["REPO"],
-              "description": os.environ["DESCRIPTION"],
+              "description": "stable CFOP cube trainer builds",
               "apps": [
                   {
-                      "name": os.environ["APP_NAME"],
-                      "bundleIdentifier": os.environ["BUNDLE"],
+                      "name": "Test App",
+                      "bundleIdentifier": "com.neguyspec.TestApp",
                       "developerName": "Neguy-spec",
                       "version": os.environ["VERSION"],
                       "versionDate": os.environ["DATE"],
@@ -183,15 +103,13 @@ jobs:
               ]
           }
           path = os.path.join(os.environ["DIR"], "apps.json")
-          os.makedirs(os.environ["DIR"], exist_ok=True)
-          with open(path, "w") as f:
-              json.dump(source, f, indent=2)
-              f.write("\n")
+          with open(path, "w") as handle:
+              json.dump(source, handle, indent=2)
+              handle.write("\n")
           print("wrote " + path)
           PY
-          done
 
-      - name: push source manifests
+      - name: push source manifest
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
