@@ -394,6 +394,88 @@ struct LessonDetailView: View {
         }
     }
 
+    @ViewBuilder
+    private var zbWalkthroughSection: some View {
+        if let walkthrough = ZBWalkthroughStore.walkthrough(for: lesson.id) {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("ZB Academy Walkthrough", systemImage: "graduationcap.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(.red)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(walkthrough.title)
+                        .font(.headline)
+                    Text(walkthrough.goal)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Chunks")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(.blue)
+                    ForEach(walkthrough.chunks) { chunk in
+                        Button(action: {
+                            if let index = seekIndex(for: chunk) {
+                                controller.seek(to: index)
+                            }
+                        }) {
+                            HStack(alignment: .top, spacing: 8) {
+                                Text(chunk.notation)
+                                    .font(.caption.monospaced().weight(.bold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 4)
+                                    .background(Color.accentColor)
+                                    .cornerRadius(7)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(chunk.name)
+                                        .font(.caption.weight(.bold))
+                                    Text(chunk.detail)
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(Color(.tertiarySystemBackground))
+                .cornerRadius(12)
+
+                walkthroughLine(title: "Hand Plan", text: walkthrough.handPlan, color: .purple)
+                walkthroughLine(title: "Common Trap", text: walkthrough.trap, color: .orange)
+                walkthroughLine(title: "Drill", text: walkthrough.drill, color: .green)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Color.red.opacity(0.08))
+            .cornerRadius(16)
+        }
+    }
+
+    private func walkthroughLine(title: String, text: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundColor(color)
+            Text(text)
+                .font(.caption)
+                .foregroundColor(.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func seekIndex(for chunk: ZBWalkthroughChunk) -> Int? {
+        guard let token = chunk.notation.split(separator: " ").first else { return nil }
+        return controller.moves.firstIndex { $0.notation == String(token) }
+    }
+
     private var completeBar: some View {
         HStack(spacing: 12) {
             Button(action: { incrementRep() }) {
