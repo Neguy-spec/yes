@@ -8,25 +8,26 @@ VARIANT="${APP_VARIANT:-nightly}"
 NO_FIX=0
 ARGS=()
 
-for arg in "$@"; do
-  case "$arg" in
-    --no-fix)
-      NO_FIX=1
-      ;;
-    --variant|-v)
-      ;;
-    *)
-      ARGS+=("$arg")
-      ;;
-  esac
-done
-
-for index in "${!ARGS[@]}"; do
-  if [ "${ARGS[$index]}" = "--variant" ] || [ "${ARGS[$index]}" = "-v" ]; then
-    if [ $((index + 1)) -lt "${#ARGS[@]}" ]; then
-      VARIANT="${ARGS[$((index + 1))]}"
+INDEX=0
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--no-fix" ]; then
+    NO_FIX=1
+    shift
+    continue
+  fi
+  if [ "$1" = "--variant" ] || [ "$1" = "-v" ]; then
+    VARIANT="${2:-$VARIANT}"
+  fi
+  ARGS+=("$1")
+  INDEX=$((INDEX + 1))
+  if [ "$1" = "--variant" ] || [ "$1" = "-v" ]; then
+    if [ "$#" -gt 1 ]; then
+      ARGS+=("$2")
+      shift
+      INDEX=$((INDEX + 1))
     fi
   fi
+  shift
 done
 
 mkdir -p "$LOG_DIR"
