@@ -1,5 +1,7 @@
 import math
+import os
 import struct
+import sys
 import zlib
 
 SCALE = 2
@@ -205,6 +207,9 @@ png += chunk(b"IHDR", struct.pack(">IIBBBBB", 1024, 1024, 8, 6, 0, 0, 0))
 png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
 png += chunk(b"IEND", b"")
 
-with open("/workspaces/yes/FILES/AppIcon.png", "wb") as handle:
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+output = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "FILES", "AppIcon.png")
+os.makedirs(os.path.dirname(output), exist_ok=True)
+with open(output, "wb") as handle:
     handle.write(png)
-print("wrote AppIcon.png", len(png), "bytes")
+print("wrote", output, len(png), "bytes")
