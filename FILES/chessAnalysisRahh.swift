@@ -16,6 +16,7 @@ struct ChessAnalysisView: View {
                 inputCard
                 if !game.moves.isEmpty {
                     gameHeader
+                    copySummaryButton
                     insightsGrid
                     moveListToggle
                     if showMoveList { moveList }
@@ -110,6 +111,25 @@ struct ChessAnalysisView: View {
                 .lineLimit(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var copySummaryButton: some View {
+        Button(action: { copySummary() }) {
+            HStack {
+                Label(copied ? "Scan Copied" : "Copy Flash Scan", systemImage: copied ? "checkmark.circle.fill" : "doc.on.doc.fill")
+                    .font(.caption.weight(.bold))
+                Spacer()
+                Text("free · offline")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .padding(.horizontal, 12)
+            .background(Color.purple.opacity(0.10))
+            .foregroundColor(copied ? .green : .purple)
+            .cornerRadius(12)
+        }
+        .buttonStyle(.plain)
     }
 
     private var insightsGrid: some View {
