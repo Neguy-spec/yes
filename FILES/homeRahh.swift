@@ -7,6 +7,7 @@ struct HomeView: View {
         case timer
         case reference
         case memorize
+        case zb
         case chess
     }
 
