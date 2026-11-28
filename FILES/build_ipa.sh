@@ -459,8 +459,14 @@ verify_one() {
 }
 
 if [ "$CLEAN" -eq 1 ] && [ "$VERIFY_ONLY" -eq 0 ]; then
-  rm -rf "$OUTPUT_ROOT/nightly" "$OUTPUT_ROOT/stable"
-  ok "Cleaned artifact directories"
+  for subdir in nightly stable; do
+    dir="$OUTPUT_ROOT/$subdir"
+    [ -d "$dir" ] || continue
+    find "$dir" -maxdepth 1 -type f \
+      \( -name '*.ipa' -o -name '*.ipa.sha256' -o -name 'build-info.json' \) \
+      -delete
+  done
+  ok "Cleaned generated artifacts"
 fi
 
 for variant in "${VARIANTS[@]}"; do
