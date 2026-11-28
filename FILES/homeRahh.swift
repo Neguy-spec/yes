@@ -7,8 +7,11 @@ struct HomeView: View {
         case timer
         case reference
         case memorize
+        case chess
     }
 
+    @AppStorage("chessUnlocked") private var chessUnlocked: Bool = false
+    @StateObject private var shake = ShakeUnlockMonitor()
     @State private var selection: Tab = .learn
 
     var body: some View {
@@ -42,6 +45,39 @@ struct HomeView: View {
                     Label("Training", systemImage: "brain.head.profile")
                 }
                 .tag(Tab.memorize)
+
+            if chessUnlocked {
+                ChessLabView()
+                    .tabItem {
+                        Label("Chess", systemImage: "sparkles")
+                    }
+                    .tag(Tab.chess)
+            }
+        }
+        .onAppear {
+            shake.start()
+        }
+        .onReceive(shake.$isUnlocked) { unlocked in
+            if unlocked {
+                chessUnlocked = true
+                selection = .chess
+            }
+        }
+        .overlay(alignment: .top) {
+            if !chessUnlocked && shake.progress > 0 {
+                VStack(spacing: 6) {
+                    Label("Keep shaking", systemImage: "hand.raised.fingers.spread.fill")
+                        .font(.caption.weight(.bold))
+                    ProgressView(value: shake.progress)
+                    Text(String(format: "%.1f / 10.0 seconds", shake.progress * 10))
+                        .font(.caption2.monospacedDigit())
+                        .foregroundColor(.secondary)
+                }
+                .padding(12)
+                .background(.ultraThinMaterial)
+                .cornerRadius(16)
+                .padding()
+            }
         }
     }
 }
