@@ -395,6 +395,23 @@ build_one() {
   ok "Compiled $APP_NAME"
 
   cp "$PLIST_SRC" "$target_plist"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$target_plist" <<'PY'
+import plistlib
+import sys
+
+path = sys.argv[1]
+with open(path, "rb") as handle:
+    info = plistlib.load(handle)
+manifest = info.get("UIApplicationSceneManifest")
+if not isinstance(manifest, dict):
+    manifest = {}
+manifest.setdefault("UIApplicationSupportsMultipleScenes", False)
+info["UIApplicationSceneManifest"] = manifest
+with open(path, "wb") as handle:
+    plistlib.dump(info, handle)
+PY
+  fi
   plutil -replace MinimumOSVersion -string "$MIN_IOS_VERSION" "$target_plist"
   plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$target_plist"
   plutil -replace CFBundleShortVersionString -string "$APP_VERSION" "$target_plist"
