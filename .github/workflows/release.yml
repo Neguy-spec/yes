@@ -69,7 +69,7 @@ jobs:
             echo "Release $tag already exists."
           else
             gh release create "$tag" "${release_assets[@]}" \
-              --title "Test App $version ($build)" \
+              --title "cubething app $version ($build)" \
               --notes "stable build from $COMMIT_SHA" \
               --target main
           fi

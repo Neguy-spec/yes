@@ -87,7 +87,7 @@ workflows:
                       "downloadURL": "https://raw.githubusercontent.com/Neguy-spec/yes/main/{}/{}".format(
                           channel, urllib.parse.quote(ipa_name)
                       ),
-                      "localizedDescription": "CFOP 3D Rubik's cube trainer with full OLL, PLL, F2L and fingertricks timer."
+                      "localizedDescription": "teaches things"
                   }
               ]
           }
