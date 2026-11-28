@@ -44,10 +44,18 @@ workflows:
               exit 0
               ;;
           esac
-          if [ -z "${GITHUB_TOKEN:-}" ]; then
-            echo "GITHUB_TOKEN is required to publish from CodeMagic." >&2
+          PUBLISH_TOKEN="${GITHUB_TOKEN:-${GH_PAT:-${GH_TOKEN:-}}}"
+          if [ -z "$PUBLISH_TOKEN" ]; then
+            if [ -z "${GITHUB_TOKEN+x}" ] && [ -z "${GH_PAT+x}" ] && [ -z "${GH_TOKEN+x}" ]; then
+              echo "No publish token variable is present in this CodeMagic workflow." >&2
+            else
+              echo "A publish token variable is present but empty." >&2
+            fi
+            echo "Add a Secret variable named GITHUB_TOKEN under CodeMagic → App → Environment variables." >&2
+            echo "GitHub repository Secrets are not visible to CodeMagic." >&2
             exit 1
           fi
+          echo "Publish token present (length ${#PUBLISH_TOKEN})."
           test -f "nightly/Test App Nightly.ipa"
           test -f "nightly/Test App Nightly.ipa.sha256"
           git config user.name "codemagic"
