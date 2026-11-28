@@ -1,0 +1,18 @@
+{
+  "variant": "stable",
+  "appName": "cubething app",
+  "displayName": "cubething app",
+  "bundleIdentifier": "com.neguyspec.cubethingapp",
+  "version": "1.0",
+  "build": "1",
+  "minimumIOS": "15.0",
+  "sdk": "26.5",
+  "swift": "Swift version 6.4.3 (swift-6.4.3-RELEASE)",
+  "configuration": "release",
+  "gitSHA": "5e237c9",
+  "builtAt": "2026-11-28T13:28:38Z",
+  "sourceCount": 23,
+  "sha256": "b94af0ff759fb3109a92b9c73f3b1abb14026b46a437b0d4f1322ae9da2136f0",
+  "size": 71082,
+  "ipa": "cubething5e237c9.ipa"
+}
