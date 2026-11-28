@@ -156,7 +156,7 @@ struct DrillzView: View {
 
     private func quizBit(_ card: MemCard) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("wat alg is dis?")
+            Text("Which algorithm fits this case?")
                 .font(.caption.weight(.bold))
                 .foregroundColor(.secondary)
 
@@ -176,7 +176,7 @@ struct DrillzView: View {
 
             if let picked {
                 if picked == card.alg {
-                    Text("ya correct!!!!")
+                    Text("Got it")
                         .font(.caption.weight(.bold))
                         .foregroundColor(.green)
                 } else {
