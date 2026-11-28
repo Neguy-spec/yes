@@ -69,7 +69,7 @@ enum BrainPool: String, CaseIterable, Identifiable {
     }
 }
 
-struct BrainPrinciple: Identifiable, Hashable {
+struct BrainPrinciple: Identifiable {
     let id: String
     let title: String
     let lines: [String]
