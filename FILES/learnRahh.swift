@@ -51,6 +51,7 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     coverageCard
                     progressBanner
+                    brainTrainingLink
                     if initialCategoryFilter == nil {
                         categoryFilterChips
                     }
@@ -141,6 +142,35 @@ struct LearnView: View {
         .padding(16)
         .background(Color(.secondarySystemBackground))
         .cornerRadius(18)
+    }
+
+    private var brainTrainingLink: some View {
+        NavigationLink(destination: BrainTrainingView()) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(Color.purple.opacity(0.16))
+                        .frame(width: 42, height: 42)
+                    Image(systemName: "brain.head.profile")
+                        .foregroundColor(.purple)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Train like your brain actually learns")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Retrieve first, grade confidence, revisit weak cases.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+            .padding(13)
+            .background(Color(.secondarySystemBackground))
+            .cornerRadius(15)
+        }
+        .buttonStyle(.plain)
     }
 
     private var categoryFilterChips: some View {
