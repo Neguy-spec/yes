@@ -22,7 +22,7 @@ parse:
 
 validate:
 	@mkdir -p $(dir $(VALIDATE_BIN))
-	swiftc FILES/cubeMoveRahh.swift FILES/cubeStateRahh.swift FILES/lessonsRahh.swift Tools/ValidateAlgorithms.swift -o $(VALIDATE_BIN)
+	swiftc FILES/cubeMoveRahh.swift FILES/cubeStateRahh.swift FILES/lessonsRahh.swift FILES/zbAlgorithmsRahh.swift FILES/zbWalkthroughRahh.swift FILES/zbStepsRahh.swift Tools/ValidateAlgorithms.swift -o $(VALIDATE_BIN)
 	$(VALIDATE_BIN)
 
 check: parse validate
