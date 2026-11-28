@@ -375,6 +375,7 @@ build_one() {
     -framework SwiftUI
     -framework SceneKit
     -framework UIKit
+    -framework CoreMotion
     -swift-version 5
     -parse-as-library
   )
@@ -408,6 +409,7 @@ if not isinstance(manifest, dict):
     manifest = {}
 manifest.setdefault("UIApplicationSupportsMultipleScenes", False)
 info["UIApplicationSceneManifest"] = manifest
+info.setdefault("NSMotionUsageDescription", "Shake for 10 seconds to unlock the secret chess lab.")
 with open(path, "wb") as handle:
     plistlib.dump(info, handle)
 PY
