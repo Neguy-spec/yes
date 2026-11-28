@@ -50,11 +50,14 @@ struct LessonDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 headerCard
+                routeCard
                 cubeViewportCard
                 fingertrickHudCard
                 algorithmStripCard
+                memorizationCard
                 playbackControlsCard
                 coachingDetailsSection
+                completeFingertrickCard
                 zbWalkthroughSection
                 completeBar
             }
