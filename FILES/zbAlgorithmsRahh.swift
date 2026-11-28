@@ -34,8 +34,8 @@ enum ZBLLDatabase {
     static let u = ZBLLFamily(id: "u", title: "U", caseCount: 72, symbol: "bolt.fill", recognition: "U cases have a horizontal bar on one side plus the remaining corners in the U shape. The bar direction is the split point.", focus: "Long R/U runs with U2 double flicks. Avoid a regrip before the final trigger.")
     static let l = ZBLLFamily(id: "l", title: "L", caseCount: 72, symbol: "square.grid.2x2.fill", recognition: "L cases show an L-shaped corner block. Find the block first, then trace the edge cycle around it.", focus: "R2 and U2 combos. Finish rotations with both hands so the front reference stays fixed.")
     static let pi = ZBLLFamily(id: "pi", title: "Pi", caseCount: 72, symbol: "arrow.triangle.2.circlepath", recognition: "Pi cases have a Pi shape: three oriented corners in a row with the fourth separated. Watch the headlights direction.", focus: "R2/U2 engines and controlled y2. Do not confuse Pi with U under time pressure.")
-    static let s = ZBLLFamily(id: "s", title: "Sune", caseCount: 72, symbol: "sun.max.fill", recognition: "Sune cases use the familiar Sune corner shape with all edges already oriented. Headlights point away from the block.", focus: "Sexy, sexy, U2 close. The alg is familiar; the recognition is the real work.")
-    static let as = ZBLLFamily(id: "as", title: "Anti-Sune", caseCount: 72, symbol: "moon.fill", recognition: "Anti-Sune mirrors Sune. Headlights point toward you with the oriented edges still up.", focus: "Left- or right-hand antisune rhythm. Drill against Sune until the split is instant.")
+    static let sune = ZBLLFamily(id: "sune", title: "Sune", caseCount: 72, symbol: "sun.max.fill", recognition: "Sune cases use the familiar Sune corner shape with all edges already oriented. Headlights point away from the block.", focus: "Sexy, sexy, U2 close. The alg is familiar; the recognition is the real work.")
+    static let antiSune = ZBLLFamily(id: "antiSune", title: "Anti-Sune", caseCount: 72, symbol: "moon.fill", recognition: "Anti-Sune mirrors Sune. Headlights point toward you with the oriented edges still up.", focus: "Left- or right-hand antisune rhythm. Drill against Sune until the split is instant.")
     static let h = ZBLLFamily(id: "h", title: "H", caseCount: 40, symbol: "cube.transparent", recognition: "H cases have the opposite edge pattern and 40 total cases. The corner shape is stable, so edge pairing decides the case.", focus: "Short repeated U rhythms. Keep the top layer flat and count the U flicks.")
     static let pll = ZBLLFamily(id: "pll", title: "PLL/O", caseCount: 21, symbol: "list.bullet.rectangle", recognition: "These are the 21 PLL cases with edges already oriented. Recognition is pure permutation: headlights, bars, and block swaps.", focus: "Your existing PLL algs are ZBLL algs here. The only new job is reading them before the first U.")
 
@@ -44,8 +44,8 @@ enum ZBLLDatabase {
         .u,
         .l,
         .pi,
-        .s,
-        .as,
+        .sune,
+        .antiSune,
         .h,
         .pll
     ]
