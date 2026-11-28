@@ -486,6 +486,7 @@ enum ChessLabData {
 
 struct ChessLabView: View {
     private enum Section: String, CaseIterable, Identifiable {
+        case analysis
         case openings
         case roadmap
         case bots
@@ -494,6 +495,7 @@ struct ChessLabView: View {
 
         var title: String {
             switch self {
+            case .analysis: return "Analysis"
             case .openings: return "Openings"
             case .roadmap: return "After Lessons"
             case .bots: return "Bots"
