@@ -162,6 +162,21 @@ struct LearnView: View {
         .cornerRadius(16)
     }
 
+    private var zbExplainerCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("ZB Flow, Not A Separate ZBL Step", systemImage: "bolt.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.red)
+            Text("ZBLS inserts the last F2L pair and orients the last-layer edges. ZBLL then solves the whole last layer in one alg. This app uses ZB Flow as the umbrella label because ZBL is not a standard acronym. Current databases list 493 ZBLL cases; the starter set here covers representative cases from each family.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.red.opacity(0.10))
+        .cornerRadius(16)
+    }
+
     private var lessonsListSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             if filteredLessons.isEmpty {
@@ -171,7 +186,7 @@ struct LearnView: View {
                         .foregroundColor(.secondary)
                     Text("No matching algorithms found")
                         .font(.headline)
-                    Text("Try searching for Keyhole, Sune, Sexy Move, or T-Perm.")
+                    Text("Try Keyhole, Sune, T-Perm, ZBLS or M2.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
