@@ -16,7 +16,7 @@ struct LessonDetailView: View {
     }
 
     private var repCount: Int {
-        Self.decodeReps(repsRaw)[lesson.id] ?? 0
+        LessonProgress.decodeReps(repsRaw)[lesson.id] ?? 0
     }
 
     var body: some View {
@@ -56,8 +56,8 @@ struct LessonDetailView: View {
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(difficultyColor(lesson.difficulty).opacity(0.15))
-                .foregroundColor(difficultyColor(lesson.difficulty))
+                .background(TrainerTheme.difficultyColor(lesson.difficulty).opacity(0.15))
+                .foregroundColor(TrainerTheme.difficultyColor(lesson.difficulty))
                 .cornerRadius(8)
 
             Spacer()
