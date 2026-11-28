@@ -38,6 +38,9 @@ enum TrainerTheme {
         case .zbFlow: return .red
         case .zbls: return .brown
         case .zbll: return .cyan
+        case .coll: return .pink
+        case .zblsLibrary: return .brown
+        case .zbllLibrary: return .cyan
         }
     }
 }

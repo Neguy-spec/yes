@@ -143,6 +143,7 @@ enum CubeCurriculum {
         + zbFlowLessons
         + zblsLessons
         + zbllLessons
+        + extraLessons
 
     static func lessons(in category: LessonCategory) -> [CubeLesson] {
         allLessons.filter { $0.category == category }
