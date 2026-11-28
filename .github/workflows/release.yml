@@ -182,6 +182,7 @@ jobs:
               ]
           }
           path = os.path.join(os.environ["DIR"], "apps.json")
+          os.makedirs(os.environ["DIR"], exist_ok=True)
           with open(path, "w") as f:
               json.dump(source, f, indent=2)
               f.write("\n")
