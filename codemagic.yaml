@@ -152,7 +152,8 @@ workflows:
           set -euo pipefail
           cat stable/build-info.json
           echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
-          (unzip -l "stable/Test App.ipa" | head -30) || true
+          IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
+          (unzip -l "stable/$IPA_NAME" | head -30) || true
 
       - name: auto commit and push all changes
         script: |
