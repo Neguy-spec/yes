@@ -521,6 +521,18 @@ struct ChessLabView: View {
         }
     }
 
+    private var middlegamePlans: [ChessMiddlegamePlan] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return ChessLabData.middlegamePlans.filter { plan in
+            guard plan.theme == middleTheme else { return false }
+            guard !needle.isEmpty else { return true }
+            return plan.title.lowercased().contains(needle)
+                || plan.trigger.lowercased().contains(needle)
+                || plan.shape.lowercased().contains(needle)
+                || plan.plan.lowercased().contains(needle)
+        }
+    }
+
     var body: some View {
         NavigationView {
             ScrollView {
