@@ -249,7 +249,7 @@ enum HandLab {
             grip: "Index on F, thumb ready underneath",
             motion: "F pushes with index, thumb lifts F', wrist closes with R.",
             cues: ["Mirror of sledgehammer", "Index owns the first F", "Thumb never leaves the cube"],
-            mistakes: ["Using two hands for F", "Pausing before R", " twisting the cube"],
+            mistakes: ["Using two hands for F", "Pausing before R", "Twisting the cube"],
             drill: "Hedge ×6",
             reps: "6 clean cycles",
             targetTPS: "8–11 TPS"
