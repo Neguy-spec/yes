@@ -17,5 +17,5 @@ let package = Package(
             exclude: ["build_ipa.sh", "Info.plist"]
         )
     ],
-    swiftLanguageVersions: [.v5]
+    swiftLanguageModes: [.v5]
 )
