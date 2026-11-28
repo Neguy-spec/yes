@@ -18,6 +18,13 @@ enum TrainerTheme {
         }
     }
 
+    static func contrastColor(for category: LessonCategory) -> Color {
+        switch category {
+        case .twoLookOLL, .fullOLL: return .black
+        default: return .white
+        }
+    }
+
     static func categoryColor(_ category: LessonCategory) -> Color {
         switch category {
         case .fingertricks: return .pink
