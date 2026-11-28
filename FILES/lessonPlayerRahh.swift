@@ -316,7 +316,7 @@ struct LessonDetailView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundColor(.secondary)
                 Spacer()
-                Text(lesson.algorithm)
+                Text(activeLesson.algorithm)
                     .font(.caption.monospaced())
                     .foregroundColor(.secondary)
                     .lineLimit(1)
@@ -359,6 +359,55 @@ struct LessonDetailView: View {
                 .padding(.vertical, 2)
             }
         }
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(16)
+    }
+
+    private var memorizationCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Memorize In Chunks", systemImage: "brain.head.profile")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.purple)
+
+            Text("Learn one trigger at a time. Say each chunk aloud, then chain two chunks, then run the full route.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(selectedOption.chunks.enumerated()), id: \.offset) { index, chunk in
+                        VStack(spacing: 4) {
+                            Text("CHUNK \(index + 1)")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(.purple)
+                            Text(chunk)
+                                .font(.caption.monospaced().weight(.bold))
+                                .foregroundColor(.primary)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(Color.purple.opacity(0.12))
+                        .cornerRadius(12)
+                    }
+                }
+            }
+
+            HStack(spacing: 8) {
+                Button(action: { UIPasteboard.general.string = selectedOption.algorithm }) {
+                    Label("Copy Algorithm", systemImage: "doc.on.doc")
+                        .font(.caption.weight(.bold))
+                }
+                .buttonStyle(.bordered)
+
+                Button(action: { UIPasteboard.general.string = activeLesson.completeFingertrickScript }) {
+                    Label("Copy Hand Script", systemImage: "hand.raised.fingers.spread")
+                        .font(.caption.weight(.bold))
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color(.secondarySystemBackground))
         .cornerRadius(16)
