@@ -1,7 +1,7 @@
 {
   "variant": "nightly",
-  "appName": "Test App Nightly",
-  "displayName": "CFOP Nightly",
+  "appName": "cubething app",
+  "displayName": "cubething app",
   "bundleIdentifier": "com.neguyspec.TestApp.nightly",
   "version": "1.0",
   "build": "1",

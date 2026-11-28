@@ -72,13 +72,13 @@ workflows:
           with open(os.path.join(channel, "build-info.json")) as handle:
               info = json.load(handle)
           source = {
-              "name": "Test App Nightly Source",
+              "name": "cubething app nightly source",
               "identifier": "com.neguyspec.testapp.nightly.source",
               "website": "https://github.com/Neguy-spec/yes",
-              "description": "nightly CFOP cube trainer builds",
+              "description": "teaches things",
               "apps": [
                   {
-                      "name": info["appName"],
+                      "name": "cubething app",
                       "bundleIdentifier": info["bundleIdentifier"],
                       "developerName": "Neguy-spec",
                       "version": info["version"],

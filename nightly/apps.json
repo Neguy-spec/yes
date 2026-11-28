@@ -1,18 +1,18 @@
 {
-  "name": "Test App Nightly Source",
+  "name": "cubething app nightly source",
   "identifier": "com.neguyspec.testapp.nightly.source",
   "website": "https://github.com/Neguy-spec/yes",
-  "description": "nightly CFOP cube trainer builds",
+  "description": "teaches things",
   "apps": [
     {
-      "name": "Test App Nightly",
+      "name": "cubething app",
       "bundleIdentifier": "com.neguyspec.TestApp.nightly",
       "developerName": "Neguy-spec",
       "version": "1.0",
       "versionDate": "2026-11-28T10:56:49Z",
       "size": 588493,
       "downloadURL": "https://raw.githubusercontent.com/Neguy-spec/yes/main/nightly/cubethingf6d20a8.ipa",
-      "localizedDescription": "CFOP 3D Rubik's cube trainer with full OLL, PLL, F2L and fingertricks timer."
+      "localizedDescription": "teaches things"
     }
   ]
 }

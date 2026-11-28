@@ -1,7 +1,7 @@
 {
-  "name": "Test App Stable Source",
+  "name": "cubething app stable source",
   "identifier": "com.neguyspec.testapp.stable.source",
   "website": "https://github.com/Neguy-spec/yes",
-  "description": "stable CFOP cube trainer builds",
+  "description": "teaches things",
   "apps": []
 }
