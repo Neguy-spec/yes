@@ -382,7 +382,10 @@ build_one() {
     swift_flags+=( "${extra_flags[@]}" )
   fi
 
-  swiftc "${swift_flags[@]}" -o "$app_dir/$APP_NAME" "${SOURCE_FILES[@]}"
+  log "Compiling with $SWIFTC"
+  if ! "$SWIFTC" "${swift_flags[@]}" -o "$app_dir/$APP_NAME" "${SOURCE_FILES[@]}"; then
+    die "Swift compilation failed for $APP_NAME"
+  fi
   ok "Compiled $APP_NAME"
 
   cp "$PLIST_SRC" "$target_plist"
