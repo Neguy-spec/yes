@@ -495,6 +495,11 @@ log "Summary"
 printf '  %-8s %-36s %-12s %s\n' "VARIANT" "ARTIFACT" "SIZE" "SHA256"
 for variant in "${VARIANTS[@]}"; do
   variant_config "$variant"
+  recorded="$(artifact_name_from_info "$OUT_SUBDIR")"
+  if [ -n "$recorded" ]; then
+    IPA_NAME="$recorded"
+    IPA_PATH="$OUT_DIR/$IPA_NAME"
+  fi
   if [ -f "$IPA_PATH" ]; then
     printf '  %-8s %-36s %-12s %s\n' \
       "$variant" "$(basename "$IPA_PATH")" "$(file_size "$IPA_PATH")" "$(hash_for "$IPA_PATH")"

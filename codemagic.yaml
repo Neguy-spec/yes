@@ -34,7 +34,8 @@ workflows:
           set -euo pipefail
           cat nightly/build-info.json
           echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
-          (unzip -l "nightly/Test App Nightly.ipa" | head -30) || true
+          IPA_NAME="$(python3 -c 'import json; print(json.load(open("nightly/build-info.json"))["ipa"])')"
+          (unzip -l "nightly/$IPA_NAME" | head -30) || true
 
       - name: auto commit and push all changes
         script: |
