@@ -147,7 +147,7 @@ struct DrillzView: View {
                     .foregroundColor(.green)
             }
             if missedSet.contains(card.id) {
-                Text(" missed · review again")
+                Text("Missed · review again")
                     .font(.caption2)
                     .foregroundColor(.orange)
             }
