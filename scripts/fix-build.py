@@ -21,7 +21,7 @@ struct ContentView: View {
             Image(systemName: "cube.fill")
                 .font(.system(size: 72))
                 .foregroundColor(.accentColor)
-            Text("CFOP 3D Trainer")
+            Text("cubething app")
                 .font(.largeTitle.bold())
             Text("Tap to start")
                 .font(.subheadline)
@@ -128,7 +128,7 @@ struct ContentView: View {
             Image(systemName: "cube.fill")
                 .font(.system(size: 72))
                 .foregroundColor(.accentColor)
-            Text("CFOP 3D Trainer")
+            Text("cubething app")
                 .font(.largeTitle.bold())
             Button("Tap me") { count += 1 }
                 .buttonStyle(.borderedProminent)

@@ -269,8 +269,8 @@ The builder produces two IPAs with separate bundle IDs so both install side by s
 
 | Variant | Folder | Bundle ID |
 | --- | --- | --- |
-| Nightly | `nightly/` | `com.neguyspec.TestApp.nightly` |
-| Stable | `stable/` | `com.neguyspec.TestApp` |
+| Nightly | `nightly/` | `com.neguyspec.cubethingapp.nightly` |
+| Stable | `stable/` | `com.neguyspec.cubethingapp` |
 
 Each build writes `build-info.json` and a `.sha256` checksum. GitHub Actions verifies the checksum before publishing.
 

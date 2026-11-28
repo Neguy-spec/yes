@@ -16,7 +16,7 @@ SIGN=0
 
 usage() {
   cat <<'EOF'
-CFOP 3D Trainer IPA builder
+cubething app IPA builder
 
 Usage:
   bash FILES/build_ipa.sh [options]

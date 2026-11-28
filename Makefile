@@ -3,7 +3,7 @@
 VALIDATE_BIN := /tmp/opencode/cfop-validate
 
 help:
-	@echo "CFOP 3D Trainer build targets"
+	@echo "cubething app build targets"
 	@echo "  make parse      Parse-check every Swift source"
 	@echo "  make validate   Validate all CFOP lesson algorithms"
 	@echo "  make check      parse + validate"
