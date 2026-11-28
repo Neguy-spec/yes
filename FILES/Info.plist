@@ -34,6 +34,20 @@
   <key>CFBundleExecutable</key>
   <string>Test App</string>
 
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+
+  <key>CFBundleIcons</key>
+  <dict>
+    <key>CFBundlePrimaryIcon</key>
+    <dict>
+      <key>CFBundleIconFiles</key>
+      <array>
+        <string>AppIcon</string>
+      </array>
+    </dict>
+  </dict>
+
   <key>LSRequiresIPhoneOS</key>
   <true/>
 
