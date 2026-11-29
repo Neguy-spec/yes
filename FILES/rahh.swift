@@ -16425,7 +16425,7 @@ struct ChessPuzzleStormView: View {
                 HStack(spacing: 8) {
                     TextField("SAN move, e.g. Ra8#", text: $answer)
                         .textFieldStyle(.roundedBorder)
-                        .autocorrectionDisabled()
+                        .disableAutocorrection(true)
                         .textInputAutocapitalization(.never)
                     Button("Check") { submit() }
                         .buttonStyle(.borderedProminent)
@@ -16827,7 +16827,7 @@ struct ChessEngineLibraryView: View {
                     TextField("Direct download URL", text: binding(for: asset))
                         .textFieldStyle(.roundedBorder)
                         .font(.caption2)
-                        .autocorrectionDisabled()
+                        .disableAutocorrection(true)
                         .textInputAutocapitalization(.never)
                     if (manager.progress[asset.id] ?? 0) > 0 {
                         ProgressView(value: manager.progress[asset.id] ?? 0)
