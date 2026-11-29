@@ -185,6 +185,11 @@ workflows:
           fetch maia3-23m.nnue "${MAIA_SMALL_URL:-}"
           ls -lh FILES/Resources/Engines || true
 
+      - name: swiftc parse check
+        script: |
+          set -euo pipefail
+          xcrun swiftc -parse FILES/rahh.swift
+
       - name: validate and build stable IPA
         script: |
           set -euo pipefail
