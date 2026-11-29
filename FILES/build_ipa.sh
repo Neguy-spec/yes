@@ -345,6 +345,9 @@ info = {
     "version": os.environ["APP_VERSION"],
     "build": os.environ["BUILD_NUMBER"],
     "minimumIOS": os.environ["MIN_IOS_VERSION"],
+    "supportedIOS": "iOS {}+ (built with iOS {} SDK)".format(
+        os.environ["MIN_IOS_VERSION"], os.environ["SDK_VERSION"]
+    ),
     "sdk": os.environ["SDK_VERSION"],
     "swift": os.environ["SWIFT_VERSION"],
     "configuration": os.environ["CONFIGURATION"],
