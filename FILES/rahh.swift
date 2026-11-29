@@ -1,4 +1,4 @@
-// Consolidated Swift sources (previously one file per feature).
+// connected Swift sources (previously one file per feature).
 
 // MARK: - rahh.swift
 
