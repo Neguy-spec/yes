@@ -151,6 +151,14 @@ ok() { printf '%s  OK%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
 warn() { printf '%s  !!%s %s\n' "$C_YELLOW" "$C_RESET" "$*"; }
 die() { printf '%sERROR%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; exit 1; }
 
+MIN_IOS_MAJOR="${MIN_IOS_VERSION%%.*}"
+case "$MIN_IOS_MAJOR" in
+  ''|*[!0-9]*) die "MIN_IOS_VERSION must be a number like 15.0" ;;
+esac
+if [ "$MIN_IOS_MAJOR" -lt 15 ]; then
+  die "iOS ${MIN_IOS_VERSION} is not supported; minimum is 15.0"
+fi
+
 for tool in xcrun swiftc plutil zip unzip; do
   command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
 done
