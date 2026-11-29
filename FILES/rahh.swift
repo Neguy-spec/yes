@@ -1671,6 +1671,8 @@ import SwiftUI
 import UIKit
 
 struct ChessAnalysisView: View {
+    @EnvironmentObject private var store: ChessSaveStore
+
     @State private var pgn: String = ChessPgnAnalyzer.samplePGN()
     @State private var game: ChessPgnGame = ChessPgnAnalyzer.parse(ChessPgnAnalyzer.samplePGN())
     @State private var copied: Bool = false
@@ -1702,7 +1704,7 @@ struct ChessAnalysisView: View {
             Label("Free Flash PGN Scan", systemImage: "bolt.horizontal.circle.fill")
                 .font(.headline)
                 .foregroundColor(.purple)
-            Text("Paste any PGN and get an instant local pattern read: king safety, center, development, tactics, and spark. No engine, no account, no paid board editor. You only paste or copy the PGN.")
+            Text("Paste a PGN for an offline pattern read plus Brilliant / Best / Mistake / Blunder move tags. No account, no paid board editor. Engine-grade evaluation needs a Stockfish or Maia provider; the tags here are heuristic.")
                 .font(.caption)
                 .foregroundColor(.secondary)
             HStack(spacing: 10) {
@@ -1742,6 +1744,10 @@ struct ChessAnalysisView: View {
                 }
                 Button(action: { copyPGN() }) {
                     Label(copied ? "Copied" : "Copy PGN", systemImage: copied ? "checkmark.circle.fill" : "doc.on.doc")
+                        .font(.caption2.weight(.bold))
+                }
+                Button(action: { store.addPGN(pgn); copied = true }) {
+                    Label("Save", systemImage: "square.and.arrow.down")
                         .font(.caption2.weight(.bold))
                 }
             }
@@ -1866,6 +1872,9 @@ struct ChessAnalysisView: View {
                         .font(.caption2)
                         .foregroundColor(.secondary)
                     Spacer(minLength: 0)
+                    Text(move.grade)
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(move.gradeColor)
                     Text(move.color)
                         .font(.caption2.weight(.bold))
                         .foregroundColor(move.color == "White" ? .blue : .purple)
@@ -2990,6 +2999,9 @@ struct ChessLabView: View {
         case middlegame
         case roadmap
         case bots
+        case storm
+        case battle
+        case saves
 
         var id: String { rawValue }
 
@@ -3000,10 +3012,14 @@ struct ChessLabView: View {
             case .middlegame: return "Middlegame"
             case .roadmap: return "After Lessons"
             case .bots: return "Bots"
+            case .storm: return "Puzzle Storm"
+            case .battle: return "Battle"
+            case .saves: return "Saves"
             }
         }
     }
 
+    @StateObject private var chessStore = ChessSaveStore()
     @State private var section: Section = .openings
     @State private var family: ChessFamily = .openGames
     @State private var middleTheme: ChessMiddleTheme = .pawnStructure
@@ -3051,6 +3067,9 @@ struct ChessLabView: View {
                     case .middlegame: middlegameSection
                     case .roadmap: roadmapSection
                     case .bots: botsSection
+                    case .storm: ChessPuzzleStormView()
+                    case .battle: ChessBattleSetupView()
+                    case .saves: ChessSavesView()
                     }
                 }
                 .padding()
@@ -3058,6 +3077,7 @@ struct ChessLabView: View {
             .navigationTitle("Chess Lab")
             .navigationBarTitleDisplayMode(.inline)
         }
+        .environmentObject(chessStore)
         .navigationViewStyle(.stack)
     }
 
@@ -3073,6 +3093,9 @@ struct ChessLabView: View {
                     Text("Unlocked by shaking the phone for 10 seconds. Permanent unlock; the shake will not be needed again.")
                         .font(.caption)
                         .foregroundColor(.secondary)
+                    Text("ELO \(chessStore.state.elo) · storm \(chessStore.state.stormRating)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundColor(.blue)
                 }
                 Spacer()
             }
@@ -16169,6 +16192,452 @@ enum ZBLSCaseStore {
                 || item.title.lowercased().contains(query)
                 || item.algorithm.lowercased().contains(query)
                 || item.recognitionCue.lowercased().contains(query)
+        }
+    }
+}
+
+// MARK: - chessStormRahh.swift
+
+import Foundation
+import SwiftUI
+
+struct ChessSaveState: Codable {
+    var elo: Int = 1200
+    var stormRating: Int = 1200
+    var stormBest: Int = 0
+    var streak: Int = 0
+    var opponent: String = "Maia-3 Chessformer"
+    var engineLevel: Int = 5
+    var useCloud: Bool = false
+    var savedPGNs: [String] = []
+}
+
+final class ChessSaveStore: ObservableObject {
+    @Published var state: ChessSaveState
+
+    private let key = "chess.profile.v1"
+
+    init() {
+        let defaults = UserDefaults.standard
+        if let data = defaults.data(forKey: key),
+           let decoded = try? JSONDecoder().decode(ChessSaveState.self, from: data) {
+            state = decoded
+        } else {
+            state = ChessSaveState()
+        }
+    }
+
+    func save() {
+        guard let data = try? JSONEncoder().encode(state) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+        if state.useCloud {
+            let cloud = NSUbiquitousKeyValueStore.default
+            cloud.set(data, forKey: key)
+            cloud.synchronize()
+        }
+    }
+
+    func pullFromCloud() {
+        guard state.useCloud else { return }
+        let cloud = NSUbiquitousKeyValueStore.default
+        guard let data = cloud.data(forKey: key),
+              let decoded = try? JSONDecoder().decode(ChessSaveState.self, from: data) else { return }
+        state = decoded
+        UserDefaults.standard.set(data, forKey: key)
+    }
+
+    func addPGN(_ pgn: String) {
+        let trimmed = pgn.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        if !state.savedPGNs.contains(trimmed) {
+            state.savedPGNs.insert(trimmed, at: 0)
+        }
+        state.savedPGNs = Array(state.savedPGNs.prefix(40))
+        save()
+    }
+
+    func removePGN(at index: Int) {
+        guard state.savedPGNs.indices.contains(index) else { return }
+        state.savedPGNs.remove(at: index)
+        save()
+    }
+}
+
+struct ChessPuzzle: Identifiable, Hashable, Sendable {
+    let id: String
+    let fen: String
+    let theme: String
+    let rating: Int
+    let prompt: String
+    let solution: String
+    let hint: String
+}
+
+enum ChessPuzzleBank {
+    static let all: [ChessPuzzle] = [
+        ChessPuzzle(id: "back-rank", fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", theme: "Back rank", rating: 800, prompt: "White to move and mate.", solution: "Ra8#", hint: "The black king has no luft."),
+        ChessPuzzle(id: "fork-knight", fen: "r3k2r/ppp2ppp/8/3q4/8/2N5/PPP2PPP/R3K2R w KQkq - 0 1", theme: "Fork", rating: 1000, prompt: "Find the knight fork.", solution: "Nb5", hint: "Look at the queen and king together."),
+        ChessPuzzle(id: "mate-in-one", fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", theme: "Mate in 1", rating: 700, prompt: "White to move and mate.", solution: "Re8#", hint: "The rook owns the back rank."),
+        ChessPuzzle(id: "skewer", fen: "4k3/8/8/8/8/8/4r3/3QK3 w - - 0 1", theme: "Skewer", rating: 1100, prompt: "White wins material with a check.", solution: "Qxe2", hint: "The king and rook line up."),
+        ChessPuzzle(id: "pin", fen: "r3k2r/ppp2ppp/8/8/8/2n5/PPP1BPPP/R3K2R w KQkq - 0 1", theme: "Pin", rating: 950, prompt: "White to move. Win the pinned piece.", solution: "Bxc3", hint: "The bishop is pinned to the king."),
+        ChessPuzzle(id: "discovered", fen: "6k1/5ppp/8/8/8/8/3R4/3R2K1 w - - 0 1", theme: "Discovered attack", rating: 1200, prompt: "Unleash the hidden attack.", solution: "Rd8#", hint: "Move the front rook."),
+        ChessPuzzle(id: "promotion", fen: "6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1", theme: "Endgame", rating: 900, prompt: "No promotion here. Find the king move.", solution: "Kf1", hint: "Activate the king."),
+        ChessPuzzle(id: "deflection", fen: "r4rk1/ppp2ppp/8/8/8/8/PPP2PPP/R4RK1 w - - 0 1", theme: "Deflection", rating: 1300, prompt: "White to move and win the exchange.", solution: "Ra7", hint: "Invade the seventh rank."),
+        ChessPuzzle(id: "double-check", fen: "4k3/8/8/8/8/8/4R3/4R2K w - - 0 1", theme: "Double check", rating: 1400, prompt: "Find the forcing move.", solution: "Re7+", hint: "Both rooks deliver check."),
+        ChessPuzzle(id: "zwischenzug", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", theme: "In between", rating: 1500, prompt: "White to move.", solution: "Rd8+", hint: "Check first, then take."),
+        ChessPuzzle(id: "quiet-move", fen: "r3k2r/ppp2ppp/2p5/8/8/2P5/PP3PPP/R3K2R w KQkq - 0 1", theme: "Positional", rating: 1600, prompt: "Find the strong quiet move.", solution: "Bf4", hint: "Develop with a threat."),
+        ChessPuzzle(id: "endgame-race", fen: "8/8/8/8/8/6k1/6p1/6K1 w - - 0 1", theme: "Race", rating: 1700, prompt: "Can White stop the pawn?", solution: "Kxg2", hint: "The king is close enough.")
+    ]
+
+    static func puzzles(forElo elo: Int) -> [ChessPuzzle] {
+        all.sorted { abs($0.rating - elo) < abs($1.rating - elo) }
+    }
+}
+
+struct ChessPuzzleStormView: View {
+    @EnvironmentObject private var store: ChessSaveStore
+
+    @State private var puzzles: [ChessPuzzle] = ChessPuzzleBank.all
+    @State private var index: Int = 0
+    @State private var answer: String = ""
+    @State private var feedback: String = ""
+    @State private var solved: Int = 0
+    @State private var seconds: Int = 60
+    @State private var running: Bool = false
+    @State private var showHint: Bool = false
+
+    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private var current: ChessPuzzle? {
+        puzzles.indices.contains(index) ? puzzles[index] : nil
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Puzzle Storm", systemImage: "bolt.fill")
+                    .font(.headline)
+                    .foregroundColor(.purple)
+                Spacer()
+                Text("\(store.state.stormRating)")
+                    .font(.caption.monospacedDigit().weight(.bold))
+                    .foregroundColor(.blue)
+            }
+
+            HStack(spacing: 12) {
+                stormStat("Best", "\(store.state.stormBest)")
+                stormStat("Streak", "\(store.state.streak)")
+                stormStat("Time", "\(seconds)s")
+            }
+
+            if running {
+                puzzleCard
+            } else if seconds == 0 {
+                resultCard
+            } else {
+                Button(action: start) {
+                    Label("Start 60s Storm", systemImage: "play.fill")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 42)
+                        .background(Color.purple)
+                        .foregroundColor(.white)
+                        .cornerRadius(12)
+                }
+            }
+
+            Text("Rating and streak save on this phone. Turn on iCloud in Saves to sync.")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .onReceive(timer) { _ in
+            guard running else { return }
+            if seconds > 1 {
+                seconds -= 1
+            } else {
+                seconds = 0
+                finish()
+            }
+        }
+    }
+
+    private func stormStat(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.headline.monospacedDigit())
+            Text(title)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(10)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(12)
+    }
+
+    private var puzzleCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let puzzle = current {
+                HStack {
+                    Text(puzzle.theme)
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(.purple)
+                    Spacer()
+                    Text("~\(puzzle.rating)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundColor(.secondary)
+                }
+
+                Text(puzzle.fen)
+                    .font(.caption2.monospaced())
+                    .foregroundColor(.secondary)
+                    .textSelection(.enabled)
+
+                Text(puzzle.prompt)
+                    .font(.subheadline.weight(.semibold))
+
+                if showHint {
+                    Text(puzzle.hint)
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                }
+
+                HStack(spacing: 8) {
+                    TextField("SAN move, e.g. Ra8#", text: $answer)
+                        .textFieldStyle(.roundedBorder)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    Button("Check") { submit() }
+                        .buttonStyle(.borderedProminent)
+                }
+
+                Button(action: { showHint.toggle() }) {
+                    Label(showHint ? "Hide hint" : "Hint", systemImage: "lightbulb")
+                        .font(.caption2)
+                }
+                .buttonStyle(.plain)
+
+                if !feedback.isEmpty {
+                    Text(feedback)
+                        .font(.caption)
+                        .foregroundColor(feedback.hasPrefix("Correct") ? .green : .orange)
+                }
+            }
+        }
+        .padding(14)
+        .background(Color(.secondarySystemBackground))
+        .cornerRadius(16)
+    }
+
+    private var resultCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Storm over", systemImage: "flag.checkered")
+                .font(.headline)
+            Text("Solved \(solved) in 60 seconds. Best: \(store.state.stormBest).")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Button(action: start) {
+                Label("Run it again", systemImage: "arrow.clockwise")
+                    .font(.caption.weight(.bold))
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.purple.opacity(0.10))
+        .cornerRadius(16)
+    }
+
+    private func start() {
+        puzzles = ChessPuzzleBank.puzzles(forElo: store.state.stormRating)
+        index = 0
+        solved = 0
+        seconds = 60
+        answer = ""
+        feedback = ""
+        showHint = false
+        running = true
+    }
+
+    private func submit() {
+        guard let puzzle = current else { return }
+        let given = answer.trimmingCharacters(in: .whitespaces)
+        let correct = given.caseInsensitiveCompare(puzzle.solution) == .orderedSame
+        if correct {
+            solved += 1
+            store.state.streak += 1
+            feedback = "Correct. \(puzzle.solution)"
+        } else {
+            store.state.streak = 0
+            feedback = "Answer: \(puzzle.solution)"
+        }
+        store.state.stormRating = max(600, min(2400, store.state.stormRating + (correct ? 12 : -8)))
+        store.save()
+        answer = ""
+        index = (index + 1) % puzzles.count
+    }
+
+    private func finish() {
+        running = false
+        store.state.stormBest = max(store.state.stormBest, solved)
+        store.save()
+    }
+}
+
+struct ChessBattleSetupView: View {
+    @EnvironmentObject private var store: ChessSaveStore
+
+    private var bots: [ChessBotGuide] { ChessLabData.bots }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Bot Battle Setup", systemImage: "cpu")
+                .font(.headline)
+                .foregroundColor(.purple)
+
+            Text("Pick a human-like Maia or a Stockfish level. The PGN challenge carries your ELO and level so you can paste it into any board or engine.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            Picker("Opponent", selection: $store.state.opponent) {
+                ForEach(bots) { bot in
+                    Text(bot.name).tag(bot.name)
+                }
+            }
+            .pickerStyle(.menu)
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Your ELO")
+                    Spacer()
+                    Text("\(store.state.elo)")
+                        .font(.caption.monospacedDigit().weight(.bold))
+                }
+                Slider(value: Binding(get: { Double(store.state.elo) }, set: { store.state.elo = Int($0) }), in: 600...2600, step: 50)
+            }
+
+            Stepper("Engine level \(store.state.engineLevel)", value: $store.state.engineLevel, in: 1...20)
+
+            Text(challengePGN)
+                .font(.caption2.monospaced())
+                .foregroundColor(.secondary)
+                .textSelection(.enabled)
+                .frame(maxHeight: 140)
+
+            HStack(spacing: 10) {
+                Button(action: copyChallenge) {
+                    Label("Copy PGN", systemImage: "doc.on.doc")
+                        .font(.caption.weight(.bold))
+                }
+                Button(action: { store.addPGN(challengePGN) }) {
+                    Label("Save", systemImage: "square.and.arrow.down")
+                        .font(.caption.weight(.bold))
+                }
+            }
+            .buttonStyle(.bordered)
+
+            Text("Real Maia and Stockfish moves need an engine provider or bundled model. This screen prepares the challenge; it does not run an engine locally.")
+                .font(.caption2)
+                .foregroundColor(.orange)
+        }
+        .onChange(of: store.state.elo) { _ in store.save() }
+        .onChange(of: store.state.engineLevel) { _ in store.save() }
+        .onChange(of: store.state.opponent) { _ in store.save() }
+    }
+
+    private var challengePGN: String {
+        let openings = ChessLabData.openings
+        guard !openings.isEmpty else { return "[Event \"Bot Battle\"]\n\n1. e4 e5 *" }
+        let opening = openings[store.state.elo % openings.count]
+        return """
+        [Event "Maia / Stockfish Battle"]
+        [White "You"]
+        [Black "\(store.state.opponent)"]
+        [WhiteElo "\(store.state.elo)"]
+        [Level "\(store.state.engineLevel)"]
+        [Opening "\(opening.name)"]
+
+        \(opening.moves) *
+        """
+    }
+
+    private func copyChallenge() {
+        UIPasteboard.general.string = challengePGN
+    }
+}
+
+struct ChessSavesView: View {
+    @EnvironmentObject private var store: ChessSaveStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Saves", systemImage: "icloud.and.arrow.up")
+                .font(.headline)
+                .foregroundColor(.purple)
+
+            Toggle("Sync with iCloud", isOn: $store.state.useCloud)
+                .font(.caption)
+                .onChange(of: store.state.useCloud) { enabled in
+                    if enabled { store.pullFromCloud() }
+                    store.save()
+                }
+
+            Text("Local save always stays on this phone. iCloud is optional and only stores this small profile and your saved PGNs.")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+
+            if store.state.savedPGNs.isEmpty {
+                Text("No saved PGNs yet. Use Save in Analysis or Battle.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            } else {
+                ForEach(Array(store.state.savedPGNs.enumerated()), id: \.offset) { index, pgn in
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(pgn)
+                            .font(.caption2.monospaced())
+                            .lineLimit(3)
+                        Spacer(minLength: 0)
+                        Button(action: { UIPasteboard.general.string = pgn }) {
+                            Image(systemName: "doc.on.doc")
+                        }
+                        .buttonStyle(.plain)
+                        Button(action: { store.removePGN(at: index) }) {
+                            Image(systemName: "trash")
+                                .foregroundColor(.red)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(10)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(12)
+                }
+            }
+        }
+    }
+}
+
+extension ChessPgnMove {
+    var grade: String {
+        if san.contains("!!") || (note.contains("capture") && note.contains("check")) { return "Brilliant" }
+        if san.contains("!") { return "Best" }
+        if san.contains("??") { return "Blunder" }
+        if san.contains("?") { return "Mistake" }
+        switch note {
+        case "checkmate", "promotion": return "Best"
+        case "check", "capture": return "Great"
+        case "center pawn", "development", "kingside castle", "queenside castle": return "Good"
+        default: return "Normal"
+        }
+    }
+
+    var gradeColor: Color {
+        switch grade {
+        case "Brilliant": return .purple
+        case "Best": return .blue
+        case "Great": return .green
+        case "Good": return .teal
+        case "Mistake": return .orange
+        case "Blunder": return .red
+        default: return .secondary
         }
     }
 }
