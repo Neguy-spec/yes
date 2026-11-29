@@ -171,6 +171,11 @@ fi
 
 SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)"
 SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || printf 'unknown')"
+SDK_MAJOR="${SDK_VERSION%%.*}"
+case "$SDK_MAJOR" in
+  ''|*[!0-9]*) warn "Could not read iOS SDK major version; using the installed SDK" ;;
+  *) log "Building with iOS SDK ${SDK_VERSION} (deployment target iOS ${MIN_IOS_VERSION}+)" ;;
+esac
 if [ -z "$SDK_PATH" ]; then
   die "xcrun could not find the iphoneos SDK; run this on macOS with Xcode installed"
 fi
