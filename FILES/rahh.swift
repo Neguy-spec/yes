@@ -19327,7 +19327,7 @@ enum ChessSequenceEngine {
         guard destinationBytes(in: text) != nil else { return false }
         let allowed = "abcdefghNBRQKOx=12345678"
         return text.utf8.allSatisfy { byte in
-            guard let scalar = UnicodeScalar(byte) else { return false }
+            let scalar = UnicodeScalar(byte)
             return allowed.contains(Character(scalar))
         }
     }
