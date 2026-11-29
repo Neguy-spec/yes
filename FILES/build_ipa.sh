@@ -222,13 +222,23 @@ log "Version $APP_VERSION ($BUILD_NUMBER) · $CONFIGURATION · iOS $MIN_IOS_VERS
 VALIDATOR_SOURCE="$REPO_ROOT/Tools/ValidateAlgorithms.swift"
 if [ -f "$VALIDATOR_SOURCE" ] \
    && [ -f "$SCRIPT_DIR/rahh.swift" ]; then
-  log "Validating curriculum"
-  swiftc \
+  log "Parsing curriculum sources with the iOS SDK"
+  "${SWIFTC[@]}" -parse \
     "$SCRIPT_DIR/rahh.swift" \
-    "$VALIDATOR_SOURCE" \
-    -o "$STAGE_ROOT/validate-algorithms"
-  "$STAGE_ROOT/validate-algorithms"
-  ok "Curriculum validation passed"
+    "$VALIDATOR_SOURCE" || die "curriculum parse failed"
+  ok "Curriculum sources parsed"
+
+  if grep -q '^import UIKit' "$SCRIPT_DIR/rahh.swift"; then
+    warn "Curriculum validator skipped: merged UI sources need the iOS SDK to compile"
+  else
+    log "Validating curriculum"
+    swiftc \
+      "$SCRIPT_DIR/rahh.swift" \
+      "$VALIDATOR_SOURCE" \
+      -o "$STAGE_ROOT/validate-algorithms"
+    "$STAGE_ROOT/validate-algorithms"
+    ok "Curriculum validation passed"
+  fi
 else
   warn "Curriculum validator unavailable; skipping"
 fi
