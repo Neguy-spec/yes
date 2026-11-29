@@ -7629,6 +7629,22 @@ struct HomeView: View {
                 .padding()
             }
         }
+        .overlay(alignment: .topTrailing) {
+            if !chessUnlocked {
+                Button(action: {
+                    chessUnlocked = true
+                    selection = .chess
+                }) {
+                    Image(systemName: "circle.dashed")
+                        .font(.caption2)
+                        .foregroundColor(.secondary.opacity(0.18))
+                        .padding(12)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Secret chess unlock")
+            }
+        }
     }
 }
 
