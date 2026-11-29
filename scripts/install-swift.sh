@@ -1,4 +1,4 @@
-`#!/usr/bin/env bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 SWIFT_VERSION="${SWIFT_VERSION:-6.4.3}"
