@@ -3150,6 +3150,7 @@ enum ChessLabData {
 
 struct ChessLabView: View {
     private enum Section: String, CaseIterable, Identifiable {
+        case board
         case analysis
         case openings
         case middlegame
@@ -3167,6 +3168,7 @@ struct ChessLabView: View {
 
         var title: String {
             switch self {
+            case .board: return "Board"
             case .analysis: return "Analysis"
             case .openings: return "Openings"
             case .middlegame: return "Middlegame"
@@ -3185,7 +3187,8 @@ struct ChessLabView: View {
 
     @StateObject private var chessStore = ChessSaveStore()
     @StateObject private var engineManager = ChessEngineDownloadManager()
-    @State private var section: Section = .openings
+    @State private var section: Section = .board
+    @State private var boardPresetID: String = "free-play"
     @State private var family: ChessFamily = .openGames
     @State private var middleTheme: ChessMiddleTheme = .pawnStructure
     @State private var endgameTheme: ChessEndgameTheme = .kingPawn
@@ -3229,6 +3232,7 @@ struct ChessLabView: View {
                     .pickerStyle(.menu)
 
                     switch section {
+                    case .board: boardSection
                     case .analysis: ChessAnalysisView()
                     case .openings: openingsSection
                     case .middlegame: middlegameSection
@@ -3275,6 +3279,87 @@ struct ChessLabView: View {
         .padding(14)
         .background(RahhStyle.accent.opacity(0.12))
         .cornerRadius(6)
+    }
+
+    private var boardPreset: ChessSequencePreset {
+        ChessLabData.boardSequences.first { $0.id == boardPresetID }
+            ?? ChessLabData.boardSequences[0]
+    }
+
+    private var boardSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Live chess board", systemImage: "square.grid.2x2.fill")
+                    .font(.headline)
+                Text("Tap a friendly piece, then a green square. Legal moves, captures, castling, en passant, promotion, and move scrubbing are active.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Button(action: { section = .theory }) {
+                        Label("Open If / Then", systemImage: "questionmark.circle.fill")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(RahhStyle.mint.opacity(0.18))
+                            .foregroundColor(RahhStyle.mint)
+                            .cornerRadius(5)
+                    }
+                    .buttonStyle(.plain)
+                    Button(action: { section = .openings }) {
+                        Label("Openings", systemImage: "book.fill")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(Color.blue.opacity(0.16))
+                            .foregroundColor(.blue)
+                            .cornerRadius(5)
+                    }
+                    .buttonStyle(.plain)
+                    Button(action: { section = .middlegame }) {
+                        Label("Middlegame", systemImage: "arrow.branch")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(Color.green.opacity(0.16))
+                            .foregroundColor(.green)
+                            .cornerRadius(5)
+                    }
+                    .buttonStyle(.plain)
+                    Button(action: { section = .endgame }) {
+                        Label("Endgame", systemImage: "crown")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(Color.orange.opacity(0.16))
+                            .foregroundColor(.orange)
+                            .cornerRadius(5)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Picker("Playable sequence", selection: $boardPresetID) {
+                ForEach(ChessLabData.boardSequences) { preset in
+                    Text(preset.title).tag(preset.id)
+                }
+            }
+            .pickerStyle(.menu)
+
+            ChessSequenceBoardView(
+                title: boardPreset.title,
+                initialMoves: ChessSequenceEngine.parseLine(boardPreset.moves),
+                source: boardPreset.source,
+                note: boardPreset.note
+            )
+            .id(boardPreset.id)
+
+            Text("\(ChessLabData.boardSequences.count) playable sequences · \(ChessLabData.theoryCases.count) if/then rules · \(ChessLabData.openings.count) openings")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(.secondary)
+        }
     }
 
     private var openingsSection: some View {
@@ -3626,6 +3711,26 @@ struct ChessLabView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 .rahhPanel()
+
+                NavigationLink(destination: ChessTheoryDetailView(rule: rule)) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "square.grid.2x2.fill")
+                            .foregroundColor(RahhStyle.accent)
+                        Text("Open this rule's sequence board")
+                            .font(.caption.weight(.bold))
+                        Spacer(minLength: 0)
+                        Text("IF → THEN")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(RahhStyle.mint)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(12)
+                    .background(RahhStyle.accent.opacity(0.10))
+                    .cornerRadius(5)
+                }
+                .buttonStyle(.plain)
             }
 
             if theoryCases.isEmpty {
@@ -3750,6 +3855,13 @@ struct ChessOpeningDetailView: View {
                 block(title: "Black plan", icon: "shield.fill", color: RahhStyle.accent, lines: [opening.blackPlan])
                 block(title: "Follow-ups", icon: "arrow.branch", color: .green, lines: opening.followUps)
 
+                ChessSequenceBoardView(
+                    title: "\(opening.name) - sequence board",
+                    initialMoves: sequenceMoves,
+                    source: "https://www.chess.com/openings",
+                    note: "Move order read from this opening card. Scrub the line, then add your own legal moves."
+                )
+
                 NavigationLink(destination: ChessOpeningCounterListView(opening: opening)) {
                     HStack {
                         Label("Counters & variations", systemImage: "arrow.triangle.branch")
@@ -3770,6 +3882,15 @@ struct ChessOpeningDetailView: View {
         }
         .navigationTitle(opening.name)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var sequenceMoves: [String] {
+        if let preset = ChessLabData.boardSequences.first(where: { $0.id == opening.id }) {
+            return ChessSequenceEngine.parseLine(preset.moves)
+        }
+        let combined = ([opening.moves] + opening.followUps).joined(separator: " ")
+        let parsed = ChessSequenceEngine.parseLine(combined)
+        return parsed.isEmpty ? ["e4", "e5"] : parsed
     }
 
     private func block(title: String, icon: String, color: Color, lines: [String]) -> some View {
@@ -18749,4 +18870,929 @@ extension ChessLabData {
         ChessTheoryCase(id: "mg-calc-branch", group: .middlegame, title: "Limit calculation branches", trigger: "A forcing line has several candidate replies", thenMove: "Calculate the most forcing reply first, then the quiet defense", why: "Ordering candidate moves prevents missed resources.", source: "built from GM Path/forcing-moves"),
         ChessTheoryCase(id: "mg-final-scan", group: .middlegame, title: "Final blunder scan", trigger: "You have chosen a candidate move", thenMove: "Check opponent checks, captures, and threats one last time", why: "A fixed final scan catches most one-move mistakes.", source: "built from GM Path/blunder-check")
     ]
+}
+
+enum ChessColor: String, CaseIterable {
+    case white
+    case black
+
+    var opposite: ChessColor { self == .white ? .black : .white }
+    var pawnDirection: Int { self == .white ? 1 : -1 }
+    var homeRank: Int { self == .white ? 1 : 6 }
+    var promotionRank: Int { self == .white ? 7 : 0 }
+    var title: String { self == .white ? "White" : "Black" }
+}
+
+enum ChessKind: String, CaseIterable {
+    case pawn
+    case knight
+    case bishop
+    case rook
+    case queen
+    case king
+
+    func glyph(for color: ChessColor) -> String {
+        switch (self, color) {
+        case (.king, .white): return "♔"
+        case (.queen, .white): return "♕"
+        case (.rook, .white): return "♖"
+        case (.bishop, .white): return "♗"
+        case (.knight, .white): return "♘"
+        case (.pawn, .white): return "♙"
+        case (.king, .black): return "♚"
+        case (.queen, .black): return "♛"
+        case (.rook, .black): return "♜"
+        case (.bishop, .black): return "♝"
+        case (.knight, .black): return "♞"
+        case (.pawn, .black): return "♟"
+        }
+    }
+
+    var sanLetter: String {
+        switch self {
+        case .pawn: return ""
+        case .knight: return "N"
+        case .bishop: return "B"
+        case .rook: return "R"
+        case .queen: return "Q"
+        case .king: return "K"
+        }
+    }
+
+    static func fromSAN(_ text: String) -> ChessKind? {
+        switch text.uppercased() {
+        case "N": return .knight
+        case "B": return .bishop
+        case "R": return .rook
+        case "Q": return .queen
+        case "K": return .king
+        default: return nil
+        }
+    }
+}
+
+struct ChessPiece: Equatable, Hashable {
+    let color: ChessColor
+    let kind: ChessKind
+}
+
+struct ChessSquare: Equatable, Hashable {
+    let file: Int
+    let rank: Int
+
+    var notation: String {
+        let letter = Character(UnicodeScalar(97 + file)!)
+        return "\(letter)\(rank + 1)"
+    }
+
+    static func parse(_ text: String) -> ChessSquare? {
+        let bytes = Array(text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().utf8)
+        guard bytes.count == 2 else { return nil }
+        guard bytes[0] >= 97 && bytes[0] <= 104 else { return nil }
+        guard bytes[1] >= 49 && bytes[1] <= 56 else { return nil }
+        return ChessSquare(file: Int(bytes[0] - 97), rank: Int(bytes[1] - 49))
+    }
+}
+
+struct ChessMove: Equatable, Hashable {
+    let from: ChessSquare
+    let to: ChessSquare
+    var promotion: ChessKind?
+    var isCastle: Bool = false
+    var isEnPassant: Bool = false
+}
+
+struct ChessPosition: Equatable {
+    var pieces: [ChessSquare: ChessPiece] = [:]
+    var turn: ChessColor = .white
+    var castling: Set<Character> = ["K", "Q", "k", "q"]
+    var enPassant: ChessSquare? = nil
+
+    static func start() -> ChessPosition {
+        var position = ChessPosition()
+        let back: [ChessKind] = [.rook, .knight, .bishop, .queen, .king, .bishop, .knight, .rook]
+        for file in 0..<8 {
+            position.pieces[ChessSquare(file: file, rank: 0)] = ChessPiece(color: .white, kind: back[file])
+            position.pieces[ChessSquare(file: file, rank: 1)] = ChessPiece(color: .white, kind: .pawn)
+            position.pieces[ChessSquare(file: file, rank: 6)] = ChessPiece(color: .black, kind: .pawn)
+            position.pieces[ChessSquare(file: file, rank: 7)] = ChessPiece(color: .black, kind: back[file])
+        }
+        return position
+    }
+
+    func piece(at square: ChessSquare) -> ChessPiece? { pieces[square] }
+
+    func kingSquare(for color: ChessColor) -> ChessSquare? {
+        pieces.first(where: { $0.value.color == color && $0.value.kind == .king })?.key
+    }
+
+    func inCheck(_ color: ChessColor) -> Bool {
+        guard let king = kingSquare(for: color) else { return false }
+        return isSquareAttacked(king, by: color.opposite)
+    }
+
+    var status: String {
+        let available = legalMoves(for: turn)
+        if available.isEmpty { return inCheck(turn) ? "Checkmate" : "Stalemate" }
+        if inCheck(turn) { return "\(turn.title) is in check" }
+        return "\(turn.title) to move"
+    }
+
+    private func valid(_ file: Int, _ rank: Int) -> Bool {
+        file >= 0 && file < 8 && rank >= 0 && rank < 8
+    }
+
+    mutating func apply(_ move: ChessMove) {
+        guard var moving = pieces.removeValue(forKey: move.from) else { return }
+
+        if move.isEnPassant {
+            let captured = ChessSquare(file: move.to.file, rank: move.from.rank)
+            pieces.removeValue(forKey: captured)
+        }
+
+        if let promotion = move.promotion {
+            moving = ChessPiece(color: moving.color, kind: promotion)
+        }
+
+        if move.isCastle {
+            let rank = move.from.rank
+            if move.to.file == 6 {
+                let rookFrom = ChessSquare(file: 7, rank: rank)
+                let rookTo = ChessSquare(file: 5, rank: rank)
+                if let rook = pieces.removeValue(forKey: rookFrom) { pieces[rookTo] = rook }
+            } else if move.to.file == 2 {
+                let rookFrom = ChessSquare(file: 0, rank: rank)
+                let rookTo = ChessSquare(file: 3, rank: rank)
+                if let rook = pieces.removeValue(forKey: rookFrom) { pieces[rookTo] = rook }
+            }
+        }
+
+        pieces[move.to] = moving
+
+        if moving.kind == .king {
+            if moving.color == .white {
+                castling.remove("K")
+                castling.remove("Q")
+            } else {
+                castling.remove("k")
+                castling.remove("q")
+            }
+        }
+        for right in cornerRights(for: move.from) + cornerRights(for: move.to) {
+            castling.remove(right)
+        }
+
+        if moving.kind == .pawn && abs(move.to.rank - move.from.rank) == 2 {
+            enPassant = ChessSquare(file: move.from.file, rank: (move.from.rank + move.to.rank) / 2)
+        } else {
+            enPassant = nil
+        }
+
+        turn = turn.opposite
+    }
+
+    private func cornerRights(for square: ChessSquare) -> [Character] {
+        if square.file == 7 && square.rank == 0 { return ["K"] }
+        if square.file == 0 && square.rank == 0 { return ["Q"] }
+        if square.file == 7 && square.rank == 7 { return ["k"] }
+        if square.file == 0 && square.rank == 7 { return ["q"] }
+        return []
+    }
+
+    func isSquareAttacked(_ target: ChessSquare, by color: ChessColor) -> Bool {
+        let pawnRank = target.rank - color.pawnDirection
+        for fileOffset in [-1, 1] {
+            let source = ChessSquare(file: target.file + fileOffset, rank: pawnRank)
+            if valid(source.file, source.rank),
+               let piece = pieces[source], piece.color == color, piece.kind == .pawn {
+                return true
+            }
+        }
+
+        let knightOffsets = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)]
+        for offset in knightOffsets {
+            let source = ChessSquare(file: target.file + offset.0, rank: target.rank + offset.1)
+            if valid(source.file, source.rank),
+               let piece = pieces[source], piece.color == color, piece.kind == .knight {
+                return true
+            }
+        }
+
+        for fileOffset in -1...1 {
+            for rankOffset in -1...1 {
+                guard fileOffset != 0 || rankOffset != 0 else { continue }
+                let source = ChessSquare(file: target.file + fileOffset, rank: target.rank + rankOffset)
+                if valid(source.file, source.rank),
+                   let piece = pieces[source], piece.color == color, piece.kind == .king {
+                    return true
+                }
+            }
+        }
+
+        let diagonal = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+        let orthogonal = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        for direction in diagonal {
+            if slider(from: target, direction: direction, by: color, kinds: [.bishop, .queen]) { return true }
+        }
+        for direction in orthogonal {
+            if slider(from: target, direction: direction, by: color, kinds: [.rook, .queen]) { return true }
+        }
+        return false
+    }
+
+    private func slider(from target: ChessSquare, direction: (Int, Int), by color: ChessColor, kinds: [ChessKind]) -> Bool {
+        var file = target.file + direction.0
+        var rank = target.rank + direction.1
+        while valid(file, rank) {
+            let square = ChessSquare(file: file, rank: rank)
+            if let piece = pieces[square] {
+                return piece.color == color && kinds.contains(piece.kind)
+            }
+            file += direction.0
+            rank += direction.1
+        }
+        return false
+    }
+
+    func legalMoves(for color: ChessColor) -> [ChessMove] {
+        pseudoMoves(for: color).filter { move in
+            var after = self
+            after.apply(move)
+            return !after.inCheck(color)
+        }
+    }
+
+    func legalMoves(from square: ChessSquare) -> [ChessMove] {
+        guard let piece = pieces[square] else { return [] }
+        return legalMoves(for: piece.color).filter { $0.from == square }
+    }
+
+    private func pseudoMoves(for color: ChessColor) -> [ChessMove] {
+        var result: [ChessMove] = []
+        for (square, piece) in pieces where piece.color == color {
+            switch piece.kind {
+            case .pawn:
+                result.append(contentsOf: pawnMoves(from: square, color: color))
+            case .knight:
+                for offset in [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)] {
+                    let target = ChessSquare(file: square.file + offset.0, rank: square.rank + offset.1)
+                    if valid(target.file, target.rank), pieces[target]?.color != color {
+                        result.append(ChessMove(from: square, to: target))
+                    }
+                }
+            case .king:
+                for fileOffset in -1...1 {
+                    for rankOffset in -1...1 {
+                        guard fileOffset != 0 || rankOffset != 0 else { continue }
+                        let target = ChessSquare(file: square.file + fileOffset, rank: square.rank + rankOffset)
+                        if valid(target.file, target.rank), pieces[target]?.color != color {
+                            result.append(ChessMove(from: square, to: target))
+                        }
+                    }
+                }
+                result.append(contentsOf: castlingMoves(from: square, color: color))
+            case .bishop:
+                result.append(contentsOf: slidingMoves(from: square, color: color, directions: [(1, 1), (1, -1), (-1, 1), (-1, -1)]))
+            case .rook:
+                result.append(contentsOf: slidingMoves(from: square, color: color, directions: [(1, 0), (-1, 0), (0, 1), (0, -1)]))
+            case .queen:
+                result.append(contentsOf: slidingMoves(from: square, color: color, directions: [(1, 1), (1, -1), (-1, 1), (-1, -1), (1, 0), (-1, 0), (0, 1), (0, -1)]))
+            }
+        }
+        return result
+    }
+
+    private func pawnMoves(from square: ChessSquare, color: ChessColor) -> [ChessMove] {
+        var result: [ChessMove] = []
+        let direction = color.pawnDirection
+
+        func appendPawnMove(to target: ChessSquare, enPassant: Bool = false) {
+            if target.rank == color.promotionRank {
+                for promotion in [ChessKind.queen, .rook, .bishop, .knight] {
+                    result.append(ChessMove(from: square, to: target, promotion: promotion, isEnPassant: enPassant))
+                }
+            } else {
+                result.append(ChessMove(from: square, to: target, isEnPassant: enPassant))
+            }
+        }
+
+        let one = ChessSquare(file: square.file, rank: square.rank + direction)
+        if valid(one.file, one.rank), pieces[one] == nil {
+            appendPawnMove(to: one)
+            let two = ChessSquare(file: square.file, rank: square.rank + direction * 2)
+            if square.rank == color.homeRank, valid(two.file, two.rank), pieces[two] == nil {
+                appendPawnMove(to: two)
+            }
+        }
+
+        for fileOffset in [-1, 1] {
+            let target = ChessSquare(file: square.file + fileOffset, rank: square.rank + direction)
+            guard valid(target.file, target.rank) else { continue }
+            if let victim = pieces[target], victim.color != color {
+                appendPawnMove(to: target)
+            } else if self.enPassant == target, pieces[target] == nil {
+                appendPawnMove(to: target, enPassant: true)
+            }
+        }
+        return result
+    }
+
+    private func slidingMoves(from square: ChessSquare, color: ChessColor, directions: [(Int, Int)]) -> [ChessMove] {
+        var result: [ChessMove] = []
+        for direction in directions {
+            var file = square.file + direction.0
+            var rank = square.rank + direction.1
+            while valid(file, rank) {
+                let target = ChessSquare(file: file, rank: rank)
+                if let blocker = pieces[target] {
+                    if blocker.color != color { result.append(ChessMove(from: square, to: target)) }
+                    break
+                }
+                result.append(ChessMove(from: square, to: target))
+                file += direction.0
+                rank += direction.1
+            }
+        }
+        return result
+    }
+
+    private func castlingMoves(from square: ChessSquare, color: ChessColor) -> [ChessMove] {
+        guard square.file == 4, square.rank == (color == .white ? 0 : 7) else { return [] }
+        guard !inCheck(color) else { return [] }
+        var result: [ChessMove] = []
+        let kingSideRight: Character = color == .white ? "K" : "k"
+        let queenSideRight: Character = color == .white ? "Q" : "q"
+        let rookRank = square.rank
+
+        if castling.contains(kingSideRight),
+           pieces[ChessSquare(file: 7, rank: rookRank)]?.color == color,
+           pieces[ChessSquare(file: 7, rank: rookRank)]?.kind == .rook,
+           pieces[ChessSquare(file: 5, rank: rookRank)] == nil,
+           pieces[ChessSquare(file: 6, rank: rookRank)] == nil,
+           !isSquareAttacked(ChessSquare(file: 5, rank: rookRank), by: color.opposite),
+           !isSquareAttacked(ChessSquare(file: 6, rank: rookRank), by: color.opposite) {
+            result.append(ChessMove(from: square, to: ChessSquare(file: 6, rank: rookRank), isCastle: true))
+        }
+
+        if castling.contains(queenSideRight),
+           pieces[ChessSquare(file: 0, rank: rookRank)]?.color == color,
+           pieces[ChessSquare(file: 0, rank: rookRank)]?.kind == .rook,
+           pieces[ChessSquare(file: 1, rank: rookRank)] == nil,
+           pieces[ChessSquare(file: 2, rank: rookRank)] == nil,
+           pieces[ChessSquare(file: 3, rank: rookRank)] == nil,
+           !isSquareAttacked(ChessSquare(file: 3, rank: rookRank), by: color.opposite),
+           !isSquareAttacked(ChessSquare(file: 2, rank: rookRank), by: color.opposite) {
+            result.append(ChessMove(from: square, to: ChessSquare(file: 2, rank: rookRank), isCastle: true))
+        }
+        return result
+    }
+
+    func san(for move: ChessMove) -> String {
+        guard let piece = pieces[move.from] else { return "" }
+        var base = ""
+
+        if move.isCastle {
+            base = move.to.file == 6 ? "O-O" : "O-O-O"
+        } else {
+            base = piece.kind.sanLetter
+            let capture = pieces[move.to] != nil || move.isEnPassant
+            if piece.kind == .pawn, capture {
+                base.append(Character(UnicodeScalar(97 + move.from.file)!))
+            } else if piece.kind != .pawn {
+                let rivals = legalMoves(for: piece.color).filter { candidate in
+                    candidate.to == move.to
+                        && candidate.promotion == move.promotion
+                        && pieces[candidate.from]?.kind == piece.kind
+                }
+                if rivals.count > 1 {
+                    let sameFile = rivals.filter { $0.from.file == move.from.file }.count > 1
+                    let sameRank = rivals.filter { $0.from.rank == move.from.rank }.count > 1
+                    if !sameFile {
+                        base.append(Character(UnicodeScalar(97 + move.from.file)!))
+                    } else if !sameRank {
+                        base.append(String(move.from.rank + 1))
+                    } else {
+                        base.append(move.from.notation)
+                    }
+                }
+            }
+            if capture { base.append("x") }
+            base.append(move.to.notation)
+            if let promotion = move.promotion { base.append("=\(promotion.sanLetter)") }
+        }
+
+        var after = self
+        after.apply(move)
+        if after.inCheck(after.turn) {
+            base.append(after.legalMoves(for: after.turn).isEmpty ? "#" : "+")
+        }
+        return base
+    }
+}
+
+enum ChessSequenceEngine {
+    static func clean(_ raw: String) -> String {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let range = text.range(of: "...") {
+            text = String(text[range.upperBound...])
+        } else if let dot = text.lastIndex(of: ".") {
+            let prefix = String(text[..<dot])
+            if !prefix.isEmpty, prefix.allSatisfy({ $0.isNumber }) {
+                text = String(text[text.index(after: dot)...])
+            }
+        }
+        text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        while let last = text.last, "+#!?".contains(last) {
+            text.removeLast()
+        }
+        return text
+    }
+
+    static func destinationBytes(in text: String) -> Range<Int>? {
+        let bytes = Array(text.utf8)
+        guard bytes.count >= 2 else { return nil }
+        for index in stride(from: bytes.count - 2, through: 0, by: -1) {
+            if bytes[index] >= 97 && bytes[index] <= 104,
+               bytes[index + 1] >= 49 && bytes[index + 1] <= 56 {
+                return index..<(index + 2)
+            }
+        }
+        return nil
+    }
+
+    static func looksLikeSAN(_ raw: String) -> Bool {
+        let text = clean(raw)
+        guard !text.isEmpty else { return false }
+        if text.contains("O-O") || text.contains("0-0") { return true }
+        guard destinationBytes(in: text) != nil else { return false }
+        let allowed = "abcdefghNBRQKOx=12345678"
+        return text.utf8.allSatisfy { byte in
+            guard let scalar = UnicodeScalar(byte) else { return false }
+            return allowed.contains(Character(scalar))
+        }
+    }
+
+    static func parseLine(_ text: String) -> [String] {
+        let normalized = text.replacingOccurrences(of: ",", with: " ")
+        return normalized
+            .split(whereSeparator: { $0.isWhitespace })
+            .map(String.init)
+            .filter { looksLikeSAN($0) }
+    }
+
+    static func build(_ moves: [String]) -> (tokens: [String], positions: [ChessPosition]) {
+        var positions = [ChessPosition.start()]
+        var tokens: [String] = []
+        for raw in moves {
+            var next = positions[positions.count - 1]
+            if apply(raw, to: &next) {
+                positions.append(next)
+                tokens.append(clean(raw))
+            }
+        }
+        return (tokens, positions)
+    }
+
+    static func apply(_ raw: String, to position: inout ChessPosition) -> Bool {
+        let text = clean(raw)
+        guard !text.isEmpty else { return false }
+
+        if text.contains("O-O-O") || text.contains("0-0-0") {
+            guard let move = position.legalMoves(for: position.turn).first(where: { $0.isCastle && $0.to.file == 2 }) else { return false }
+            position.apply(move)
+            return true
+        }
+        if text.contains("O-O") || text.contains("0-0") {
+            guard let move = position.legalMoves(for: position.turn).first(where: { $0.isCastle && $0.to.file == 6 }) else { return false }
+            position.apply(move)
+            return true
+        }
+
+        let bytes = Array(text.utf8)
+        guard let destRange = destinationBytes(in: text) else { return false }
+        let destination = ChessSquare(
+            file: Int(bytes[destRange.lowerBound] - 97),
+            rank: Int(bytes[destRange.lowerBound + 1] - 49)
+        )
+
+        let firstByte = bytes[0]
+        let isPieceLetter = firstByte >= 65 && firstByte <= 90
+        let pieceKind: ChessKind? = isPieceLetter ? ChessKind.fromSAN(String(UnicodeScalar(firstByte))) : nil
+        let startIndex = pieceKind == nil ? 0 : 1
+        let isCapture = bytes.contains(120)
+        let hintBytes = Array(bytes[startIndex..<destRange.lowerBound].filter { $0 != 120 })
+        let hint = String(decoding: hintBytes, as: UTF8.self)
+
+        var promotion: ChessKind? = nil
+        if let equal = bytes.firstIndex(of: 61), equal + 1 < bytes.count {
+            promotion = ChessKind.fromSAN(String(UnicodeScalar(bytes[equal + 1])))
+        }
+
+        let candidates = position.legalMoves(for: position.turn).filter { move in
+            guard move.to == destination else { return false }
+            guard position.pieces[move.from]?.kind == (pieceKind ?? .pawn) else { return false }
+            if isCapture {
+                guard position.pieces[destination] != nil || move.isEnPassant else { return false }
+            }
+            if let required = promotion {
+                guard move.promotion == required else { return false }
+            }
+            if hint.count == 1, let byte = hint.utf8.first {
+                if byte >= 97 && byte <= 104 {
+                    guard move.from.file == Int(byte - 97) else { return false }
+                } else if byte >= 49 && byte <= 56 {
+                    guard move.from.rank == Int(byte - 49) else { return false }
+                }
+            }
+            return true
+        }
+
+        guard let move = candidates.first else { return false }
+        position.apply(move)
+        return true
+    }
+}
+
+struct ChessSequencePreset: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let moves: String
+    let source: String
+    let note: String
+}
+
+extension ChessLabData {
+    static let boardSequences: [ChessSequencePreset] = [
+        ChessSequencePreset(id: "free-play", title: "Free play", moves: "", source: "https://www.chess.com/learn-how-to-play-chess", note: "Start from the initial position. Tap a piece, then a highlighted square."),
+        ChessSequencePreset(id: "italian-giuoco", title: "Italian - Giuoco Piano", moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d3 Nf6 O-O", source: "https://www.chess.com/openings/Italian-Game", note: "Develop, castle, and keep the d4 break available."),
+        ChessSequencePreset(id: "ruy-morphy", title: "Ruy Lopez - Morphy", moves: "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5", source: "https://www.chess.com/openings/Ruy-Lopez-Opening", note: "Pressure e5, castle, and gain queenside space."),
+        ChessSequencePreset(id: "ruy-berlin", title: "Ruy Lopez - Berlin", moves: "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6", source: "https://www.chess.com/openings/Ruy-Lopez-Opening", note: "Trade queens early and reach a solid endgame structure."),
+        ChessSequencePreset(id: "sicilian-najdorf", title: "Sicilian - Najdorf", moves: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", source: "https://www.chess.com/openings/Sicilian-Defense-Najdorf-Variation", note: "Asymmetric counterplay with ...a6 and a later ...b5."),
+        ChessSequencePreset(id: "sicilian-dragon", title: "Sicilian - Dragon", moves: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6", source: "https://www.chess.com/openings/Sicilian-Defense-Dragon-Variation", note: "Fianchetto the king bishop and counter on the c-file."),
+        ChessSequencePreset(id: "french-advance", title: "French - Advance", moves: "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6", source: "https://www.chess.com/openings/French-Defense", note: "Black attacks the d4 pawn-chain base with ...c5."),
+        ChessSequencePreset(id: "caro-classical", title: "Caro-Kann - Classical", moves: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5", source: "https://www.chess.com/openings/Caro-Kann-Defense", note: "Free the light bishop before playing ...e6."),
+        ChessSequencePreset(id: "queens-gambit", title: "Queen's Gambit Declined", moves: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O", source: "https://www.chess.com/openings/Queens-Gambit", note: "Build a solid wall and prepare ...c5 or ...e5."),
+        ChessSequencePreset(id: "slav", title: "Slav Defense", moves: "d4 d5 c4 c6 Nc3 dxc4 a4 Bf5 e3 e6", source: "https://www.chess.com/openings/Slav-Defense", note: "Support d5 and develop the light bishop outside the chain."),
+        ChessSequencePreset(id: "qga", title: "Queen's Gambit Accepted", moves: "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5", source: "https://www.chess.com/openings/Queens-Gambit", note: "Take the pawn but develop immediately."),
+        ChessSequencePreset(id: "nimzo", title: "Nimzo-Indian", moves: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5", source: "https://www.chess.com/openings/Nimzo-Indian-Defense", note: "Pin the knight and challenge the center with ...d5."),
+        ChessSequencePreset(id: "kings-indian", title: "King's Indian", moves: "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O", source: "https://www.chess.com/openings/Kings-Indian-Defense", note: "Let White build the big center, then strike with ...e5 or ...c5."),
+        ChessSequencePreset(id: "london", title: "London System", moves: "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Nbd2 O-O", source: "https://www.chess.com/openings/London-System", note: "A setup that must still challenge e4 and the center."),
+        ChessSequencePreset(id: "english", title: "English Opening", moves: "c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2", source: "https://www.chess.com/openings/English-Opening", note: "Reversed Sicilian plans with the c-pawn already advanced."),
+        ChessSequencePreset(id: "reti", title: "Réti Opening", moves: "Nf3 d5 c4 c6 g3 Nf6 Bg2 e6 O-O", source: "https://www.chess.com/openings/Reti-Opening", note: "Choose the resulting Slav, English, or KIA structure."),
+        ChessSequencePreset(id: "kings-gambit", title: "King's Gambit", moves: "e4 e5 f4 exf4 Nf3 d6", source: "https://www.chess.com/openings/Kings-Gambit", note: "White offers a pawn to divert e5 and target f7."),
+        ChessSequencePreset(id: "kia", title: "King's Indian Attack", moves: "Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4", source: "https://www.chess.com/openings/Kings-Indian-Attack", note: "Fianchetto, castle, then prepare the e4 break."),
+        ChessSequencePreset(id: "scandinavian", title: "Scandinavian Defense", moves: "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6", source: "https://www.chess.com/openings/Scandinavian-Defense", note: "Support d5 with c6 and develop the bishop to f5."),
+        ChessSequencePreset(id: "evans", title: "Evans Gambit", moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bb6 b5 Na5", source: "https://www.chess.com/openings/Italian-Game", note: "Declining is the practical choice; develop with ...Nf6 and ...d6."),
+        ChessSequencePreset(id: "albin", title: "Albin Countergambit", moves: "d4 d5 c4 e5 dxe5 d4 e3", source: "https://www.chess.com/openings/Queens-Gambit", note: "Black answers the gambit with a central counter-gambit."),
+        ChessSequencePreset(id: "benko", title: "Benko Gambit", moves: "d4 Nf6 c4 c5 d5 b5 cxb5 a6", source: "https://www.chess.com/openings/Benko-Gambit", note: "Trade the b-pawn for lasting a-file pressure."),
+        ChessSequencePreset(id: "polish", title: "Polish Opening", moves: "b4 e5 Bb2 e4", source: "https://www.chess.com/openings/Polish-Opening", note: "Black answers the wing pawn with the center."),
+        ChessSequencePreset(id: "nimzo-larsen", title: "Nimzo-Larsen Attack", moves: "b3 d5 Bb2 Nf6 e3 g6", source: "https://www.chess.com/openings/Nimzowitsch-Larsen-Attack", note: "Pressure the long diagonal while Black builds a center."),
+        ChessSequencePreset(id: "grob", title: "Grob Opening", moves: "g4 d5 Bg2 e5", source: "https://www.chess.com/openings/Grob-Opening", note: "The g-pawn attacks the wing but weakens the king."),
+        ChessSequencePreset(id: "pawn-endgame", title: "Opposition drill", moves: "e4 e5 Ke2 Ke7 Ke3 Ke6 Kd3 Kd6 Kd4", source: "https://www.chess.com/endgames", note: "Walk the king into the opposition before advancing the pawn.")
+    ]
+}
+
+struct ChessBoardView: View {
+    let position: ChessPosition
+    let onMove: (ChessMove, String) -> Void
+
+    @State private var selected: ChessSquare? = nil
+    @State private var promotionFrom: ChessSquare? = nil
+    @State private var promotionTo: ChessSquare? = nil
+
+    private var legalTargets: [ChessSquare] {
+        guard let selected = selected else { return [] }
+        return position.legalMoves(from: selected).map { $0.to }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geometry in
+                let side = geometry.size.width
+                VStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { row in
+                        HStack(spacing: 0) {
+                            ForEach(0..<8, id: \.self) { column in
+                                let square = ChessSquare(file: column, rank: 7 - row)
+                                squareView(square: square, side: side, row: row, column: column)
+                            }
+                        }
+                    }
+                }
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.primary.opacity(0.35), lineWidth: 1))
+            }
+            .aspectRatio(1, contentMode: .fit)
+
+            if promotionFrom != nil {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Choose promotion")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(RahhStyle.accent)
+                    HStack(spacing: 6) {
+                        ForEach([ChessKind.queen, .rook, .bishop, .knight], id: \.self) { kind in
+                            Button(action: { selectPromotion(kind) }) {
+                                VStack(spacing: 2) {
+                                    Text(kind.glyph(for: position.turn))
+                                        .font(.title3)
+                                    Text(kind.sanLetter.isEmpty ? "Q" : kind.sanLetter)
+                                        .font(.caption2.weight(.bold))
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                                .background(Color(.tertiarySystemBackground))
+                                .cornerRadius(5)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+
+            HStack {
+                Label(position.status, systemImage: "circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.primary)
+                Spacer(minLength: 0)
+                if let selected = selected {
+                    Text("\(selected.notation) selected")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+    }
+
+    private func squareView(square: ChessSquare, side: CGFloat, row: Int, column: Int) -> some View {
+        let light = (row + column) % 2 == 0
+        let isSelected = selected == square
+        let isTarget = legalTargets.contains(square)
+        return ZStack {
+            Rectangle()
+                .fill(light ? Color(red: 0.88, green: 0.81, blue: 0.66) : Color(red: 0.36, green: 0.45, blue: 0.30))
+            if isSelected {
+                Rectangle()
+                    .fill(Color.yellow.opacity(0.42))
+            }
+            if isTarget {
+                Circle()
+                    .fill(Color.green.opacity(0.55))
+                    .frame(width: side / 11, height: side / 11)
+            }
+            if let piece = position.pieces[square] {
+                Text(piece.kind.glyph(for: piece.color))
+                    .font(.system(size: max(15, side / 8 * 0.70)))
+                    .foregroundColor(piece.color == .white ? .white : .black)
+                    .shadow(color: piece.color == .white ? Color.black.opacity(0.9) : Color.clear, radius: 0.7, x: 0, y: 0.7)
+            }
+            if column == 0 {
+                Text("\(square.rank + 1)")
+                    .font(.system(size: max(8, side / 24)))
+                    .foregroundColor(light ? Color.black.opacity(0.55) : Color.white.opacity(0.75))
+                    .padding(2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            if row == 7 {
+                Text(Character(UnicodeScalar(97 + square.file)!).uppercased())
+                    .font(.system(size: max(8, side / 24)))
+                    .foregroundColor(light ? Color.black.opacity(0.55) : Color.white.opacity(0.75))
+                    .padding(2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
+        }
+        .frame(width: side / 8, height: side / 8)
+        .contentShape(Rectangle())
+        .onTapGesture { tap(square) }
+    }
+
+    private func tap(_ square: ChessSquare) {
+        if promotionFrom != nil { return }
+
+        if let from = selected {
+            if from == square {
+                selected = nil
+                return
+            }
+            let moves = position.legalMoves(from: from).filter { $0.to == square }
+            if !moves.isEmpty {
+                if moves.count > 1, moves.allSatisfy({ $0.promotion != nil }) {
+                    promotionFrom = from
+                    promotionTo = square
+                } else if let move = moves.first(where: { $0.promotion == nil }) ?? moves.first {
+                    onMove(move, position.san(for: move))
+                }
+                selected = nil
+                return
+            }
+        }
+
+        if let piece = position.pieces[square], piece.color == position.turn {
+            selected = square
+        } else {
+            selected = nil
+        }
+    }
+
+    private func selectPromotion(_ kind: ChessKind) {
+        guard let from = promotionFrom, let to = promotionTo else { return }
+        let move = ChessMove(from: from, to: to, promotion: kind)
+        onMove(move, position.san(for: move))
+        promotionFrom = nil
+        promotionTo = nil
+        selected = nil
+    }
+}
+
+struct ChessSequenceBoardView: View {
+    let title: String
+    let initialMoves: [String]
+    let source: String
+    let note: String
+
+    @State private var tokens: [String]
+    @State private var positions: [ChessPosition]
+    @State private var index: Int
+
+    init(title: String, initialMoves: [String], source: String, note: String) {
+        self.title = title
+        self.initialMoves = initialMoves
+        self.source = source
+        self.note = note
+        let built = ChessSequenceEngine.build(initialMoves)
+        _tokens = State(initialValue: built.tokens)
+        _positions = State(initialValue: built.positions)
+        _index = State(initialValue: built.positions.count - 1)
+    }
+
+    private var currentPosition: ChessPosition {
+        positions[min(max(index, 0), positions.count - 1)]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.subheadline.weight(.bold))
+                    Text(note)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+
+            ChessBoardView(position: currentPosition) { move, san in
+                extendLine(with: move, san: san)
+            }
+
+            HStack(spacing: 6) {
+                Button(action: { index = 0 }) { Image(systemName: "backward.end.fill") }
+                Button(action: { if index > 0 { index -= 1 } }) { Image(systemName: "chevron.left") }
+                Button(action: { if index < positions.count - 1 { index += 1 } }) { Image(systemName: "chevron.right") }
+                Button(action: { index = positions.count - 1 }) { Image(systemName: "forward.end.fill") }
+                Spacer(minLength: 0)
+                Text("\(index)/\(max(0, positions.count - 1))")
+                    .font(.caption2.monospaced())
+                    .foregroundColor(.secondary)
+            }
+            .buttonStyle(.borderless)
+            .font(.caption)
+            .foregroundColor(RahhStyle.accent)
+
+            if !tokens.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 5) {
+                        ForEach(tokens.indices, id: \.self) { moveIndex in
+                            Button(action: { index = moveIndex + 1 }) {
+                                Text(tokens[moveIndex])
+                                    .font(.caption.monospaced().weight(index == moveIndex + 1 ? .bold : .regular))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 5)
+                                    .background(index == moveIndex + 1 ? RahhStyle.accent.opacity(0.22) : Color(.tertiarySystemBackground))
+                                    .foregroundColor(index == moveIndex + 1 ? RahhStyle.accent : .primary)
+                                    .cornerRadius(4)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+
+            HStack(alignment: .top, spacing: 6) {
+                Text("SOURCE")
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(.blue)
+                if let url = URL(string: source) {
+                    Link(source.replacingOccurrences(of: "https://www.", with: ""), destination: url)
+                        .font(.caption2)
+                        .foregroundColor(.blue)
+                        .lineLimit(1)
+                } else {
+                    Text(source)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .rahhPanel()
+    }
+
+    private func extendLine(with move: ChessMove, san: String) {
+        let keptPositions = Array(positions.prefix(index + 1))
+        let keptTokens = Array(tokens.prefix(index))
+        var next = keptPositions[keptPositions.count - 1]
+        next.apply(move)
+        positions = keptPositions + [next]
+        tokens = keptTokens + [san]
+        index = positions.count - 1
+    }
+}
+
+struct ChessTheoryDetailView: View {
+    let rule: ChessTheoryCase
+
+    private var matchingPreset: ChessSequencePreset? {
+        if let exact = ChessLabData.boardSequences.first(where: { $0.id == rule.id }) {
+            return exact
+        }
+        guard let page = URL(string: rule.source)?.lastPathComponent, !page.isEmpty else { return nil }
+        return ChessLabData.boardSequences.first { preset in
+            guard let presetPage = URL(string: preset.source)?.lastPathComponent else { return false }
+            return presetPage == page
+        }
+    }
+
+    private func playableMoves(in raw: String) -> [String]? {
+        let parsed = ChessSequenceEngine.parseLine(raw)
+        let built = ChessSequenceEngine.build(parsed)
+        return built.tokens.isEmpty ? nil : built.tokens
+    }
+
+    private var initialMoves: [String] {
+        if let preset = matchingPreset, let moves = playableMoves(in: preset.moves) {
+            return moves
+        }
+        if let moves = playableMoves(in: rule.thenMove) { return moves }
+        if let moves = playableMoves(in: rule.trigger) { return moves }
+        return ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "d6", "d3", "Nf6", "O-O"]
+    }
+
+    private var presetNote: String {
+        if let preset = matchingPreset {
+            return preset.note
+        }
+        if playableMoves(in: rule.thenMove) != nil {
+            return "Sequence read from the THEN move. Jump through it, then play any legal move from the current position."
+        }
+        if playableMoves(in: rule.trigger) != nil {
+            return "Sequence read from the IF position. Jump through it, then play any legal move from the current position."
+        }
+        return "This rule is positional, so a legal Italian setup is loaded. Use the board to test the idea, then extend the line yourself."
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Image(systemName: rule.group.icon)
+                            .foregroundColor(rule.group.color)
+                        Text(rule.group.title)
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(rule.group.color)
+                    }
+                    Text(rule.title)
+                        .font(.title3.weight(.bold))
+                    ruleLine(label: "IF", color: .orange, text: rule.trigger)
+                    ruleLine(label: "THEN", color: RahhStyle.mint, text: rule.thenMove)
+                    ruleLine(label: "WHY", color: RahhStyle.accent, text: rule.why)
+                }
+
+                ChessSequenceBoardView(
+                    title: "\(rule.title) - sequence board",
+                    initialMoves: initialMoves,
+                    source: rule.source,
+                    note: presetNote
+                )
+            }
+            .padding()
+        }
+        .navigationTitle(rule.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func ruleLine(label: String, color: Color, text: String) -> some View {
+        HStack(alignment: .top, spacing: 6) {
+            Text(label)
+                .font(.caption2.weight(.bold))
+                .foregroundColor(color)
+            Text(text)
+                .font(.caption)
+                .foregroundColor(.secondary)
+            Spacer(minLength: 0)
+        }
+    }
 }
