@@ -1701,7 +1701,7 @@ struct ChessAnalysisView: View {
 
     private var introCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Free Flash PGN Scan", systemImage: "bolt.horizontal.circle.fill")
+            Label("PGN read", systemImage: "doc.text.magnifyingglass")
                 .font(.headline)
                 .foregroundColor(RahhStyle.accent)
             Text("Paste a PGN for an offline pattern read plus Brilliant / Best / Mistake / Blunder move tags. No account, no paid board editor. Engine-grade evaluation needs a Stockfish or Maia provider; the tags here are heuristic.")
@@ -3091,9 +3091,9 @@ struct ChessLabView: View {
                     .font(.title2)
                     .foregroundColor(RahhStyle.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Secret lab unlocked")
+                    Text("Chess lab open")
                         .font(.headline)
-                    Text("Unlocked by shaking the phone for 10 seconds. Permanent unlock; the shake will not be needed again.")
+                    Text("Ten seconds of shaking, or the corner dot. It stays open on this phone.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text("ELO \(chessStore.state.elo) · storm \(chessStore.state.stormRating)")
@@ -7622,8 +7622,7 @@ struct HomeView: View {
                         .foregroundColor(.secondary)
                 }
                 .padding(12)
-                .background(.ultraThinMaterial)
-                .cornerRadius(6)
+                .rahhPanel()
                 .padding()
             }
         }
@@ -16334,7 +16333,7 @@ struct ChessPuzzleStormView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Puzzle Storm", systemImage: "bolt.fill")
+                Label("Puzzle storm", systemImage: "bolt.fill")
                     .font(.headline)
                     .foregroundColor(RahhStyle.accent)
                 Spacer()
@@ -16355,7 +16354,7 @@ struct ChessPuzzleStormView: View {
                 resultCard
             } else {
                 Button(action: start) {
-                    Label("Start 60s Storm", systemImage: "play.fill")
+                    Label("Run 60 seconds", systemImage: "play.fill")
                         .font(.subheadline.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .background(RahhStyle.accent)
@@ -16515,7 +16514,7 @@ struct ChessBattleSetupView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Bot Battle Setup", systemImage: "cpu")
+            Label("Pick your sparring partner", systemImage: "cpu")
                 .font(.headline)
                 .foregroundColor(RahhStyle.accent)
 
@@ -16599,7 +16598,7 @@ struct ChessSavesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Saves", systemImage: "icloud.and.arrow.up")
+            Label("Saved on this phone", systemImage: "icloud.and.arrow.up")
                 .font(.headline)
                 .foregroundColor(RahhStyle.accent)
 
@@ -16799,7 +16798,7 @@ struct ChessEngineLibraryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Engine Library", systemImage: "externaldrive.connected.to.line.below")
+            Label("Engine files", systemImage: "externaldrive.connected.to.line.below")
                 .font(.headline)
                 .foregroundColor(RahhStyle.accent)
 
