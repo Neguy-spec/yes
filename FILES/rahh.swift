@@ -1194,7 +1194,7 @@ enum BrainPrinciples {
                 "Look at the cue, predict the first trigger, then say the whole alg before checking."
             ],
             icon: "brain.head.profile",
-            color: .purple
+            color: RahhStyle.accent
         ),
         BrainPrinciple(
             id: "chunking",
@@ -1300,7 +1300,7 @@ struct BrainTrainingView: View {
             HStack(spacing: 10) {
                 Image(systemName: "brain.head.profile")
                     .font(.title2)
-                    .foregroundColor(.purple)
+                    .foregroundColor(RahhStyle.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Brain Lab")
                         .font(.headline)
@@ -1318,8 +1318,8 @@ struct BrainTrainingView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func miniStat(_ title: String, value: String, color: Color) -> some View {
@@ -1354,12 +1354,12 @@ struct BrainTrainingView: View {
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var principlesCard: some View {
@@ -1380,13 +1380,13 @@ struct BrainTrainingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
                 .background(Color(.tertiarySystemBackground))
-                .cornerRadius(11)
+                .cornerRadius(5)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func sessionCard(_ card: MemCard) -> some View {
@@ -1416,9 +1416,9 @@ struct BrainTrainingView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(String(format: "Think for %.1f seconds", max(0, 3.0 - thinkElapsed)))
                         .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundColor(.purple)
+                        .foregroundColor(RahhStyle.accent)
                     ProgressView(value: min(1.0, thinkElapsed / 3.0))
-                        .tint(.purple)
+                        .tint(RahhStyle.accent)
                     Text("Name the shape, say the first trigger, then run the whole algorithm in your head.")
                         .font(.caption2)
                         .foregroundColor(.secondary)
@@ -1427,9 +1427,9 @@ struct BrainTrainingView: View {
                         Label("Reveal algorithm", systemImage: "eye.fill")
                             .font(.caption.weight(.bold))
                             .frame(maxWidth: .infinity, minHeight: 42)
-                            .background(canReveal ? Color.purple : Color.gray)
+                            .background(canReveal ? RahhStyle.accent : Color.gray)
                             .foregroundColor(.white)
-                            .cornerRadius(11)
+                            .cornerRadius(5)
                     }
                     .disabled(!canReveal)
                 }
@@ -1441,7 +1441,7 @@ struct BrainTrainingView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
                         .background(Color(.tertiarySystemBackground))
-                        .cornerRadius(10)
+                        .cornerRadius(5)
 
                     Text("How did the retrieval feel?")
                         .font(.caption.weight(.semibold))
@@ -1457,8 +1457,8 @@ struct BrainTrainingView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(18)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func gradeButton(_ title: String, color: Color, grade: Int) -> some View {
@@ -1468,7 +1468,7 @@ struct BrainTrainingView: View {
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .background(color.opacity(0.18))
                 .foregroundColor(color)
-                .cornerRadius(11)
+                .cornerRadius(5)
         }
         .buttonStyle(.plain)
     }
@@ -1490,13 +1490,13 @@ struct BrainTrainingView: View {
                     .padding(.vertical, 9)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(18)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func startSession() {
@@ -1703,7 +1703,7 @@ struct ChessAnalysisView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Free Flash PGN Scan", systemImage: "bolt.horizontal.circle.fill")
                 .font(.headline)
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
             Text("Paste a PGN for an offline pattern read plus Brilliant / Best / Mistake / Blunder move tags. No account, no paid board editor. Engine-grade evaluation needs a Stockfish or Maia provider; the tags here are heuristic.")
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -1719,12 +1719,12 @@ struct ChessAnalysisView: View {
         .padding(14)
         .background(
             LinearGradient(
-                colors: [Color.purple.opacity(0.18), Color.blue.opacity(0.08)],
+                colors: [RahhStyle.accent.opacity(0.18), Color.blue.opacity(0.08)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
         )
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var inputCard: some View {
@@ -1757,7 +1757,7 @@ struct ChessAnalysisView: View {
                 .font(.caption.monospaced())
                 .padding(8)
                 .background(Color(.tertiarySystemBackground))
-                .cornerRadius(12)
+                .cornerRadius(6)
 
             Button(action: { analyze() }) {
                 Label("Analyze PGN", systemImage: "waveform.path.ecg")
@@ -1765,12 +1765,12 @@ struct ChessAnalysisView: View {
                     .frame(maxWidth: .infinity, minHeight: 42)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(12)
+                    .cornerRadius(6)
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var gameHeader: some View {
@@ -1800,9 +1800,9 @@ struct ChessAnalysisView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 40)
             .padding(.horizontal, 12)
-            .background(Color.purple.opacity(0.10))
-            .foregroundColor(copied ? .green : .purple)
-            .cornerRadius(12)
+            .background(RahhStyle.accent.opacity(0.10))
+            .foregroundColor(copied ? .green : RahhStyle.accent)
+            .cornerRadius(6)
         }
         .buttonStyle(.plain)
     }
@@ -1834,8 +1834,8 @@ struct ChessAnalysisView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(15)
+                .rahhPanel()
+                .cornerRadius(6)
             }
         }
     }
@@ -1877,11 +1877,11 @@ struct ChessAnalysisView: View {
                         .foregroundColor(move.gradeColor)
                     Text(move.color)
                         .font(.caption2.weight(.bold))
-                        .foregroundColor(move.color == "White" ? .blue : .purple)
+                        .foregroundColor(move.color == "White" ? .blue : RahhStyle.accent)
                 }
                 .padding(10)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(12)
+                .rahhPanel()
+                .cornerRadius(6)
             }
         }
     }
@@ -1898,7 +1898,7 @@ struct ChessAnalysisView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.orange.opacity(0.10))
-        .cornerRadius(15)
+        .cornerRadius(6)
     }
 
     private func analyze() {
@@ -1939,7 +1939,7 @@ struct ChessAnalysisView: View {
         case "orange": return .orange
         case "blue": return .blue
         case "green": return .green
-        case "purple": return .purple
+        case "purple": return RahhStyle.accent
         case "red": return .red
         case "teal": return .teal
         default: return .gray
@@ -1985,7 +1985,7 @@ enum ChessMiddleTheme: String, CaseIterable, Identifiable {
         case .pawnStructure: return .blue
         case .attack: return .red
         case .defense: return .green
-        case .piecePlay: return .purple
+        case .piecePlay: return RahhStyle.accent
         case .transition: return .teal
         }
     }
@@ -2226,7 +2226,7 @@ extension ChessLabData {
             settings: "Skill range 600–2600 · checkpoints 5M / 23M / 79M · run with maia3-uci.",
             use: "Use Maia-3 as the main sparring partner. It predicts the human move 57.1% of the time on the standard test set.",
             warning: "It predicts human moves, not objectively best moves. The 79M model is strongest but needs more compute.",
-            color: .purple
+            color: RahhStyle.accent
         ),
         ChessBotGuide(
             id: "maia3-5m",
@@ -2235,7 +2235,7 @@ extension ChessLabData {
             settings: "Default checkpoint · runs on ordinary hardware · first run downloads and caches weights.",
             use: "Start here. It is the fastest way to practice against modern human-style play in a GUI.",
             warning: "Lower compute does not mean easier; the skill target still controls the style.",
-            color: .purple
+            color: RahhStyle.accent
         ),
         ChessBotGuide(
             id: "maia3-23m",
@@ -2544,7 +2544,7 @@ enum ChessFamily: String, CaseIterable, Identifiable {
         switch self {
         case .openGames: return .blue
         case .semiOpen: return .orange
-        case .closedGames: return .purple
+        case .closedGames: return RahhStyle.accent
         case .indian: return .teal
         case .flank: return .green
         case .blackAnswers: return .pink
@@ -2910,7 +2910,7 @@ enum ChessLabData {
             id: "endgames",
             title: "3. Learn the endgames",
             icon: "cube.fill",
-            color: .purple,
+            color: RahhStyle.accent,
             lines: [
                 "King activity, opposition, rook behind passed pawns, and basic mates.",
                 "Know when a trade helps you and when it kills your attack.",
@@ -2960,7 +2960,7 @@ enum ChessLabData {
             settings: "Pick the model closest to your rating, 1100–1900.",
             use: "Play slow games. If you win easily, move up one model. If you get crushed, move down one.",
             warning: "Maia makes human mistakes. Do not treat every move as objectively best.",
-            color: .purple
+            color: RahhStyle.accent
         ),
         ChessBotGuide(
             id: "stockfish",
@@ -3091,7 +3091,7 @@ struct ChessLabView: View {
             HStack(spacing: 10) {
                 Image(systemName: "sparkles")
                     .font(.title2)
-                    .foregroundColor(.purple)
+                    .foregroundColor(RahhStyle.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Secret lab unlocked")
                         .font(.headline)
@@ -3106,8 +3106,8 @@ struct ChessLabView: View {
             }
         }
         .padding(14)
-        .background(Color.purple.opacity(0.12))
-        .cornerRadius(16)
+        .background(RahhStyle.accent.opacity(0.12))
+        .cornerRadius(6)
     }
 
     private var openingsSection: some View {
@@ -3128,7 +3128,7 @@ struct ChessLabView: View {
                             .padding(.vertical, 7)
                             .background(family == option ? option.color.opacity(0.22) : Color(.tertiarySystemBackground))
                             .foregroundColor(family == option ? option.color : .primary)
-                            .cornerRadius(10)
+                            .cornerRadius(5)
                         }
                         .buttonStyle(.plain)
                     }
@@ -3167,8 +3167,8 @@ struct ChessLabView: View {
                             .foregroundColor(.secondary)
                     }
                     .padding(12)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(14)
+                    .rahhPanel()
+                    .cornerRadius(6)
                 }
                 .buttonStyle(.plain)
             }
@@ -3193,7 +3193,7 @@ struct ChessLabView: View {
                             .padding(.vertical, 7)
                             .background(middleTheme == option ? option.color.opacity(0.22) : Color(.tertiarySystemBackground))
                             .foregroundColor(middleTheme == option ? option.color : .primary)
-                            .cornerRadius(10)
+                            .cornerRadius(5)
                         }
                         .buttonStyle(.plain)
                     }
@@ -3240,8 +3240,8 @@ struct ChessLabView: View {
                             .foregroundColor(.secondary)
                     }
                     .padding(12)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(14)
+                    .rahhPanel()
+                    .cornerRadius(6)
                 }
                 .buttonStyle(.plain)
             }
@@ -3284,8 +3284,8 @@ struct ChessLabView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(15)
+                .rahhPanel()
+                .cornerRadius(6)
             }
         }
     }
@@ -3315,8 +3315,8 @@ struct ChessLabView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(15)
+                .rahhPanel()
+                .cornerRadius(6)
             }
         }
     }
@@ -3352,7 +3352,7 @@ struct ChessOpeningDetailView: View {
                 }
 
                 block(title: "White plan", icon: "crown", color: .blue, lines: [opening.whitePlan])
-                block(title: "Black plan", icon: "shield.fill", color: .purple, lines: [opening.blackPlan])
+                block(title: "Black plan", icon: "shield.fill", color: RahhStyle.accent, lines: [opening.blackPlan])
                 block(title: "Follow-ups", icon: "arrow.branch", color: .green, lines: opening.followUps)
                 block(title: "Trap to avoid", icon: "exclamationmark.triangle.fill", color: .orange, lines: [opening.trap])
             }
@@ -3382,8 +3382,8 @@ struct ChessOpeningDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(15)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 }
 
@@ -3413,7 +3413,7 @@ struct ChessMiddlegameDetailView: View {
 
                 middleBlock(title: "Position Read", icon: "eye.fill", color: .blue, lines: [plan.shape])
                 middleBlock(title: "Main Plan", icon: "target", color: .green, lines: [plan.plan])
-                middleBlock(title: "Candidate Moves", icon: "arrow.branch", color: .purple, lines: plan.candidates)
+                middleBlock(title: "Candidate Moves", icon: "arrow.branch", color: RahhStyle.accent, lines: plan.candidates)
                 middleBlock(title: "Drill", icon: "repeat", color: .orange, lines: [plan.drill])
                 middleBlock(title: "Trap to Avoid", icon: "exclamationmark.triangle.fill", color: .red, lines: [plan.trap])
             }
@@ -3443,8 +3443,8 @@ struct ChessMiddlegameDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(15)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 }
 
@@ -6134,8 +6134,8 @@ struct FingerTimerView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var timerCard: some View {
@@ -6165,8 +6165,8 @@ struct FingerTimerView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(16)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(18)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var cubeCard: some View {
@@ -6189,7 +6189,7 @@ struct FingerTimerView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial)
-                    .cornerRadius(10)
+                    .cornerRadius(5)
             }
             .padding(12)
 
@@ -6221,7 +6221,7 @@ struct FingerTimerView: View {
                     .foregroundColor(.white)
                     .frame(width: 54, height: 54)
                     .background(TrainerTheme.handColor(advice.hand))
-                    .cornerRadius(14)
+                    .cornerRadius(6)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(advice.hand.rawValue) · \(advice.finger.rawValue)")
@@ -6241,8 +6241,8 @@ struct FingerTimerView: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(16)
+            .rahhPanel()
+            .cornerRadius(6)
         } else {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark.seal.fill")
@@ -6258,8 +6258,8 @@ struct FingerTimerView: View {
                 Spacer()
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(16)
+            .rahhPanel()
+            .cornerRadius(6)
         }
     }
 
@@ -6274,7 +6274,7 @@ struct FingerTimerView: View {
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(currentMove == nil ? Color.gray : Color.accentColor)
                 .foregroundColor(.white)
-                .cornerRadius(14)
+                .cornerRadius(6)
             }
             .disabled(currentMove == nil || controller.isAnimating)
 
@@ -6283,7 +6283,7 @@ struct FingerTimerView: View {
                     .font(.title3)
                     .frame(width: 50, height: 50)
                     .background(Color(.tertiarySystemBackground))
-                    .cornerRadius(14)
+                    .cornerRadius(6)
             }
         }
     }
@@ -6292,7 +6292,7 @@ struct FingerTimerView: View {
         HStack(spacing: 12) {
             statBlock(title: "Best", value: bestTime.map(formatTime) ?? "—", color: .green)
             statBlock(title: "Last", value: lastTime.map(formatTime) ?? "—", color: .blue)
-            statBlock(title: "Avg 5", value: averageFive.map(formatTime) ?? "—", color: .purple)
+            statBlock(title: "Avg 5", value: averageFive.map(formatTime) ?? "—", color: RahhStyle.accent)
         }
     }
 
@@ -6308,8 +6308,8 @@ struct FingerTimerView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(12)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(14)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var historyCard: some View {
@@ -6338,8 +6338,8 @@ struct FingerTimerView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func hitMove() {
@@ -6517,9 +6517,9 @@ struct FingertrickEncyclopediaView: View {
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
-                                    .background(family == option ? Color.purple.opacity(0.20) : Color(.tertiarySystemBackground))
-                                    .foregroundColor(family == option ? .purple : .primary)
-                                    .cornerRadius(10)
+                                    .background(family == option ? RahhStyle.accent.opacity(0.20) : Color(.tertiarySystemBackground))
+                                    .foregroundColor(family == option ? RahhStyle.accent : .primary)
+                                    .cornerRadius(5)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -6560,7 +6560,7 @@ struct FingertrickEncyclopediaView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(
-            LinearGradient(colors: [.purple, .pink], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [RahhStyle.accent, .pink], startPoint: .topLeading, endPoint: .bottomTrailing)
         )
         .cornerRadius(20)
     }
@@ -6573,7 +6573,7 @@ struct FingertrickEncyclopediaView: View {
                     .foregroundColor(.white)
                     .frame(width: 52, height: 44)
                     .background(TrainerTheme.handColor(entry.hand))
-                    .cornerRadius(12)
+                    .cornerRadius(6)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(entry.hand.rawValue) · \(entry.finger.rawValue)")
@@ -6586,7 +6586,7 @@ struct FingertrickEncyclopediaView: View {
                 if entry.has3DCue {
                     Image(systemName: "view.3d")
                         .font(.caption.weight(.bold))
-                        .foregroundColor(.purple)
+                        .foregroundColor(RahhStyle.accent)
                 }
             }
 
@@ -6596,8 +6596,8 @@ struct FingertrickEncyclopediaView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(13)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(15)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 }
 
@@ -6646,7 +6646,7 @@ enum HandLabFamily: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .triggers: return .blue
-        case .flows: return .purple
+        case .flows: return RahhStyle.accent
         case .f2l: return .teal
         case .oll: return .orange
         case .pll: return .pink
@@ -7375,7 +7375,7 @@ struct HandLabView: View {
                             .padding(.vertical, 7)
                             .background(family == option ? option.color.opacity(0.22) : Color(.tertiarySystemBackground))
                             .foregroundColor(family == option ? option.color : .primary)
-                            .cornerRadius(10)
+                            .cornerRadius(5)
                         }
                         .buttonStyle(.plain)
                     }
@@ -7417,8 +7417,8 @@ struct HandLabView: View {
                         }
                     }
                     .padding(12)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(14)
+                    .rahhPanel()
+                    .cornerRadius(6)
                 }
                 .buttonStyle(.plain)
             }
@@ -7473,14 +7473,14 @@ struct HandTutorialDetailView: View {
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .background(Color.accentColor)
                             .foregroundColor(.white)
-                            .cornerRadius(11)
+                            .cornerRadius(5)
                     }
                     Button(action: { controller.resetSandboxSolved() }) {
                         Label("Solved", systemImage: "arrow.counterclockwise")
                             .font(.caption.weight(.bold))
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .background(Color(.tertiarySystemBackground))
-                            .cornerRadius(11)
+                            .cornerRadius(5)
                     }
                 }
 
@@ -7488,7 +7488,7 @@ struct HandTutorialDetailView: View {
                 coachingBlock(title: "Motion", icon: "wave.3.right", color: tutorial.family.color, lines: [tutorial.motion])
                 coachingBlock(title: "Slow-motion cues", icon: "eye.fill", color: .green, lines: tutorial.cues)
                 coachingBlock(title: "Regrip traps", icon: "exclamationmark.triangle.fill", color: .orange, lines: tutorial.mistakes)
-                coachingBlock(title: "Drill", icon: "target", color: .purple, lines: [tutorial.drill, tutorial.reps])
+                coachingBlock(title: "Drill", icon: "target", color: RahhStyle.accent, lines: [tutorial.drill, tutorial.reps])
             }
             .padding()
         }
@@ -7524,8 +7524,8 @@ struct HandTutorialDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(15)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 }
 
@@ -7625,7 +7625,7 @@ struct HomeView: View {
                 }
                 .padding(12)
                 .background(.ultraThinMaterial)
-                .cornerRadius(16)
+                .cornerRadius(6)
                 .padding()
             }
         }
@@ -7743,7 +7743,7 @@ struct LearnView: View {
                 coveragePill(title: "ZBLS", value: "302", color: TrainerTheme.categoryColor(.zblsLibrary), icon: "square.stack.3d.up.fill")
                 coveragePill(title: "ZBLL", value: "493", color: TrainerTheme.categoryColor(.zbllLibrary), icon: "cube.fill")
                 coveragePill(title: "Algs", value: "\(AlgorithmAlternativeStore.totalOptions)", color: .teal, icon: "sparkles")
-                coveragePill(title: "Hands", value: "ALL", color: .purple, icon: "hand.raised.fingers.spread.fill")
+                coveragePill(title: "Hands", value: "ALL", color: RahhStyle.accent, icon: "hand.raised.fingers.spread.fill")
             }
             if let lesson = nextLesson {
                 HStack(spacing: 8) {
@@ -7777,7 +7777,7 @@ struct LearnView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(color.opacity(0.10))
-        .cornerRadius(14)
+        .cornerRadius(6)
     }
 
     private var shortcutCard: some View {
@@ -7806,7 +7806,7 @@ struct LearnView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.teal.opacity(0.10))
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var fingertrickEncyclopediaLink: some View {
@@ -7814,10 +7814,10 @@ struct LearnView: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.purple.opacity(0.16))
+                        .fill(RahhStyle.accent.opacity(0.16))
                         .frame(width: 42, height: 42)
                     Image(systemName: "hand.raised.fingers.spread.fill")
-                        .foregroundColor(.purple)
+                        .foregroundColor(RahhStyle.accent)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Fingertrick Encyclopedia")
@@ -7832,8 +7832,8 @@ struct LearnView: View {
                     .foregroundColor(.secondary)
             }
             .padding(13)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(15)
+            .rahhPanel()
+            .cornerRadius(6)
         }
         .buttonStyle(.plain)
     }
@@ -7863,8 +7863,8 @@ struct LearnView: View {
                 .tint(.accentColor)
         }
         .padding(16)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(18)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var brainTrainingLink: some View {
@@ -7872,10 +7872,10 @@ struct LearnView: View {
             HStack(spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.purple.opacity(0.16))
+                        .fill(RahhStyle.accent.opacity(0.16))
                         .frame(width: 42, height: 42)
                     Image(systemName: "brain.head.profile")
-                        .foregroundColor(.purple)
+                        .foregroundColor(RahhStyle.accent)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Train like your brain actually learns")
@@ -7890,8 +7890,8 @@ struct LearnView: View {
                     .foregroundColor(.secondary)
             }
             .padding(13)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(15)
+            .rahhPanel()
+            .cornerRadius(6)
         }
         .buttonStyle(.plain)
     }
@@ -7914,7 +7914,7 @@ struct LearnView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.teal.opacity(0.12))
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var zbExplainerCard: some View {
@@ -7929,7 +7929,7 @@ struct LearnView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.red.opacity(0.10))
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var lessonsListSection: some View {
@@ -8003,8 +8003,8 @@ struct LearnView: View {
                 .foregroundColor(.secondary)
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 }
 
@@ -8098,7 +8098,7 @@ struct LessonDetailView: View {
                     .foregroundColor(.white)
                     .frame(width: 38, height: 38)
                     .background(TrainerTheme.categoryColor(lesson.category))
-                    .cornerRadius(12)
+                    .cornerRadius(6)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(lesson.category.shortTitle)
@@ -8182,7 +8182,7 @@ struct LessonDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.teal.opacity(0.10))
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var cubeViewportCard: some View {
@@ -8206,7 +8206,7 @@ struct LessonDetailView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(.ultraThinMaterial)
-                        .cornerRadius(10)
+                        .cornerRadius(5)
                 }
 
                 Button(action: {
@@ -8221,7 +8221,7 @@ struct LessonDetailView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial)
-                    .cornerRadius(10)
+                    .cornerRadius(5)
                 }
 
                 Picker("Mask", selection: $controller.maskMode) {
@@ -8233,7 +8233,7 @@ struct LessonDetailView: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(.ultraThinMaterial)
-                .cornerRadius(10)
+                .cornerRadius(5)
                 .onChange(of: controller.maskMode) { _ in
                     controller.refreshAppearance()
                 }
@@ -8275,7 +8275,7 @@ struct LessonDetailView: View {
                         .foregroundColor(.white)
                         .frame(width: 52, height: 52)
                         .background(TrainerTheme.handColor(advice.hand))
-                        .cornerRadius(14)
+                        .cornerRadius(6)
                     Text(advice.finger.rawValue)
                         .font(.caption2.weight(.semibold))
                         .foregroundColor(.secondary)
@@ -8291,8 +8291,8 @@ struct LessonDetailView: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(16)
+            .rahhPanel()
+            .cornerRadius(6)
         } else {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark.seal.fill")
@@ -8314,11 +8314,11 @@ struct LessonDetailView: View {
                 .padding(.vertical, 8)
                 .background(Color.green.opacity(0.18))
                 .foregroundColor(.green)
-                .cornerRadius(10)
+                .cornerRadius(5)
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(16)
+            .rahhPanel()
+            .cornerRadius(6)
         }
     }
 
@@ -8358,7 +8358,7 @@ struct LessonDetailView: View {
                                     : (isDone ? Color.green.opacity(0.20) : Color(.tertiarySystemBackground))
                             )
                             .foregroundColor(isCurrent ? .white : (isDone ? .green : .primary))
-                            .cornerRadius(10)
+                            .cornerRadius(5)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 10)
                                     .stroke(
@@ -8373,15 +8373,15 @@ struct LessonDetailView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var memorizationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Memorize In Chunks", systemImage: "brain.head.profile")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
 
             Text("Learn one trigger at a time. Say each chunk aloud, then chain two chunks, then run the full route.")
                 .font(.caption)
@@ -8393,15 +8393,15 @@ struct LessonDetailView: View {
                         VStack(spacing: 4) {
                             Text("CHUNK \(index + 1)")
                                 .font(.system(size: 9, weight: .bold))
-                                .foregroundColor(.purple)
+                                .foregroundColor(RahhStyle.accent)
                             Text(chunk)
                                 .font(.caption.monospaced().weight(.bold))
                                 .foregroundColor(.primary)
                         }
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
-                        .background(Color.purple.opacity(0.12))
-                        .cornerRadius(12)
+                        .background(RahhStyle.accent.opacity(0.12))
+                        .cornerRadius(6)
                     }
                 }
             }
@@ -8422,8 +8422,8 @@ struct LessonDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var playbackControlsCard: some View {
@@ -8434,7 +8434,7 @@ struct LessonDetailView: View {
                         .font(.title3)
                         .frame(width: 44, height: 44)
                         .background(Color(.tertiarySystemBackground))
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                 }
 
                 Button(action: { controller.stepBackward() }) {
@@ -8442,7 +8442,7 @@ struct LessonDetailView: View {
                         .font(.title3.weight(.semibold))
                         .frame(width: 44, height: 44)
                         .background(Color(.tertiarySystemBackground))
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                 }
                 .disabled(controller.currentStep == 0 || controller.isAnimating)
 
@@ -8455,7 +8455,7 @@ struct LessonDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(12)
+                    .cornerRadius(6)
                 }
 
                 Button(action: { controller.stepForward() }) {
@@ -8463,7 +8463,7 @@ struct LessonDetailView: View {
                         .font(.title3.weight(.semibold))
                         .frame(width: 44, height: 44)
                         .background(Color(.tertiarySystemBackground))
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                 }
                 .disabled(controller.currentStep >= controller.moves.count || controller.isAnimating)
             }
@@ -8482,8 +8482,8 @@ struct LessonDetailView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var coachingDetailsSection: some View {
@@ -8497,7 +8497,7 @@ struct LessonDetailView: View {
             infoBox(
                 title: "Fingertrick Focus",
                 icon: "hand.raised.fill",
-                color: .purple,
+                color: RahhStyle.accent,
                 text: activeLesson.keyFingertrickFocus
             )
             infoBox(
@@ -8550,8 +8550,8 @@ struct LessonDetailView: View {
                 }
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(16)
+            .rahhPanel()
+            .cornerRadius(6)
         }
     }
 
@@ -8559,7 +8559,7 @@ struct LessonDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Complete Fingertrick Script", systemImage: "hand.raised.fingers.spread.fill")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
 
             Text(activeLesson.completeFingertrickScript)
                 .font(.caption2)
@@ -8569,8 +8569,8 @@ struct LessonDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.purple.opacity(0.09))
-        .cornerRadius(16)
+        .background(RahhStyle.accent.opacity(0.09))
+        .cornerRadius(6)
     }
 
     @ViewBuilder
@@ -8625,16 +8625,16 @@ struct LessonDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 .background(Color(.tertiarySystemBackground))
-                .cornerRadius(12)
+                .cornerRadius(6)
 
-                walkthroughLine(title: "Hand Plan", text: walkthrough.handPlan, color: .purple)
+                walkthroughLine(title: "Hand Plan", text: walkthrough.handPlan, color: RahhStyle.accent)
                 walkthroughLine(title: "Common Trap", text: walkthrough.trap, color: .orange)
                 walkthroughLine(title: "Drill", text: walkthrough.drill, color: .green)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
             .background(Color.red.opacity(0.08))
-            .cornerRadius(16)
+            .cornerRadius(6)
         }
     }
 
@@ -8661,8 +8661,8 @@ struct LessonDetailView: View {
                 Label("Reps: \(repCount) (+1)", systemImage: "repeat")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(14)
+                    .rahhPanel()
+                    .cornerRadius(6)
             }
 
             Button(action: { toggleCompleted() }) {
@@ -8674,7 +8674,7 @@ struct LessonDetailView: View {
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .background(isCompleted ? Color.green : Color.accentColor)
                 .foregroundColor(.white)
-                .cornerRadius(14)
+                .cornerRadius(6)
             }
         }
     }
@@ -8690,8 +8690,8 @@ struct LessonDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func toggleCompleted() {
@@ -11674,8 +11674,8 @@ struct DrillzView: View {
             .buttonStyle(.bordered)
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var modeBit: some View {
@@ -11696,8 +11696,8 @@ struct DrillzView: View {
                 .onChange(of: onlyMissed) { _ in restart() }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func cardBit(_ card: MemCard) -> some View {
@@ -11731,8 +11731,8 @@ struct DrillzView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(18)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func studyBit(_ card: MemCard) -> some View {
@@ -11747,7 +11747,7 @@ struct DrillzView: View {
                 }
                 .padding(12)
                 .background(Color(.tertiarySystemBackground))
-                .cornerRadius(12)
+                .cornerRadius(6)
             }
             .buttonStyle(.plain)
 
@@ -11777,7 +11777,7 @@ struct DrillzView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(10)
                         .background(optionColor(alg, card: card))
-                        .cornerRadius(10)
+                        .cornerRadius(5)
                         .foregroundColor(.primary)
                 }
                 .buttonStyle(.plain)
@@ -11807,7 +11807,7 @@ struct DrillzView: View {
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .background(Color.orange.opacity(0.18))
                         .foregroundColor(.orange)
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                 }
 
                 Button(action: { record(card, knew: true); advance() }) {
@@ -11816,7 +11816,7 @@ struct DrillzView: View {
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .background(Color.green.opacity(0.18))
                         .foregroundColor(.green)
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                 }
             }
 
@@ -11825,7 +11825,7 @@ struct DrillzView: View {
                     .font(.subheadline.weight(.bold))
                     .frame(width: 42, height: 42)
                     .background(Color(.tertiarySystemBackground))
-                    .cornerRadius(12)
+                    .cornerRadius(6)
             }
             .disabled(quizMode && picked == nil && !revealed)
         }
@@ -11845,13 +11845,13 @@ struct DrillzView: View {
                     .padding(.vertical, 10)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(12)
+                    .cornerRadius(6)
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 36)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(18)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func optionColor(_ alg: String, card: MemCard) -> Color {
@@ -12004,7 +12004,7 @@ struct PracticeView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(.ultraThinMaterial)
-                        .cornerRadius(10)
+                        .cornerRadius(5)
                 }
 
                 Button(action: {
@@ -12019,7 +12019,7 @@ struct PracticeView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(.ultraThinMaterial)
-                    .cornerRadius(10)
+                    .cornerRadius(5)
                 }
             }
             .padding(12)
@@ -12033,7 +12033,7 @@ struct PracticeView: View {
                         .padding(.vertical, 9)
                         .background(Color.green.opacity(0.88))
                         .foregroundColor(.white)
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                         .padding(.bottom, 44)
                 }
             }
@@ -12067,15 +12067,15 @@ struct PracticeView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var thinkingCard: some View {
         VStack(alignment: .leading, spacing: 7) {
             Label("Think like a solver", systemImage: "brain.head.profile")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
             Text("Cross: plan all four edges before the first turn.")
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -12088,8 +12088,8 @@ struct PracticeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.purple.opacity(0.10))
-        .cornerRadius(16)
+        .background(RahhStyle.accent.opacity(0.10))
+        .cornerRadius(6)
     }
 
     @ViewBuilder
@@ -12102,7 +12102,7 @@ struct PracticeView: View {
                     .foregroundColor(.white)
                     .frame(width: 48, height: 48)
                     .background(TrainerTheme.handColor(advice.hand))
-                    .cornerRadius(12)
+                    .cornerRadius(6)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(advice.hand.rawValue) • \(advice.summary)")
@@ -12114,8 +12114,8 @@ struct PracticeView: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground))
-            .cornerRadius(16)
+            .rahhPanel()
+            .cornerRadius(6)
         }
     }
 
@@ -12152,8 +12152,8 @@ struct PracticeView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var movePadCard: some View {
@@ -12192,14 +12192,14 @@ struct PracticeView: View {
                         }
                     }
                     .padding(8)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(12)
+                    .rahhPanel()
+                    .cornerRadius(6)
                 }
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var optionsCard: some View {
@@ -12222,8 +12222,8 @@ struct PracticeView: View {
                 .foregroundColor(.secondary)
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func scrambleCube() {
@@ -12985,7 +12985,7 @@ struct SpotifyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.green.opacity(0.10))
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var connectCard: some View {
@@ -13013,8 +13013,8 @@ struct SpotifyView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var nowPlayingCard: some View {
@@ -13026,7 +13026,7 @@ struct SpotifyView: View {
                 if let urlString = spotify.currentTrack?.imageURL, let url = URL(string: urlString) {
                     AsyncImage(url: url) { phase in
                         switch phase {
-                        case .success(let image): image.resizable().scaledToFill().frame(width: 58, height: 58).clipped().cornerRadius(12)
+                        case .success(let image): image.resizable().scaledToFill().frame(width: 58, height: 58).clipped().cornerRadius(6)
                         default: Image(systemName: "music.note").foregroundColor(.green)
                         }
                     }
@@ -13053,8 +13053,8 @@ struct SpotifyView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var controlsCard: some View {
@@ -13127,8 +13127,8 @@ struct SpotifyView: View {
                             .buttonStyle(.plain)
                         }
                         .padding(10)
-                        .background(Color(.secondarySystemBackground))
-                        .cornerRadius(12)
+                        .rahhPanel()
+                        .cornerRadius(6)
                     }
                 }
             }
@@ -13146,7 +13146,7 @@ struct SpotifyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(Color.orange.opacity(0.12))
-        .cornerRadius(14)
+        .cornerRadius(6)
     }
 
     private var noteCard: some View {
@@ -13165,7 +13165,7 @@ enum TrainerTheme {
     static func handColor(_ hand: FingerHand) -> Color {
         switch hand {
         case .right: return .blue
-        case .left: return .purple
+        case .left: return RahhStyle.accent
         case .both: return .orange
         }
     }
@@ -13195,7 +13195,7 @@ enum TrainerTheme {
         case .twoLookOLL: return .yellow
         case .fullOLL: return .orange
         case .twoLookPLL: return .mint
-        case .fullPLL: return .purple
+        case .fullPLL: return RahhStyle.accent
         case .zbFlow: return .red
         case .zbls: return .brown
         case .zbll: return .cyan
@@ -13239,7 +13239,7 @@ struct CategoryChips: View {
             .padding(.vertical, 8)
             .background(selected ? tint : Color(.secondarySystemBackground))
             .foregroundColor(selected ? (category.map(TrainerTheme.contrastColor) ?? .white) : .primary)
-            .cornerRadius(12)
+            .cornerRadius(6)
         }
         .buttonStyle(.plain)
     }
@@ -13313,7 +13313,7 @@ struct ZBAcademyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.red.opacity(0.10))
-        .cornerRadius(16)
+        .cornerRadius(6)
     }
 
     private var sectionPicker: some View {
@@ -13409,8 +13409,8 @@ struct ZBAcademyView: View {
                     }
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(14)
+                    .rahhPanel()
+                    .cornerRadius(6)
                 }
                 .buttonStyle(.plain)
             }
@@ -13452,7 +13452,7 @@ struct ZBAcademyView: View {
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground))
+                        .rahhPanel()
                         .cornerRadius(13)
                     }
                     .buttonStyle(.plain)
@@ -13482,7 +13482,7 @@ struct ZBAcademyView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(Color.orange.opacity(0.10))
-        .cornerRadius(15)
+        .cornerRadius(6)
     }
 
     private var familyChips: some View {
@@ -13504,7 +13504,7 @@ struct ZBAcademyView: View {
                                 : Color(.tertiarySystemBackground)
                         )
                         .foregroundColor(family.id == selectedFamily.id ? .white : .primary)
-                        .cornerRadius(11)
+                        .cornerRadius(5)
                     }
                     .buttonStyle(.plain)
                 }
@@ -13595,7 +13595,7 @@ struct ZBAcademyView: View {
                                     : Color(.tertiarySystemBackground)
                             )
                             .foregroundColor(set.number == selectedSetNumber ? .white : .primary)
-                            .cornerRadius(11)
+                            .cornerRadius(5)
                         }
                         .buttonStyle(.plain)
                     }
@@ -13648,7 +13648,7 @@ struct ZBAcademyView: View {
                                     .lineLimit(2)
                                 Text(item.fingerLead)
                                     .font(.caption2)
-                                    .foregroundColor(.purple)
+                                    .foregroundColor(RahhStyle.accent)
                                     .lineLimit(1)
                             }
                             Spacer()
@@ -13658,7 +13658,7 @@ struct ZBAcademyView: View {
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground))
+                        .rahhPanel()
                         .cornerRadius(13)
                     }
                     .buttonStyle(.plain)
@@ -13709,8 +13709,8 @@ struct ZBAcademyCardDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(16)
+                .rahhPanel()
+                .cornerRadius(6)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Drill", systemImage: "target")
@@ -13722,7 +13722,7 @@ struct ZBAcademyCardDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .background(Color.green.opacity(0.10))
-                .cornerRadius(16)
+                .cornerRadius(6)
             }
             .padding()
         }
@@ -13795,8 +13795,8 @@ struct ZBLLAlgorithmDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(15)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var cubeCard: some View {
@@ -13826,7 +13826,7 @@ struct ZBLLAlgorithmDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
             Button(action: { replay() }) {
                 Label(controller.isPlaying ? "Pause" : "Solve", systemImage: controller.isPlaying ? "pause.fill" : "play.fill")
@@ -13834,14 +13834,14 @@ struct ZBLLAlgorithmDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color.green.opacity(0.18))
                     .foregroundColor(.green)
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
             Button(action: { controller.resetSandboxSolved() }) {
                 Label("Solved", systemImage: "arrow.counterclockwise")
                     .font(.caption.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color(.tertiarySystemBackground))
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
         }
     }
@@ -13852,7 +13852,7 @@ struct ZBLLAlgorithmDetailView: View {
                 .font(.subheadline.weight(.bold))
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .background(Color(.tertiarySystemBackground))
-                .cornerRadius(12)
+                .cornerRadius(6)
         }
     }
 
@@ -13865,14 +13865,14 @@ struct ZBLLAlgorithmDetailView: View {
                 explanationLine(title: "AUF First", text: "\(auf) — \(explanation.trap)", color: .red)
             }
             explanationLine(title: "Family Recognition", text: explanation.familyNote, color: .blue)
-            explanationLine(title: "Hand Plan", text: explanation.handPlan, color: .purple)
+            explanationLine(title: "Hand Plan", text: explanation.handPlan, color: RahhStyle.accent)
             explanationLine(title: "Main Trap", text: explanation.trap, color: .orange)
             explanationLine(title: "One-Look Summary", text: explanation.summary, color: .green)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var chunksCard: some View {
@@ -13902,8 +13902,8 @@ struct ZBLLAlgorithmDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var moveStripCard: some View {
@@ -13938,8 +13938,8 @@ struct ZBLLAlgorithmDetailView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func explanationLine(title: String, text: String, color: Color) -> some View {
@@ -14044,23 +14044,23 @@ struct ZBLSCaseDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(15)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var fingerLeadCard: some View {
         VStack(alignment: .leading, spacing: 5) {
             Label("Finger Lead", systemImage: "hand.point.up.left.fill")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
             Text(caseItem.fingerLead)
                 .font(.caption)
                 .foregroundColor(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.purple.opacity(0.10))
-        .cornerRadius(15)
+        .background(RahhStyle.accent.opacity(0.10))
+        .cornerRadius(6)
     }
 
     private var cubeCard: some View {
@@ -14090,7 +14090,7 @@ struct ZBLSCaseDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color.accentColor)
                     .foregroundColor(.white)
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
             Button(action: { replay() }) {
                 Label(controller.isPlaying ? "Pause" : "Solve", systemImage: controller.isPlaying ? "pause.fill" : "play.fill")
@@ -14098,14 +14098,14 @@ struct ZBLSCaseDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color.green.opacity(0.18))
                     .foregroundColor(.green)
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
             Button(action: { controller.seek(to: max(0, controller.currentStep - 1)) }) {
                 Label("Back", systemImage: "backward.fill")
                     .font(.caption.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .background(Color(.tertiarySystemBackground))
-                    .cornerRadius(11)
+                    .cornerRadius(5)
             }
         }
     }
@@ -14116,7 +14116,7 @@ struct ZBLSCaseDetailView: View {
                 .font(.subheadline.weight(.bold))
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .background(Color(.tertiarySystemBackground))
-                .cornerRadius(12)
+                .cornerRadius(6)
         }
     }
 
@@ -14129,14 +14129,14 @@ struct ZBLSCaseDetailView: View {
                 detailLine(title: "AUF First", text: auf, color: .red)
             }
             detailLine(title: "Recognition", text: explanation.familyNote, color: .blue)
-            detailLine(title: "Hand Plan", text: explanation.handPlan, color: .purple)
+            detailLine(title: "Hand Plan", text: explanation.handPlan, color: RahhStyle.accent)
             detailLine(title: "Main Trap", text: explanation.trap, color: .orange)
             detailLine(title: "One-Look Summary", text: explanation.summary, color: .green)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var chunksCard: some View {
@@ -14166,8 +14166,8 @@ struct ZBLSCaseDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var moveStripCard: some View {
@@ -14202,8 +14202,8 @@ struct ZBLSCaseDetailView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private func detailLine(title: String, text: String, color: Color) -> some View {
@@ -16338,7 +16338,7 @@ struct ChessPuzzleStormView: View {
             HStack {
                 Label("Puzzle Storm", systemImage: "bolt.fill")
                     .font(.headline)
-                    .foregroundColor(.purple)
+                    .foregroundColor(RahhStyle.accent)
                 Spacer()
                 Text("\(store.state.stormRating)")
                     .font(.caption.monospacedDigit().weight(.bold))
@@ -16360,9 +16360,9 @@ struct ChessPuzzleStormView: View {
                     Label("Start 60s Storm", systemImage: "play.fill")
                         .font(.subheadline.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Color.purple)
+                        .background(RahhStyle.accent)
                         .foregroundColor(.white)
-                        .cornerRadius(12)
+                        .cornerRadius(6)
                 }
             }
 
@@ -16391,8 +16391,8 @@ struct ChessPuzzleStormView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(10)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(12)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var puzzleCard: some View {
@@ -16401,7 +16401,7 @@ struct ChessPuzzleStormView: View {
                 HStack {
                     Text(puzzle.theme)
                         .font(.caption2.weight(.bold))
-                        .foregroundColor(.purple)
+                        .foregroundColor(RahhStyle.accent)
                     Spacer()
                     Text("~\(puzzle.rating)")
                         .font(.caption2.monospacedDigit())
@@ -16445,8 +16445,8 @@ struct ChessPuzzleStormView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemBackground))
-        .cornerRadius(16)
+        .rahhPanel()
+        .cornerRadius(6)
     }
 
     private var resultCard: some View {
@@ -16464,8 +16464,8 @@ struct ChessPuzzleStormView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.purple.opacity(0.10))
-        .cornerRadius(16)
+        .background(RahhStyle.accent.opacity(0.10))
+        .cornerRadius(6)
     }
 
     private func start() {
@@ -16519,7 +16519,7 @@ struct ChessBattleSetupView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Bot Battle Setup", systemImage: "cpu")
                 .font(.headline)
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
 
             Text("Pick a human-like Maia or a Stockfish level. The PGN challenge carries your ELO and level so you can paste it into any board or engine.")
                 .font(.caption)
@@ -16603,7 +16603,7 @@ struct ChessSavesView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Saves", systemImage: "icloud.and.arrow.up")
                 .font(.headline)
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
 
             Toggle("Sync with iCloud", isOn: $store.state.useCloud)
                 .font(.caption)
@@ -16638,8 +16638,8 @@ struct ChessSavesView: View {
                         .buttonStyle(.plain)
                     }
                     .padding(10)
-                    .background(Color(.secondarySystemBackground))
-                    .cornerRadius(12)
+                    .rahhPanel()
+                    .cornerRadius(6)
                 }
             }
         }
@@ -16662,7 +16662,7 @@ extension ChessPgnMove {
 
     var gradeColor: Color {
         switch grade {
-        case "Brilliant": return .purple
+        case "Brilliant": return RahhStyle.accent
         case "Best": return .blue
         case "Great": return .green
         case "Good": return .teal
@@ -16803,7 +16803,7 @@ struct ChessEngineLibraryView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Engine Library", systemImage: "externaldrive.connected.to.line.below")
                 .font(.headline)
-                .foregroundColor(.purple)
+                .foregroundColor(RahhStyle.accent)
 
             Text("Pick Stockfish or a Maia checkpoint, paste a direct download URL, and the app downloads it in the background. Files live in Documents/Engines. CodeMagic can also bundle assets into FILES/Resources/Engines at build time.")
                 .font(.caption)
@@ -16852,8 +16852,8 @@ struct ChessEngineLibraryView: View {
                     }
                 }
                 .padding(12)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(14)
+                .rahhPanel()
+                .cornerRadius(6)
             }
         }
     }
@@ -16863,5 +16863,30 @@ struct ChessEngineLibraryView: View {
             get: { urls[asset.id] ?? asset.url },
             set: { urls[asset.id] = $0 }
         )
+    }
+}
+
+// MARK: - rahhStyleRahh.swift
+
+import SwiftUI
+
+enum RahhStyle {
+    static let accent = Color(red: 0.92, green: 0.38, blue: 0.16)
+    static let ink = Color(red: 0.08, green: 0.09, blue: 0.11)
+    static let mint = Color(red: 0.18, green: 0.62, blue: 0.52)
+    static let paper = Color(red: 0.97, green: 0.96, blue: 0.92)
+}
+
+extension View {
+    func rahhPanel() -> some View {
+        self
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color(.systemBackground))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(Color(.separator).opacity(0.55), lineWidth: 1)
+            )
     }
 }
