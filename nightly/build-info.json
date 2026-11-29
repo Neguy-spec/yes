@@ -10,10 +10,10 @@
   "sdk": "27.2",
   "swift": "swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
   "configuration": "release",
-  "gitSHA": "2e6ef84",
-  "builtAt": "2026-11-29T11:47:07Z",
+  "gitSHA": "db965fd",
+  "builtAt": "2026-11-29T14:29:49Z",
   "sourceCount": 1,
-  "sha256": "6f3139f2e528571ff83d27ca81b1908ac7efed52f69d91426464dc8aa7ea31bf",
-  "size": 2983609,
-  "ipa": "cubething2e6ef84.ipa"
+  "sha256": "a4052533c838cf9ac9643184057f9bdacdde57fdf415feac24ef7107386770a2",
+  "size": 4265967,
+  "ipa": "cubethingdb965fd.ipa"
 }
