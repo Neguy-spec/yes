@@ -2994,6 +2994,7 @@ struct ChessLabView: View {
         case battle
         case saves
         case engines
+        case gm
 
         var id: String { rawValue }
 
@@ -3008,6 +3009,7 @@ struct ChessLabView: View {
             case .battle: return "Battle"
             case .saves: return "Saves"
             case .engines: return "Engines"
+            case .gm: return "GM Path"
             }
         }
     }
@@ -3065,6 +3067,7 @@ struct ChessLabView: View {
                     case .battle: ChessBattleSetupView()
                     case .saves: ChessSavesView()
                     case .engines: ChessEngineLibraryView()
+                    case .gm: ChessGMPathView()
                     }
                 }
                 .padding()
@@ -16196,6 +16199,26 @@ struct ChessSaveState: Codable {
     var engineLevel: Int = 5
     var useCloud: Bool = false
     var savedPGNs: [String] = []
+    var completedGMModules: [String] = []
+
+    private enum CodingKeys: String, CodingKey {
+        case elo, stormRating, stormBest, streak, opponent, engineLevel, useCloud, savedPGNs, completedGMModules
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        elo = try container.decodeIfPresent(Int.self, forKey: .elo) ?? 1200
+        stormRating = try container.decodeIfPresent(Int.self, forKey: .stormRating) ?? 1200
+        stormBest = try container.decodeIfPresent(Int.self, forKey: .stormBest) ?? 0
+        streak = try container.decodeIfPresent(Int.self, forKey: .streak) ?? 0
+        opponent = try container.decodeIfPresent(String.self, forKey: .opponent) ?? "Maia-3 Chessformer"
+        engineLevel = try container.decodeIfPresent(Int.self, forKey: .engineLevel) ?? 5
+        useCloud = try container.decodeIfPresent(Bool.self, forKey: .useCloud) ?? false
+        savedPGNs = try container.decodeIfPresent([String].self, forKey: .savedPGNs) ?? []
+        completedGMModules = try container.decodeIfPresent([String].self, forKey: .completedGMModules) ?? []
+    }
 }
 
 final class ChessSaveStore: ObservableObject {
@@ -16851,5 +16874,455 @@ extension View {
                 RoundedRectangle(cornerRadius: 6)
                     .stroke(Color(.separator).opacity(0.55), lineWidth: 1)
             )
+    }
+}
+
+import Foundation
+import SwiftUI
+
+enum ChessGMStage: String, CaseIterable, Identifiable, Sendable {
+    case foundations
+    case tactics
+    case openings
+    case middlegame
+    case endgame
+    case calculation
+    case training
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .foundations: return "Foundations"
+        case .tactics: return "Tactics"
+        case .openings: return "Openings"
+        case .middlegame: return "Middlegame"
+        case .endgame: return "Endgame"
+        case .calculation: return "Calculation"
+        case .training: return "Training"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .foundations: return "square.grid.2x2"
+        case .tactics: return "target"
+        case .openings: return "book"
+        case .middlegame: return "arrow.branch"
+        case .endgame: return "crown"
+        case .calculation: return "brain.head.profile"
+        case .training: return "repeat"
+        }
+    }
+}
+
+struct ChessGMModule: Identifiable, Hashable, Sendable {
+    let id: String
+    let stage: ChessGMStage
+    let title: String
+    let minutes: Int
+    let summary: String
+    let ideas: [String]
+    let drill: String
+    let checkpoint: String
+}
+
+enum ChessGMData {
+    static let modules: [ChessGMModule] = [
+        ChessGMModule(id: "board-sight", stage: .foundations, title: "Board sight", minutes: 10,
+                      summary: "Name every square from memory, forwards and backwards, until the board is automatic.",
+                      ideas: ["Files a–h, ranks 1–8, white on the right from White's side", "Call out the square before the piece", "Never touch pieces while learning squares"],
+                      drill: "Set a timer for two minutes and name 50 random squares without looking.",
+                      checkpoint: "You can answer any square in under one second."),
+        ChessGMModule(id: "notation", stage: .foundations, title: "Read and write SAN", minutes: 15,
+                      summary: "Move notation is the language of preparation, annotations, and engine output.",
+                      ideas: ["K Q R B N P and the a–h files", "x for capture, + check, # mate, O-O and O-O-O", "Promotion suffixes such as =Q and =N"],
+                      drill: "Replay the sample PGN by writing each move's SAN from the board.",
+                      checkpoint: "You can replay a ten-move game from notation without a board."),
+        ChessGMModule(id: "piece-values", stage: .foundations, title: "Material and exchange", minutes: 12,
+                      summary: "Use values as a starting point, then adjust for activity, king safety, and pawn structure.",
+                      ideas: ["Pawn 1, knight and bishop 3, rook 5, queen 9", "Bishop pair and open files add real value", "A piece that cannot move is worth less than its number"],
+                      drill: "For five positions, write the material count and one positional factor that changes it.",
+                      checkpoint: "You can explain why a materially equal position is not necessarily equal."),
+        ChessGMModule(id: "king-safety-basics", stage: .foundations, title: "King safety basics", minutes: 15,
+                      summary: "Castling, pawn cover, and open lines around the king decide more games than people admit.",
+                      ideas: ["Castle early unless you have a concrete reason", "Do not push the pawns in front of your castled king", "Count attackers and defenders before sacrificing"],
+                      drill: "Review three games and mark the moment king safety changed.",
+                      checkpoint: "You can list the attackers before every attacking move you make."),
+        ChessGMModule(id: "development", stage: .foundations, title: "Development", minutes: 12,
+                      summary: "Develop pieces to useful squares, not just any square, and connect your rooks.",
+                      ideas: ["Knights before bishops when both have good squares", "One pawn move in the opening is usually enough", "Ask what your opponent threatens after every move"],
+                      drill: "Play ten games where your first six moves include both knights and one bishop.",
+                      checkpoint: "You finish development within ten moves in most games."),
+        ChessGMModule(id: "pawn-structure-basics", stage: .foundations, title: "Pawn structure basics", minutes: 18,
+                      summary: "Pawns decide where pieces can go. Learn isolated, doubled, passed, and backward pawns.",
+                      ideas: ["Isolated pawns need support and care", "Doubled pawns can be weak or useful depending on openness", "Passed pawns grow stronger as pieces disappear"],
+                      drill: "From a fresh game, label every pawn in your position as healthy or weak.",
+                      checkpoint: "You can name your worst pawn and explain why."),
+        ChessGMModule(id: "mate-patterns", stage: .foundations, title: "Basic mating patterns", minutes: 20,
+                      summary: "Recognise back rank, smothered, ladder, and bishop-and-knight ideas instantly.",
+                      ideas: ["Back rank mate needs luft or a defender", "Ladder mate with two rooks on the seventh", "Smothered mate often starts with a knight check"],
+                      drill: "Solve twenty mate-in-one positions with a two-minute cap.",
+                      checkpoint: "You spot mate-in-one in under five seconds."),
+
+        ChessGMModule(id: "forcing-moves", stage: .tactics, title: "Forcing moves first", minutes: 15,
+                      summary: "Checks, captures, and threats narrow the tree. Look at them before quiet moves.",
+                      ideas: ["List every check, capture, and threat in order", "If a forcing line fails, prove why", "Quiet moves are allowed only after the forcing list is checked"],
+                      drill: "In five positions, write the forcing move list before choosing a move.",
+                      checkpoint: "You never miss an obvious check or capture."),
+        ChessGMModule(id: "forks", stage: .tactics, title: "Forks", minutes: 12,
+                      summary: "One piece attacks two or more targets at once, usually a knight or queen.",
+                      ideas: ["Check plus attack is the strongest fork", "Look for knight squares that hit king, queen, and rook", "Ask what your opponent's pieces have in common"],
+                      drill: "Solve fifteen fork puzzles and say the fork square aloud before moving.",
+                      checkpoint: "You see knight forks before your opponent does."),
+        ChessGMModule(id: "pins-skewers", stage: .tactics, title: "Pins and skewers", minutes: 15,
+                      summary: "A pinned piece cannot move without exposing something more valuable behind it.",
+                      ideas: ["Absolute pin hides a check on the king", "Relative pin still hurts because of material", "Skewers work in the opposite direction: valuable piece first"],
+                      drill: "Find every pin and skewer in ten positions without moving anything.",
+                      checkpoint: "You can tell a real pin from a fake one instantly."),
+        ChessGMModule(id: "discovered", stage: .tactics, title: "Discovered attacks", minutes: 14,
+                      summary: "Move one piece to unleash another. The moving piece should also do something useful.",
+                      ideas: ["Discovered check is the sharpest version", "Look for a rook or bishop blocked by a friendly piece", "The discovered move often wins material with tempo"],
+                      drill: "Solve twelve discovered-attack puzzles and name both attackers.",
+                      checkpoint: "You check for discovered ideas whenever a line is blocked."),
+        ChessGMModule(id: "deflection", stage: .tactics, title: "Deflection and decoy", minutes: 16,
+                      summary: "Pull a defender away from its job or drag the king onto a bad square.",
+                      ideas: ["Find the piece that holds everything together", "Sacrifice to remove that one defender", "Decoy the king into a mating net"],
+                      drill: "In six positions, identify the overloaded defender first.",
+                      checkpoint: "You ask what is defending before every sacrifice."),
+        ChessGMModule(id: "intermezzo", stage: .tactics, title: "Intermezzo and desperado", minutes: 14,
+                      summary: "Between two expected moves, insert a check or capture that changes the position.",
+                      ideas: ["Do not recapture automatically", "A desperado piece takes as much as possible before it dies", "Intermediate checks can win a whole piece"],
+                      drill: "Replay five games and find one in-between move in each.",
+                      checkpoint: "You pause before every automatic recapture."),
+        ChessGMModule(id: "mating-nets", stage: .tactics, title: "Mating nets", minutes: 20,
+                      summary: "Build a net instead of chasing a single check: restrict squares, then deliver mate.",
+                      ideas: ["Take away flight squares before checking", "Use two pieces to cover the escape route", "A quiet move is often the actual mating move"],
+                      drill: "Solve ten mate-in-two problems, writing the key move first.",
+                      checkpoint: "You can name the flight squares before choosing the check."),
+        ChessGMModule(id: "tactic-review", stage: .tactics, title: "Tactic review cycle", minutes: 15,
+                      summary: "Puzzle rating grows from reviewed mistakes, not from volume alone.",
+                      ideas: ["Redo missed puzzles the next day and again after a week", "Write the reason you missed it: pattern, calculation, or attention", "Stop a set when your accuracy drops"],
+                      drill: "Keep a list of ten missed motifs and revisit it every session.",
+                      checkpoint: "You can explain every mistake instead of just seeing the solution."),
+
+        ChessGMModule(id: "opening-principles", stage: .openings, title: "Opening principles", minutes: 18,
+                      summary: "Centre, development, king safety, and no premature queen sorties.",
+                      ideas: ["Fight for d4, e4, d5, e5", "Develop with threats", "Castle before you start attacking"],
+                      drill: "Play ten slow games where you follow only these principles.",
+                      checkpoint: "Your first ten moves follow the principles without memorised lines."),
+        ChessGMModule(id: "repertoire-size", stage: .openings, title: "Small, deep repertoire", minutes: 20,
+                      summary: "A few lines you understand beat a hundred lines you half-remember.",
+                      ideas: ["One main answer to 1.e4 and one to 1.d4", "Pick lines that match your style, not a champion's", "Learn the plans and typical structures, not just moves"],
+                      drill: "Write down your first six moves as White and Black with a note for each.",
+                      checkpoint: "You can reach your main middlegame structure in under twelve moves."),
+        ChessGMModule(id: "book-to-plan", stage: .openings, title: "From book to plan", minutes: 18,
+                      summary: "The moment theory ends, a plan must begin. Never memorise past that point blindly.",
+                      ideas: ["Ask which pawn break your position wants", "Identify your worst piece and improve it", "Know the typical endgame arising from your opening"],
+                      drill: "For each opening line, write one middlegame plan and one endgame goal.",
+                      checkpoint: "You never sit down after move twelve without a plan."),
+        ChessGMModule(id: "typical-structures", stage: .openings, title: "Typical pawn structures", minutes: 22,
+                      summary: "Open Sicilian, French, Caro-Kann, Queen's Gambit, and King's Indian structures each have rules.",
+                      ideas: ["Learn the main break for each structure", "Know which side attacks on which wing", "Remember the good and bad minor pieces"],
+                      drill: "Build a one-page cheat sheet for five structures you face most often.",
+                      checkpoint: "You can name the main plan for both sides in each structure."),
+        ChessGMModule(id: "trap-avoidance", stage: .openings, title: "Traps and early pitfalls", minutes: 15,
+                      summary: "Know the first tactical trap in every line you play, so you never lose on move eight.",
+                      ideas: ["Look for hanging pawns and undefended pieces", "Check every opponent threat before developing", "Learn the refutation, not just the trap"],
+                      drill: "Write down one early trap for each line in your repertoire.",
+                      checkpoint: "You are never surprised by the same opening trick twice."),
+        ChessGMModule(id: "prep-routine", stage: .openings, title: "Opening prep routine", minutes: 20,
+                      summary: "Prepare the opponent's likely first eight moves and one concrete idea against each.",
+                      ideas: ["Start from their last three games", "Prepare the most likely line deeply, not every line shallowly", "End preparation with a short checklist you can recall"],
+                      drill: "Before one game, write a two-line preparation note for your opponent.",
+                      checkpoint: "You walk into every game with at least one prepared idea."),
+
+        ChessGMModule(id: "candidate-moves", stage: .middlegame, title: "Candidate moves", minutes: 18,
+                      summary: "Generate two or three reasonable moves before calculating any of them deeply.",
+                      ideas: ["Write moves down before you judge them", "Include one quiet candidate", "Discard a candidate only after a concrete reason"],
+                      drill: "In five positions, write three candidates and rank them before moving.",
+                      checkpoint: "You never calculate only the move you already want to play."),
+        ChessGMModule(id: "threat-check", stage: .middlegame, title: "Ask what they threaten", minutes: 12,
+                      summary: "After every opponent move, state their threat in one sentence before replying.",
+                      ideas: ["Threats can be checks, captures, or quiet mating ideas", "Answer a real threat or make a bigger one", "Ignoring a threat must be a conscious decision"],
+                      drill: "Play one game aloud, announcing the threat after each opponent move.",
+                      checkpoint: "You no longer lose to simple one-move threats."),
+        ChessGMModule(id: "prophylaxis", stage: .middlegame, title: "Prophylaxis", minutes: 20,
+                      summary: "Stop the opponent's good plan before improving your own.",
+                      ideas: ["Ask what I would play if it were my turn", "Look at their best piece and their main pawn break", "A quiet defensive move can be the strongest move"],
+                      drill: "Find one prophylactic move in six positions.",
+                      checkpoint: "You consider the opponent's plan on every turn."),
+        ChessGMModule(id: "worst-piece", stage: .middlegame, title: "Improve your worst piece", minutes: 14,
+                      summary: "Positional play is often just trading your least active piece for their best one.",
+                      ideas: ["Rank your pieces from best to worst", "Find the square your worst piece wants", "Trade a bad piece when you can"],
+                      drill: "Rank all your pieces in five middlegames and make the worst one better.",
+                      checkpoint: "You can name your worst piece in any position."),
+        ChessGMModule(id: "pawn-breaks", stage: .middlegame, title: "Pawn breaks", minutes: 18,
+                      summary: "Pawn breaks open lines. Timing the break is a core grandmaster skill.",
+                      ideas: ["Prepare the break with pieces behind the pawn", "Calculate the recapture before pushing", "A break on the wrong wing loses time"],
+                      drill: "In five structures, name the main break and the square that supports it.",
+                      checkpoint: "You can explain why a break works or fails."),
+        ChessGMModule(id: "rook-files", stage: .middlegame, title: "Rooks on open files", minutes: 15,
+                      summary: "Put rooks on open and semi-open files, then invade the seventh rank.",
+                      ideas: ["Doubling on a file beats one rook shouting", "The seventh rank cuts off the enemy king", "Trade your passive rook for their active one"],
+                      drill: "Review three games and mark when a rook reached an open file.",
+                      checkpoint: "Your rooks rarely sit behind their own pawns."),
+        ChessGMModule(id: "attack-calculation", stage: .middlegame, title: "Attack with calculation", minutes: 22,
+                      summary: "Attacks are calculation, not hope. Count attackers, defenders, and king escape squares.",
+                      ideas: ["Count before sacrificing", "Check the defensive resources first", "If the attack fails, take the positional compensation"],
+                      drill: "Analyse one attacking game move by move with an engine off.",
+                      checkpoint: "You can list the opponent's defences before you commit."),
+        ChessGMModule(id: "positional-vs-tactical", stage: .middlegame, title: "Positional or tactical", minutes: 14,
+                      summary: "Classify the position before choosing a plan: sharp positions need tactics, quiet ones need structure.",
+                      ideas: ["Open king and many pieces means calculate", "Closed pawn chains mean plan and manoeuvre", "Do not force tactics in a closed position"],
+                      drill: "Label twenty positions as tactical or positional before solving them.",
+                      checkpoint: "Your plan matches the character of the position."),
+
+        ChessGMModule(id: "opposition", stage: .endgame, title: "Opposition", minutes: 16,
+                      summary: "King opposition decides pawn endgames. Know distant, direct, and diagonal opposition.",
+                      ideas: ["Whoever moves second often has the opposition", "Use it to escort or stop a passed pawn", "Zugzwang usually follows the opposition"],
+                      drill: "Solve twelve king-and-pawn positions with the opposition as the first idea.",
+                      checkpoint: "You can tell who has the opposition at a glance."),
+        ChessGMModule(id: "zugzwang", stage: .endgame, title: "Zugzwang", minutes: 14,
+                      summary: "A position where moving is a disadvantage. Triangulate to give the move to the opponent.",
+                      ideas: ["Look for waiting moves", "Triangulation loses a tempo without changing the structure", "Every piece may be a liability in zugzwang"],
+                      drill: "Solve ten simple zugzwang studies and name the waiting move.",
+                      checkpoint: "You actively look for tempo moves in endgames."),
+        ChessGMModule(id: "king-activity", stage: .endgame, title: "King activity", minutes: 12,
+                      summary: "In the endgame the king becomes a fighting piece. Activate it safely.",
+                      ideas: ["King reaches the centre before the pawns decide", "Check whether the king can be cut off", "Material is less important than king position"],
+                      drill: "Play five king-and-pawn endings starting with the worst king position.",
+                      checkpoint: "Your king is central once queens leave the board."),
+        ChessGMModule(id: "rook-endings", stage: .endgame, title: "Rook endings", minutes: 25,
+                      summary: "The most common endgame. Cut off the king, activate the rook, and push pawns.",
+                      ideas: ["Rook behind the passed pawn", "Fifth-rank cutoff for the attacking rook", "Know when a rook ending is drawn"],
+                      drill: "Study ten positions of the Lucena and Philidor type.",
+                      checkpoint: "You know the drawing and winning setups by heart."),
+        ChessGMModule(id: "minor-endings", stage: .endgame, title: "Minor piece endings", minutes: 22,
+                      summary: "Bishop versus knight, same-colour bishops, and bad bishop scenarios.",
+                      ideas: ["Bishop is better in open positions with pawns on both wings", "Knight is better in blocked positions", "Same-colour bishop endings are often drawish"],
+                      drill: "Play four minor-piece endings from a known theoretical position.",
+                      checkpoint: "You can explain which minor piece you want to keep."),
+        ChessGMModule(id: "pawn-races", stage: .endgame, title: "Pawn races", minutes: 16,
+                      summary: "Count tempi before pushing. A race won by one tempo is still won.",
+                      ideas: ["Count the queening squares for both sides", "Watch for checks that stop the pawn", "A outside passed pawn pulls the enemy king away"],
+                      drill: "Solve twelve pawn-race positions by counting first, moving second.",
+                      checkpoint: "You count before every pawn push in a race."),
+        ChessGMModule(id: "tablebase-basics", stage: .endgame, title: "Tablebase basics", minutes: 18,
+                      summary: "Know which reduced endings are won, drawn, or lost before you reach them.",
+                      ideas: ["King and pawn against king patterns", "Rook pawn and wrong bishop exceptions", "Use tablebases after analysis, not during calculation"],
+                      drill: "Build a short list of five reduced endings you keep misplaying.",
+                      checkpoint: "You recognise the wrong rook pawn and wrong bishop instantly."),
+
+        ChessGMModule(id: "visualization", stage: .calculation, title: "Visualization", minutes: 20,
+                      summary: "Hold a position in your head and move pieces without touching them.",
+                      ideas: ["Start with one line, then add branches", "Name squares, not just piece shapes", "Close your eyes and replay a short game"],
+                      drill: "Visualise a ten-move line from a game you know, then verify it.",
+                      checkpoint: "You can replay a ten-move sequence from memory."),
+        ChessGMModule(id: "blunder-check", stage: .calculation, title: "Blunder check", minutes: 12,
+                      summary: "A fixed final scan before you move: checks, captures, threats, and loose pieces.",
+                      ideas: ["Ask what my opponent plays if I make this move", "Look for hanging pieces on both sides", "Reject the move if the answer is an immediate loss"],
+                      drill: "Use the scan in ten games, even when the move feels obvious.",
+                      checkpoint: "Simple one-move blunders disappear from your games."),
+        ChessGMModule(id: "forcing-tree", stage: .calculation, title: "Forcing trees", minutes: 22,
+                      summary: "Build a move tree of checks, captures, and threats before going deeper.",
+                      ideas: ["Write each branch and its evaluation", "Only go quiet when the forcing line settles", "Compare branch endings, not intermediate positions"],
+                      drill: "Draw a full forcing tree for five tactical positions.",
+                      checkpoint: "Your calculation has branches instead of a single hope line."),
+        ChessGMModule(id: "depth-management", stage: .calculation, title: "Depth management", minutes: 18,
+                      summary: "Calculate as deep as the position demands, not as deep as time allows.",
+                      ideas: ["Sharp positions need more depth", "Simple positions need accurate evaluation", "Spend time where the game is decided"],
+                      drill: "Review a game and mark where you spent too little time.",
+                      checkpoint: "Your time matches the critical moments."),
+        ChessGMModule(id: "time-management", stage: .calculation, title: "Clock discipline", minutes: 14,
+                      summary: "Use the clock to protect decisions, not to escape them.",
+                      ideas: ["Budget more time in the opening when a plan is unclear", "Never spend five minutes on a forced recapture", "Leave a small reserve for the first critical middlegame moment"],
+                      drill: "Play three games with a written time plan and compare it to reality.",
+                      checkpoint: "You reach move 30 with time to think."),
+
+        ChessGMModule(id: "deliberate-practice", stage: .training, title: "Deliberate practice", minutes: 20,
+                      summary: "Work at the edge of your ability, get feedback, and repeat until it is automatic.",
+                      ideas: ["One theme per session", "Stop when you stop learning", "Track accuracy, not just minutes"],
+                      drill: "Plan five sessions with one measurable goal each.",
+                      checkpoint: "Every session has a defined outcome."),
+        ChessGMModule(id: "spaced-review", stage: .training, title: "Spaced review", minutes: 15,
+                      summary: "Review mistakes after a day, a week, and a month so patterns stick.",
+                      ideas: ["A missed puzzle is a lesson, not a score", "Rewrite the reason in your own words", "Keep the review list short enough to finish"],
+                      drill: "Rebuild your ten worst puzzles from memory once a week.",
+                      checkpoint: "Old mistakes stop repeating."),
+        ChessGMModule(id: "model-games", stage: .training, title: "Model games", minutes: 25,
+                      summary: "Copy how masters handle the structures you play, then borrow their plans.",
+                      ideas: ["Pick games in your own openings", "Guess each move before reading it", "Write the plan in one sentence after the game"],
+                      drill: "Annotate one master game by hand each week.",
+                      checkpoint: "You can name a model game for your main structure."),
+        ChessGMModule(id: "annotation", stage: .training, title: "Annotate your games", minutes: 20,
+                      summary: "Write your own moves, thoughts, and evaluations before asking an engine.",
+                      ideas: ["Mark the turning point you felt at the board", "State the plan you intended for each move", "Compare your story with the engine afterwards"],
+                      drill: "Annotate two own games with no engine, then check them.",
+                      checkpoint: "You can find your own decisive mistake without help."),
+        ChessGMModule(id: "engine-discipline", stage: .training, title: "Engine discipline", minutes: 18,
+                      summary: "Use Stockfish as a microscope after you decide, not as a substitute for deciding.",
+                      ideas: ["Guess first, then check", "Study one turning point deeply instead of every move", "Use Maia for human-like sparring and Stockfish for truth"],
+                      drill: "Analyse one game with your own notes, then verify with an engine file.",
+                      checkpoint: "Engine work changes your next game's plan."),
+        ChessGMModule(id: "match-routine", stage: .training, title: "Match routine", minutes: 22,
+                      summary: "A repeatable pre-game, in-game, and post-game loop turns practice into rating.",
+                      ideas: ["Prep two opponent ideas and one own plan", "During the game, check threats and time", "After the game, write one thing to keep and one to fix"],
+                      drill: "Run the same routine for five games and log the results.",
+                      checkpoint: "Your games feel like one planned session instead of five random ones.")
+    ]
+
+    static func modules(for stage: ChessGMStage) -> [ChessGMModule] {
+        modules.filter { $0.stage == stage }
+    }
+}
+
+struct ChessGMPathView: View {
+    @EnvironmentObject private var store: ChessSaveStore
+
+    @State private var stage: ChessGMStage = .foundations
+    @State private var showCompleted: Bool = false
+
+    private var modules: [ChessGMModule] {
+        ChessGMData.modules(for: stage).filter { showCompleted || !isDone($0) }
+    }
+
+    private var completedCount: Int {
+        ChessGMData.modules.filter { isDone($0) }.count
+    }
+
+    private var targetNote: String {
+        let elo = store.state.elo
+        if elo < 1200 { return "First target: stop losing to one-move threats and finish development." }
+        if elo < 1600 { return "First target: tactic patterns and simple endgames." }
+        if elo < 2000 { return "First target: plans by pawn structure and calculation discipline." }
+        if elo < 2400 { return "First target: opening preparation and endgame precision." }
+        return "First target: convert small advantages and manage your preparation."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("GM Path", systemImage: "figure.walk")
+                    .font(.headline)
+                    .foregroundColor(RahhStyle.accent)
+                Text(targetNote)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                HStack {
+                    Text("\(completedCount) / \(ChessGMData.modules.count) modules")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Button(showCompleted ? "Hide done" : "Show done") { showCompleted.toggle() }
+                        .font(.caption2)
+                        .buttonStyle(.plain)
+                }
+                ProgressView(value: Double(completedCount), total: Double(ChessGMData.modules.count))
+                    .tint(RahhStyle.accent)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ChessGMStage.allCases) { option in
+                        Button(action: { stage = option }) {
+                            HStack(spacing: 5) {
+                                Image(systemName: option.icon)
+                                Text(option.title)
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .rahhPanel()
+                            .foregroundColor(stage == option ? RahhStyle.accent : .secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            ForEach(modules) { module in
+                moduleCard(module)
+            }
+
+            if modules.isEmpty {
+                Text("Everything in this stage is done. Pick another stage.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
+            }
+        }
+    }
+
+    private func moduleCard(_ module: ChessGMModule) -> some View {
+        let done = isDone(module)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: done ? "checkmark.square.fill" : "square")
+                    .foregroundColor(done ? RahhStyle.mint : .secondary)
+                    .onTapGesture { toggle(module) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(module.title)
+                        .font(.subheadline.weight(.bold))
+                        .strikethrough(done)
+                    Text("\(module.minutes) min · \(module.stage.title)")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundColor(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+
+            Text(module.summary)
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(module.ideas, id: \.self) { idea in
+                    HStack(alignment: .top, spacing: 6) {
+                        Text("-")
+                            .foregroundColor(RahhStyle.accent)
+                        Text(idea)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+
+            HStack(alignment: .top, spacing: 6) {
+                Text("DRILL")
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(RahhStyle.accent)
+                Text(module.drill)
+                    .font(.caption2)
+                    .foregroundColor(.primary)
+            }
+
+            HStack(alignment: .top, spacing: 6) {
+                Text("CHECK")
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(RahhStyle.mint)
+                Text(module.checkpoint)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .rahhPanel()
+    }
+
+    private func isDone(_ module: ChessGMModule) -> Bool {
+        store.state.completedGMModules.contains(module.id)
+    }
+
+    private func toggle(_ module: ChessGMModule) {
+        if let index = store.state.completedGMModules.firstIndex(of: module.id) {
+            store.state.completedGMModules.remove(at: index)
+        } else {
+            store.state.completedGMModules.append(module.id)
+        }
+        store.save()
     }
 }
