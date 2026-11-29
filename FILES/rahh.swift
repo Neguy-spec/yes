@@ -1717,14 +1717,12 @@ struct ChessAnalysisView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(
-            LinearGradient(
-                colors: [RahhStyle.accent.opacity(0.18), Color.blue.opacity(0.08)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .cornerRadius(6)
+        .rahhPanel()
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(RahhStyle.accent)
+                .frame(width: 3)
+        }
     }
 
     private var inputCard: some View {
