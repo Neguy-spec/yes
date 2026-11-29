@@ -2492,6 +2492,171 @@ extension ChessLabData {
             candidates: ["Trade the active rook or queen", "Block with the extra piece", "Push a healthy pawn", "Create two passed pawns"],
             drill: "Review ten conversion games and mark the move where activity was neutralized.",
             trap: "Holding extra material forever can lose to perpetual threats. Sometimes returning it wins."
+        ),
+        ChessMiddlegamePlan(
+            id: "central-tension",
+            title: "Keep the Center in Tension",
+            theme: .pawnStructure,
+            trigger: "Your pawns face enemy pawns and neither side has committed.",
+            shape: "Tension gives you a choice of breaks and gives the opponent something to fear.",
+            plan: "Do not release the tension just to look active. Improve a piece first, then choose the break that helps your worst piece.",
+            candidates: ["d4 or d5 at the right moment", "Develop a rook to the file that opens", "Nf3-e5 or ...Nf6-e4", "Trade only if the resulting structure favors you"],
+            drill: "In ten positions, write down what changes if you capture now versus if you improve a piece first.",
+            trap: "Capturing in the center early can give the opponent a free development tempo."
+        ),
+        ChessMiddlegamePlan(
+            id: "pawn-chain-base",
+            title: "Attack the Pawn-Chain Base",
+            theme: .pawnStructure,
+            trigger: "A diagonal pawn chain such as e4-d5 or e5-d4 blocks the position.",
+            shape: "The base pawn holds the whole chain; attacking the head usually fails.",
+            plan: "Target the base with a pawn break and piece pressure. If the base falls, the whole chain collapses.",
+            candidates: ["...c5 against d5", "c4 against d5", "Nf3 pressure on d5", "Rook behind the attacking pawn"],
+            drill: "Mark the base of every pawn chain in five games and name the break that attacks it.",
+            trap: "Hitting the head of the chain with a piece is usually a waste of time."
+        ),
+        ChessMiddlegamePlan(
+            id: "queenside-majority",
+            title: "Use a Queenside Majority",
+            theme: .pawnStructure,
+            trigger: "You have more queenside pawns and the center is stable.",
+            shape: "A protected passed pawn can be created by a well-timed break.",
+            plan: "Push a4-a5 or b4-b5 to fix the enemy pawns, create a passed pawn, and pull enemy pieces away from the king.",
+            candidates: ["a4-a5 to fix", "b4-b5 to break", "Rc1 and Qb3", "Trade pieces once the passer is supported"],
+            drill: "Play five positions where your only winning plan is a queenside pawn break.",
+            trap: "Pushing every queenside pawn at once leaves weak squares behind."
+        ),
+        ChessMiddlegamePlan(
+            id: "kingside-majority",
+            title: "Use a Kingside Majority",
+            theme: .pawnStructure,
+            trigger: "You own more kingside pawns and opposite-side castling is unlikely.",
+            shape: "The majority can create a passer or open a file for the rooks.",
+            plan: "Advance one pawn to fix, then break with f4-f5 or g4-g5 when supported. Convert by trading into a winning pawn ending.",
+            candidates: ["f4-f5", "g4-g5", "h4-h5 to fix", "Rf1 behind the f-pawn"],
+            drill: "Practice converting a kingside pawn majority into a passed pawn within ten moves.",
+            trap: "A kingside majority is useless if your own king becomes exposed first."
+        ),
+        ChessMiddlegamePlan(
+            id: "overloaded-defender",
+            title: "Find the Overloaded Defender",
+            theme: .attack,
+            trigger: "One piece seems to hold two or more important squares.",
+            shape: "The defender is doing too much; one well-chosen capture breaks it.",
+            plan: "List what each defender protects, then remove it or force it to choose. Look for captures that create a second threat.",
+            candidates: ["Capture the defended piece", "Deflect with a check", "Pin the defender", "Threaten a more valuable target"],
+            drill: "In ten positions, name the overloaded piece before looking for a move.",
+            trap: "A piece is not overloaded just because it looks busy. Prove both jobs are real."
+        ),
+        ChessMiddlegamePlan(
+            id: "x-ray-pressure",
+            title: "Build X-Ray Pressure",
+            theme: .attack,
+            trigger: "A rook, bishop, or queen lines up through an enemy piece.",
+            shape: "Pressure behind a piece becomes real once the front piece moves or is captured.",
+            plan: "Double on the file or diagonal, force a trade on the square in front, then take the behind piece.",
+            candidates: ["Rd1 and Rd2", "Bishop on the long diagonal", "Trade the front defender", "Pin then capture"],
+            drill: "Find every x-ray in ten positions and write the capture sequence that releases it.",
+            trap: "If the opponent can block with a pawn, the x-ray may be harmless."
+        ),
+        ChessMiddlegamePlan(
+            id: "exchange-sacrifice",
+            title: "Exchange Sacrifice for Structure",
+            theme: .attack,
+            trigger: "Your rook can take a knight or bishop that guards key squares.",
+            shape: "You give the exchange for a lasting structural or positional gain.",
+            plan: "Only sacrifice when you get a pawnstructure target, an outpost, or a attack that lasts. Follow with a forcing plan, not vague pressure.",
+            candidates: ["Rxe6 or Rxc3", "Knight outpost after the trade", "Pawn majority created by the capture", "Open file for the other rook"],
+            drill: "Study five exchange sacrifices and write the concrete compensation in one sentence each.",
+            trap: "Giving the exchange without a permanent target is usually just losing material."
+        ),
+        ChessMiddlegamePlan(
+            id: "dark-square-control",
+            title: "Control the Dark Squares",
+            theme: .piecePlay,
+            trigger: "The opponent has weak dark squares around the king or center.",
+            shape: "One color complex can collapse even when material is equal.",
+            plan: "Place a bishop or knight on the dark-square outpost, trade the defender of that color, and bring the queen to the same complex.",
+            candidates: ["Nd5 or Nf5", "Dark-squared bishop on g5 or h6", "Queen to d4 or h6", "Trade their light-squared defender"],
+            drill: "Mark every weak square of one color in five games before you choose a plan.",
+            trap: "Do not attack a color complex that the opponent can easily defend with pawns."
+        ),
+        ChessMiddlegamePlan(
+            id: "light-square-control",
+            title: "Control the Light Squares",
+            theme: .piecePlay,
+            trigger: "The opponent's pawns sit on dark squares and leave light-square holes.",
+            shape: "Light-square outposts become entry points for bishops, knights, and the queen.",
+            plan: "Occupy the light outpost, trade their light-squared bishop, then use the outpost to invade the seventh rank or attack the king.",
+            candidates: ["Bf4 or Bb5", "Ne5 or Nd5", "Queen to e4 or b3", "Rook to the file that opens"],
+            drill: "From five structures, list the light-square outpost and the piece that should occupy it.",
+            trap: "A light-square outpost that can be kicked by a pawn is not stable."
+        ),
+        ChessMiddlegamePlan(
+            id: "rook-seventh",
+            title: "Invade the Seventh Rank",
+            theme: .piecePlay,
+            trigger: "An open file or a weak back rank lets a rook reach the seventh.",
+            shape: "A rook on the seventh cuts off the king and attacks pawns from behind.",
+            plan: "Trade the defender of the entry square, double rooks if needed, and invade only when the rook cannot be trapped.",
+            candidates: ["Rd7 or Rc7", "Double on the open file", "Trade queens to remove checks", "Attack b7 or f7 from behind"],
+            drill: "Review ten games and mark the move that allowed a rook to reach the seventh.",
+            trap: "A lone rook on the seventh can be trapped by the king and a bishop."
+        ),
+        ChessMiddlegamePlan(
+            id: "blockade",
+            title: "Blockade the Passed Pawn",
+            theme: .defense,
+            trigger: "The opponent has an advanced passed pawn with support.",
+            shape: "Stop the pawn before it reaches a square where it controls the board.",
+            plan: "Put a knight or king directly in front, attack the pawn's base, and trade the piece that supports the advance.",
+            candidates: ["Nd6 or Nxd6", "King to the square in front", "Rook behind the blockade", "Trade the supporting bishop"],
+            drill: "Practice blockading ten passed pawns without giving the opponent a free king attack.",
+            trap: "Blocking with a piece that can be driven away only delays the pawn."
+        ),
+        ChessMiddlegamePlan(
+            id: "defend-by-counterattack",
+            title: "Defend by Counterattack",
+            theme: .defense,
+            trigger: "You are under attack but have a target on the other wing.",
+            shape: "Pure defense often loses; a counterattack makes the opponent spend tempo.",
+            plan: "Identify the opponent's weakest pawn or square, create a threat of equal or greater value, then return to defense if needed.",
+            candidates: ["...c5 or ...b5 counterbreak", "Rook to an open file", "Queen invasion", "Trade their most dangerous attacker"],
+            drill: "In ten attacked positions, find the strongest counter-threat before choosing a defensive move.",
+            trap: "A slow counterattack loses if the opponent's attack lands first."
+        ),
+        ChessMiddlegamePlan(
+            id: "queen-activity",
+            title: "Activate the Queen",
+            theme: .piecePlay,
+            trigger: "Your queen is stuck on the back rank while the opponent's is active.",
+            shape: "An active queen creates threats and forces the opponent to defend passively.",
+            plan: "Bring the queen to a square where it attacks a weak pawn or supports a break, but keep it safe from tempo moves.",
+            candidates: ["Qb3 or Qd3", "Qe2 after castling", "Qa4 or Qh5 when justified", "Queen behind a rook on an open file"],
+            drill: "Compare your queen's safe squares before and after each move in five games.",
+            trap: "An early queen sortie that can be kicked by a knight loses the initiative."
+        ),
+        ChessMiddlegamePlan(
+            id: "prophylaxis-opponent-plan",
+            title: "Stop the Opponent's Plan",
+            theme: .defense,
+            trigger: "You can see a clean plan the opponent wants to play.",
+            shape: "A quiet move that removes the plan can be stronger than an attacking move.",
+            plan: "Ask what you would play if it were your turn. Then take away that square, pawn break, or open file before improving your own position.",
+            candidates: ["h3 to stop ...Bg4", "a4 to stop ...b5", "Nf3 to cover an invasion square", "Rc1 to contest the open file"],
+            drill: "Before every move, write the opponent's most natural plan and whether you stopped it.",
+            trap: "Over-prophylaxis wastes time when the opponent has no real threat."
+        ),
+        ChessMiddlegamePlan(
+            id: "transition-pawn-endgame",
+            title: "Force a Pawn Endgame",
+            theme: .transition,
+            trigger: "You have a king closer to the center or a protected passer.",
+            shape: "Pawn endings reward calculation and king activity more than piece play.",
+            plan: "Trade pieces while keeping the pawn that matters, activate the king first, and calculate the opposition before committing.",
+            candidates: ["Trade queens and minor pieces", "Keep the outside passed pawn", "King to the center", "Push the passer only after checking king squares"],
+            drill: "Solve ten pawn-endgame entries before allowing the queen trade in a real game.",
+            trap: "Trading every pawn along with the pieces can turn a win into a draw."
         )
     ]
 }
@@ -2988,6 +3153,7 @@ struct ChessLabView: View {
         case analysis
         case openings
         case middlegame
+        case endgame
         case roadmap
         case bots
         case storm
@@ -3003,6 +3169,7 @@ struct ChessLabView: View {
             case .analysis: return "Analysis"
             case .openings: return "Openings"
             case .middlegame: return "Middlegame"
+            case .endgame: return "Endgame"
             case .roadmap: return "After Lessons"
             case .bots: return "Bots"
             case .storm: return "Puzzle Storm"
@@ -3019,6 +3186,7 @@ struct ChessLabView: View {
     @State private var section: Section = .openings
     @State private var family: ChessFamily = .openGames
     @State private var middleTheme: ChessMiddleTheme = .pawnStructure
+    @State private var endgameTheme: ChessEndgameTheme = .kingPawn
     @State private var query: String = ""
 
     private var openings: [ChessOpening] {
@@ -3061,6 +3229,7 @@ struct ChessLabView: View {
                     case .analysis: ChessAnalysisView()
                     case .openings: openingsSection
                     case .middlegame: middlegameSection
+                    case .endgame: endgameSection
                     case .roadmap: roadmapSection
                     case .bots: botsSection
                     case .storm: ChessPuzzleStormView()
@@ -3250,6 +3419,98 @@ struct ChessLabView: View {
         }
     }
 
+    private var endgameSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("Search endgames or triggers", text: $query)
+                .textFieldStyle(.roundedBorder)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ChessEndgameTheme.allCases) { option in
+                        Button(action: { endgameTheme = option }) {
+                            HStack(spacing: 5) {
+                                Image(systemName: option.icon)
+                                Text(option.title)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(endgameTheme == option ? option.color.opacity(0.22) : Color(.tertiarySystemBackground))
+                            .foregroundColor(endgameTheme == option ? option.color : .primary)
+                            .cornerRadius(5)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(endgameTheme.title)
+                    .font(.headline)
+                Text(endgameTheme.focus)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+
+            Text("\(endgameCases.count) endgame cases")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(.secondary)
+
+            ForEach(endgameCases) { ending in
+                NavigationLink(destination: ChessEndgameDetailView(ending: ending)) {
+                    HStack(spacing: 12) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(ending.theme.color.opacity(0.16))
+                                .frame(width: 44, height: 44)
+                            Image(systemName: ending.theme.icon)
+                                .foregroundColor(ending.theme.color)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(ending.title)
+                                .font(.subheadline.weight(.semibold))
+                            Text(ending.trigger)
+                                .font(.caption)
+                                .foregroundColor(.accentColor)
+                                .lineLimit(1)
+                            Text(ending.shape)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(2)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(12)
+                    .rahhPanel()
+                }
+                .buttonStyle(.plain)
+            }
+
+            if endgameCases.isEmpty {
+                Text("No endgame case matches that search.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
+            }
+        }
+    }
+
+    private var endgameCases: [ChessEndgameCase] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return ChessLabData.endgameCases.filter { ending in
+            guard ending.theme == endgameTheme else { return false }
+            guard !needle.isEmpty else { return true }
+            return ending.title.lowercased().contains(needle)
+                || ending.trigger.lowercased().contains(needle)
+                || ending.shape.lowercased().contains(needle)
+                || ending.plan.lowercased().contains(needle)
+        }
+    }
+
     private var roadmapSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("What to follow after all lessons")
@@ -3348,6 +3609,21 @@ struct ChessOpeningDetailView: View {
                 block(title: "White plan", icon: "crown", color: .blue, lines: [opening.whitePlan])
                 block(title: "Black plan", icon: "shield.fill", color: RahhStyle.accent, lines: [opening.blackPlan])
                 block(title: "Follow-ups", icon: "arrow.branch", color: .green, lines: opening.followUps)
+
+                NavigationLink(destination: ChessOpeningCounterListView(opening: opening)) {
+                    HStack {
+                        Label("Counters & variations", systemImage: "arrow.triangle.branch")
+                            .font(.subheadline.weight(.bold))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundColor(RahhStyle.accent)
+                    .padding(14)
+                    .rahhPanel()
+                }
+                .buttonStyle(.plain)
+
                 block(title: "Trap to avoid", icon: "exclamationmark.triangle.fill", color: .orange, lines: [opening.trap])
             }
             .padding()
@@ -17324,5 +17600,649 @@ struct ChessGMPathView: View {
             store.state.completedGMModules.append(module.id)
         }
         store.save()
+    }
+}
+
+enum ChessEndgameTheme: String, CaseIterable, Identifiable {
+    case kingPawn
+    case rook
+    case minor
+    case queen
+    case pawnRace
+    case technique
+    case fortress
+    case tablebase
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .kingPawn: return "King & Pawn"
+        case .rook: return "Rook Endings"
+        case .minor: return "Minor Pieces"
+        case .queen: return "Queen Endings"
+        case .pawnRace: return "Pawn Races"
+        case .technique: return "Technique"
+        case .fortress: return "Fortress & Draw"
+        case .tablebase: return "Tablebase"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .kingPawn: return "crown"
+        case .rook: return "shield.fill"
+        case .minor: return "square.grid.2x2.fill"
+        case .queen: return "sparkles"
+        case .pawnRace: return "bolt.fill"
+        case .technique: return "target"
+        case .fortress: return "lock.fill"
+        case .tablebase: return "square.grid.3x3.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .kingPawn: return .blue
+        case .rook: return .green
+        case .minor: return .orange
+        case .queen: return RahhStyle.accent
+        case .pawnRace: return .red
+        case .technique: return .teal
+        case .fortress: return .indigo
+        case .tablebase: return .pink
+        }
+    }
+
+    var focus: String {
+        switch self {
+        case .kingPawn: return "Count squares, take the opposition, and use the king as an attacking piece."
+        case .rook: return "The most common ending. Activate the rook, cut the king, and know the drawn setups."
+        case .minor: return "Bishop or knight: the pawn structure decides which one you want to keep."
+        case .queen: return "Check first, keep the king safe, and know when a queen trade wins."
+        case .pawnRace: return "Count tempi before pushing. A race won by one tempo is still won."
+        case .technique: return "Convert small advantages with king activity, trades, and two weaknesses."
+        case .fortress: return "Know when to defend a fortress and when to break one."
+        case .tablebase: return "Recognize reduced endings before you reach them."
+        }
+    }
+}
+
+struct ChessEndgameCase: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let theme: ChessEndgameTheme
+    let trigger: String
+    let shape: String
+    let plan: String
+    let candidates: [String]
+    let drill: String
+    let trap: String
+}
+
+extension ChessLabData {
+    static let endgameCases: [ChessEndgameCase] = [
+        ChessEndgameCase(id: "opposition", title: "Direct Opposition", theme: .kingPawn,
+                         trigger: "Kings face each other with one square between them.",
+                         shape: "Whoever moves second controls the key squares in a pawn ending.",
+                         plan: "Take the opposition with the king, then step around it to escort or stop the pawn.",
+                         candidates: ["Kd5 or Kd4 to face the king", "Keep the pawn on its square", "Wait with the king if you already have it", "Calculate whose move it is after each trade"],
+                         drill: "Solve twelve king-and-pawn positions by naming who has the opposition first.",
+                         trap: "Pushing the pawn too early can throw away the opposition."),
+        ChessEndgameCase(id: "distant-opposition", title: "Distant Opposition", theme: .kingPawn,
+                         trigger: "Kings are separated by several squares on the same rank or file.",
+                         shape: "The opposition still works at a distance, but tempo moves matter.",
+                         plan: "Use king moves on the same line to keep the distant opposition, then convert it into direct opposition at the right moment.",
+                         candidates: ["Kd5 facing Kd7", "Kc4 facing Kc6", "Zigzag only when it preserves the opposition", "Counttempo before pushing"],
+                         drill: "Practice five distant-opposition positions with a strict no-pawn-push rule.",
+                         trap: "A diagonal king move can lose the opposition even though it looks active."),
+        ChessEndgameCase(id: "triangulation", title: "Triangulation", theme: .kingPawn,
+                         trigger: "You need to give the move to the opponent without changing the position.",
+                         shape: "A three-move king triangle loses a tempo at the right time.",
+                         plan: "Move around a triangle so the same position returns with the opponent to move, forcing zugzwang.",
+                         candidates: ["Kb4-Kc4-Kd4", "Wait with the king", "Avoid unnecessary pawn moves", "Use zugzwang to win the opposition"],
+                         drill: "Solve ten triangulation studies and name the target position before moving.",
+                         trap: "Triangulation fails if the opponent has a free waiting pawn move."),
+        ChessEndgameCase(id: "outside-passer-king", title: "Outside Passed Pawn", theme: .kingPawn,
+                         trigger: "One side has a passed pawn far from the enemy king.",
+                         shape: "The passer pulls the king away and creates a second weakness.",
+                         plan: "Advance the outside passer only far enough to distract, then break through on the other side with your king.",
+                         candidates: ["Push the a- or h-pawn", "King toward the weaker side", "Trade the last blocking piece", "Calculate the tempo count"],
+                         drill: "Play five king-and-pawn endings where the outside passer is the only advantage.",
+                         trap: "Pushing the passer too far can make it easy to stop and leave the king behind."),
+        ChessEndgameCase(id: "king-pawn-breakthrough", title: "Pawn Breakthrough", theme: .kingPawn,
+                         trigger: "Pawns are blocked but a sacrifice can create a passer.",
+                         shape: "A pawn sacrifice clears a path for another pawn to queen.",
+                         plan: "Look for a pawn that can be pushed to draw the defender away, then push the pawn behind it.",
+                         candidates: ["b5-b6 then c5-c6", "a4-a5 to deflect", "Sacrifice one pawn to free another", "Count the queen squares"],
+                         drill: "Solve ten breakthrough positions by writing the final queening square first.",
+                         trap: "A breakthrough that gives check to the wrong king shape is still a loss."),
+
+        ChessEndgameCase(id: "lucena", title: "Lucena Position", theme: .rook,
+                         trigger: "Rook and pawn against rook with the pawn on the seventh rank.",
+                         shape: "The winning bridge cuts off the defender and shields the king.",
+                         plan: "Build the bridge with your rook on the fourth rank, then escort the pawn off the seventh.",
+                         candidates: ["Rook to the fourth rank", "King to the queening square side", "Bridge then advance the pawn", "Avoid stalemate tricks"],
+                         drill: "Set up the Lucena position ten times and reach the bridge from memory.",
+                         trap: "Pushing the pawn before building the bridge lets the defender draw."),
+        ChessEndgameCase(id: "philidor", title: "Philidor Position", theme: .rook,
+                         trigger: "Defending rook and pawn against rook with the defender to move.",
+                         shape: "The rook cuts the king off on the third rank and waits.",
+                         plan: "Keep the rook on the third rank, do not check, and wait until the pawn advances before switching to the back rank.",
+                         candidates: ["Rf3 or Rg3", "King behind the pawn", "No premature checks", "Back-rank draw once the pawn moves"],
+                         drill: "Defend the Philidor position against a training partner ten times.",
+                         trap: "Checking from behind lifts the blockade and lets the attacking king advance."),
+        ChessEndgameCase(id: "rook-behind-passer", title: "Rook Behind the Passer", theme: .rook,
+                         trigger: "A passed pawn needs support as it advances.",
+                         shape: "A rook behind the pawn is more useful than a rook in front of it.",
+                         plan: "Place the rook behind the passed pawn, advance the pawn step by step, and activate the king once the rook is fixed.",
+                         candidates: ["Ra1 behind the a-pawn", "Rd1 behind the d-pawn", "King in front of the pawn", "Trade when the ending simplifies"],
+                         drill: "Practice ten rook endings where your only plan is rook behind passer.",
+                         trap: "Putting the rook in front blocks your own pawn."),
+        ChessEndgameCase(id: "rook-cutoff", title: "Fifth-Rank Cutoff", theme: .rook,
+                         trigger: "The enemy king is on a file away from your passed pawn.",
+                         shape: "A rook on the fifth rank prevents the king from reaching the pawn.",
+                         plan: "Cut the king off horizontally, activate your own king, then push the passer under protection.",
+                         candidates: ["Ra5 or Rh5", "King to the center", "Double rooks if needed", "Push only when the king cannot enter"],
+                         drill: "From five rook endings, find the cutoff square before choosing a rook move.",
+                         trap: "A cutoff that can be broken by a king step loses its value."),
+        ChessEndgameCase(id: "rook-vs-minor", title: "Rook Against Minor Piece", theme: .rook,
+                         trigger: "You have a rook against a bishop or knight with pawns on the board.",
+                         shape: "The rook wins when pawns are spread and can be attacked on both wings.",
+                         plan: "Create a second weakness, avoid exchanging into a blocked position, and use the rook to pick off pawns.",
+                         candidates: ["Attack pawns on both wings", "Keep the rook active", "Force the minor piece to defend", "Trade only if the pawn ending wins"],
+                         drill: "Review five rook-versus-minor games and mark the second weakness.",
+                         trap: "A rook is not automatically winning if all pawns are locked on one wing."),
+
+        ChessEndgameCase(id: "bad-bishop-ending", title: "Fix the Bad Bishop", theme: .minor,
+                         trigger: "Your bishop is blocked by pawns on its own color.",
+                         shape: "A bad bishop makes the whole ending hard to play.",
+                         plan: "Move the blocking pawns to the opposite color or trade the bishop for a knight when the structure cannot change.",
+                         candidates: ["Push the blocking pawn", "Trade bishop for knight", "Reroute through a long diagonal", "Place pawns on the opposite color"],
+                         drill: "Find the worst piece in ten minor-piece endings before moving.",
+                         trap: "Saving a bad bishop with slow moves can cost more than trading it."),
+        ChessEndgameCase(id: "bishop-vs-knight-open", title: "Bishop in Open Endings", theme: .minor,
+                         trigger: "Pawns are on both wings and lines are open.",
+                         shape: "The bishop's long range beats the knight when the board opens.",
+                         plan: "Open lines, play on both wings, and force the knight to defend pawns it cannot reach quickly.",
+                         candidates: ["Pawn breaks on both wings", "Bishop on a long diagonal", "Trade queens if ahead", "Target pawns on the bishop's color"],
+                         drill: "Play four open minor-piece endings and compare bishop activity each game.",
+                         trap: "Keeping the board closed can make the bishop worse than the knight."),
+        ChessEndgameCase(id: "knight-vs-bishop-blocked", title: "Knight in Blocked Endings", theme: .minor,
+                         trigger: "Pawns are locked and the position is cramped.",
+                         shape: "The knight's hopping is more useful than a blocked bishop.",
+                         plan: "Block lines, use outposts, and target weak pawns the bishop cannot reach.",
+                         candidates: ["Fix pawns on one color", "Knight to an outpost", "Attack from both wings", "Avoid opening the board"],
+                         drill: "Compare knight and bishop activity in five locked structures.",
+                         trap: "Trading into a blocked ending with a bishop can be a losing decision."),
+        ChessEndgameCase(id: "same-color-bishops", title: "Same-Color Bishops", theme: .minor,
+                         trigger: "Both sides have bishops moving on the same color complex.",
+                         shape: "These endings are often drawn unless you have a clear extra pawn or better king.",
+                         plan: "Create a second weakness, improve the king, and only trade when the remaining pawn ending is winning.",
+                         candidates: ["Activate the king", "Target pawns on the bishop color", "Create an outside passer", "Trade bishops only if winning"],
+                         drill: "Study five same-color bishop endings and write the drawing resource each time.",
+                         trap: "Material alone rarely wins with same-color bishops."),
+        ChessEndgameCase(id: "wrong-rook-pawn-bishop", title: "Wrong Rook Pawn and Bishop", theme: .minor,
+                         trigger: "You have a rook pawn and a bishop that does not control the queening square.",
+                         shape: "The defending king can reach the corner and draw even with extra material.",
+                         plan: "Check the bishop color before pushing. If it is the wrong bishop, look for another plan or trade differently.",
+                         candidates: ["Verify the queening square color", "Avoid needless pawn pushes", "Use the king to cut off the defender", "Know the drawing corner"],
+                         drill: "Test both rook-pawn endings from a tablebase position until the drawing pattern is automatic.",
+                         trap: "Pushing the rook pawn is a common way to throw away a win."),
+
+        ChessEndgameCase(id: "queen-vs-pawn", title: "Queen Against Advanced Pawn", theme: .queen,
+                         trigger: "The opponent has a pawn close to queening and you have a queen.",
+                         shape: "Checks and king approach matter more than material.",
+                         plan: "Check from a safe distance, bring the king closer, and stop the pawn before it reaches the seventh with support.",
+                         candidates: ["Qe4 or Qd3 checks", "King toward the pawn", "Cut off the pawn's support", "Avoid stalemate"],
+                         drill: "Solve ten queen-versus-pawn positions with a move limit.",
+                         trap: "A careless check can let the pawn queen with check."),
+        ChessEndgameCase(id: "queen-king-safety", title: "Queen Ending King Safety", theme: .queen,
+                         trigger: "Both sides have queens and exposed kings.",
+                         shape: "Perpetual checks are always nearby.",
+                         plan: "Keep your king behind pawns, trade queens only when the pawn ending is won, and check only when it gains something.",
+                         candidates: ["Pawn shield for the king", "Queen checks with a purpose", "Trade into a winning pawn ending", "Avoid useless perpetual checks"],
+                         drill: "Review five queen endings and mark every forcing perpetual resource.",
+                         trap: "Trading queens without calculating the pawn ending can lose the win."),
+        ChessEndgameCase(id: "queen-trade-conversion", title: "Trade Queens into a Win", theme: .queen,
+                         trigger: "You are up material or own a protected passer in a queen ending.",
+                         shape: "The queen trade converts an advantage into a calculable ending.",
+                         plan: "Force the trade when your king is active and the remaining pawn structure favors you.",
+                         candidates: ["Offer a queen trade", "Keep the passed pawn", "Activate the king first", "Calculate the pawn race"],
+                         drill: "From ten queen endings, decide whether the queen trade wins or draws.",
+                         trap: "Trading queens with a passive king can turn a win into a draw."),
+
+        ChessEndgameCase(id: "count-tempo-race", title: "Count the Race", theme: .pawnRace,
+                         trigger: "Both sides have passed pawns running toward promotion.",
+                         shape: "The winner is decided by tempo count, not by pawn value.",
+                         plan: "Count how many moves each pawn needs, include checks, then choose the pawn that queens first or with check.",
+                         candidates: ["Push the faster pawn", "Use a check to gain a tempo", "Block the enemy pawn with a piece", "King support if time allows"],
+                         drill: "Solve twelve pawn races by writing both counts before your first move.",
+                         trap: "Queening first still loses if the opponent queens with check."),
+        ChessEndgameCase(id: "passed-pawn-check", title: "Check to Gain a Tempo", theme: .pawnRace,
+                         trigger: "Your pawn is one move from promoting but the enemy pawn is close too.",
+                         shape: "A check can stop the enemy king while keeping your pawn alive.",
+                         plan: "Find a check that forces the king away from the queening square, then promote on the next move.",
+                         candidates: ["Queen check on the file", "Rook check from behind", "Bishop check on the diagonal", "Avoid blocking your own pawn"],
+                         drill: "Solve ten positions where the only winning move is a check before promotion.",
+                         trap: "A check that lets the enemy pawn promote immediately is useless."),
+        ChessEndgameCase(id: "connected-passers", title: "Connected Passed Pawns", theme: .pawnRace,
+                         trigger: "Two adjacent passed pawns advance together.",
+                         shape: "Connected passers protect each other and can force promotion.",
+                         plan: "Push the front pawn only when it is supported, then use the second pawn to escort it to the eighth rank.",
+                         candidates: ["Advance the leading pawn", "Keep pawns side by side", "King in front", "Trade pieces to remove blockers"],
+                         drill: "Practice ten connected-passer endings against a defender with a rook.",
+                         trap: "Splitting connected passers makes both easy to stop."),
+        ChessEndgameCase(id: "rook-pawn-race", title: "Pawn Race With Rooks", theme: .pawnRace,
+                         trigger: "Rooks are present and both sides have passers.",
+                         shape: "Checks, rook sacrifices, and back-rank tricks change the count.",
+                         plan: "Calculate the pure race first, then add every check your rook can give without losing support of its own pawn.",
+                         candidates: ["Rook behind the passer", "Check to gain a move", "Sacrifice the rook to stop a pawn", "King shelter from checks"],
+                         drill: "Solve ten rook-and-pawn races with a written check list.",
+                         trap: "A rook check that abandons your passer can lose the race."),
+
+        ChessEndgameCase(id: "activate-king", title: "Activate the King", theme: .technique,
+                         trigger: "Pieces have come off and the king has no immediate danger.",
+                         shape: "In the endgame the king is a fighting piece.",
+                         plan: "Walk the king to the center before pushing pawns or forcing trades.",
+                         candidates: ["Kd4 or Ke4", "King toward the passed pawn", "Avoid edge squares", "Check whether the king can be cut off"],
+                         drill: "Play five endings starting with your king in the worst possible position.",
+                         trap: "A centralized king that walks into a rook check loses the tempo."),
+        ChessEndgameCase(id: "trade-pieces-not-pawns", title: "Trade Pieces, Not Pawns", theme: .technique,
+                         trigger: "You are up material or have a better structure.",
+                         shape: "Pieces can be traded; pawns are the winning material.",
+                         plan: "Remove the opponent's active pieces while keeping the pawns that create your advantage.",
+                         candidates: ["Trade queens or the active rook", "Keep the passed pawn", "Trade the defender of a weak pawn", "Activate the king before the last trade"],
+                         drill: "From ten positions, list the piece you trade and the pawn you must keep.",
+                         trap: "Trading pawns can erase a winning edge even while pieces come off."),
+        ChessEndgameCase(id: "two-weaknesses", title: "Create Two Weaknesses", theme: .technique,
+                         trigger: "The opponent can defend one target comfortably.",
+                         shape: "Two weaknesses stretch the defense until something falls.",
+                         plan: "Fix one weakness, then open a second front on the opposite wing with a pawn break or rook invasion.",
+                         candidates: ["Fix a pawn with a4 or h4", "Open a file on the other wing", "Trade the defender", "Bring the king to the decisive side"],
+                         drill: "Review five winning endings and name the moment the second weakness appeared.",
+                         trap: "Attacking the same weakness twice is not two weaknesses."),
+        ChessEndgameCase(id: "endgame-zugzwang", title: "Endgame Zugzwang", theme: .technique,
+                         trigger: "The opponent would be fine if it were not their turn.",
+                         shape: "Every move makes something worse, including king and pawn moves.",
+                         plan: "Bring the position to a waiting-move balance, then give the move to the opponent with triangulation or a tempo move.",
+                         candidates: ["Triangulate with the king", "Make a useful pawn waiting move", "Keep a rook on a waiting square", "Avoid giving a free tempo"],
+                         drill: "Solve ten zugzwang endings and name the move you want the opponent to make.",
+                         trap: "A zugzwang plan fails if you run out of safe waiting moves first."),
+        ChessEndgameCase(id: "convert-extra-pawn", title: "Convert One Extra Pawn", theme: .technique,
+                         trigger: "You are up a single pawn with limited material.",
+                         shape: "The extra pawn must become a passer or draw the enemy king away.",
+                         plan: "Activate the king, create a passed pawn, trade pieces, and only push when the opposition is favorable.",
+                         candidates: ["King to the center", "Create a passed pawn", "Trade the defender", "Calculate the opposition"],
+                         drill: "Play ten one-pawn endings from a tablebase starting position.",
+                         trap: "One extra pawn is not a win if all pawns are locked and the king is passive."),
+
+        ChessEndgameCase(id: "fortress-bishop-pawns", title: "Bishop Fortress", theme: .fortress,
+                         trigger: "The defender has a bishop and pawns on the right color complex.",
+                         shape: "A fortress holds even when material is lower.",
+                         plan: "Keep the bishop on the fortress diagonal, avoid pawn moves that open a second route, and wait.",
+                         candidates: ["Bishop on the key diagonal", "Pawns on one color", "King inside the safe zone", "No unnecessary pawn pushes"],
+                         drill: "Defend five fortress positions and identify the move that would break them.",
+                         trap: "One pawn move on the wrong wing can destroy the fortress."),
+        ChessEndgameCase(id: "rook-fortress", title: "Rook Fortress", theme: .fortress,
+                         trigger: "A rook and king can build an impenetrable back-rank wall.",
+                         shape: "The attacker cannot make progress without breaking the wall.",
+                         plan: "Keep the rook on the rank that blocks the king, watch for zugzwang, and trade only if the fortress holds.",
+                         candidates: ["Rook on the back rank", "King protected by pawns", "Avoid checking unnecessarily", "Hold the same setup"],
+                         drill: "Study five fortress draws and write the attacker's only penetration attempt.",
+                         trap: "A forced zugzwang can break even a perfect-looking fortress."),
+        ChessEndgameCase(id: "stalemate-resource", title: "Stalemate Resource", theme: .fortress,
+                         trigger: "You are losing but can reach a position with no legal moves.",
+                         shape: "Stalemate is a defensive resource, not an accident.",
+                         plan: "Look for a move that removes your last legal move while leaving the opponent unable to capture the key piece.",
+                         candidates: ["Pawn to the last safe square", "Rook or queen sacrifice", "King to a corner", "Block with the last piece"],
+                         drill: "Solve ten stalemate studies before using them in games.",
+                         trap: "The opponent can decline the sacrifice if another legal move remains."),
+
+        ChessEndgameCase(id: "king-pawn-tablebase", title: "King and Pawn Tablebase", theme: .tablebase,
+                         trigger: "Only kings and a few pawns remain.",
+                         shape: "Small errors change a win into a draw instantly.",
+                         plan: "Know the key square, the opposition, and the rook-pawn exception before you reach the position.",
+                         candidates: ["Key square in front of the pawn", "Opposition count", "Capture the defender's pawn", "Avoid the wrong corner"],
+                         drill: "Build a list of five king-and-pawn positions you keep misplaying.",
+                         trap: "Pushing the pawn from the wrong square can turn a win into a draw."),
+        ChessEndgameCase(id: "rook-pawn-exceptions", title: "Rook Pawn Exceptions", theme: .tablebase,
+                         trigger: "The only pawn is an a- or h-pawn.",
+                         shape: "The defending king can reach the corner and hold many positions.",
+                         plan: "Check whether the attacking bishop controls the promotion square and whether the defending king can enter the corner.",
+                         candidates: ["Verify bishop color", "King path to the corner", "Avoid premature pawn pushes", "Know the drawn setup"],
+                         drill: "Test both colored bishop versions from a tablebase until the pattern is clear.",
+                         trap: "Extra material does not win with the wrong rook pawn and bishop."),
+        ChessEndgameCase(id: "reduced-material-checklist", title: "Reduced Material Checklist", theme: .tablebase,
+                         trigger: "Only a handful of pieces remain and the result is unclear.",
+                         shape: "A short checklist prevents wasting time in a won or drawn position.",
+                         plan: "Check material, king activity, passed pawns, opposition, and known tablebase exceptions before choosing a move.",
+                         candidates: ["Material count", "King distance to the action", "Pawn race count", "Known drawing pattern"],
+                         drill: "Use the checklist on ten reduced endings and compare with an engine or tablebase.",
+                         trap: "Assuming a position is won because of material alone is the most common error.")
+    ]
+}
+
+struct ChessEndgameDetailView: View {
+    let ending: ChessEndgameCase
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Image(systemName: ending.theme.icon)
+                            .foregroundColor(ending.theme.color)
+                        Text(ending.theme.title)
+                            .font(.caption.weight(.bold))
+                            .foregroundColor(ending.theme.color)
+                    }
+                    Text(ending.title)
+                        .font(.title3.weight(.bold))
+                    Text(ending.trigger)
+                        .font(.caption.monospaced().weight(.semibold))
+                        .foregroundColor(.accentColor)
+                    Text(ending.shape)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+
+                endgameBlock(title: "Position Read", icon: "eye.fill", color: .blue, lines: [ending.shape])
+                endgameBlock(title: "Main Plan", icon: "target", color: .green, lines: [ending.plan])
+                endgameBlock(title: "Candidate Moves", icon: "arrow.branch", color: RahhStyle.accent, lines: ending.candidates)
+                endgameBlock(title: "Drill", icon: "repeat", color: .orange, lines: [ending.drill])
+                endgameBlock(title: "Trap to Avoid", icon: "exclamationmark.triangle.fill", color: .red, lines: [ending.trap])
+            }
+            .padding()
+        }
+        .navigationTitle(ending.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func endgameBlock(title: String, icon: String, color: Color, lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: icon)
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(color)
+            ForEach(lines, id: \.self) { line in
+                HStack(alignment: .top, spacing: 8) {
+                    Circle()
+                        .fill(color)
+                        .frame(width: 5, height: 5)
+                        .padding(.top, 6)
+                    Text(line)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .rahhPanel()
+    }
+}
+
+struct ChessOpeningCounter: Identifiable, Hashable {
+    let id: String
+    let openingID: String
+    let title: String
+    let lines: [String]
+    let idea: String
+    let warning: String
+}
+
+extension ChessLabData {
+    static let openingCounters: [ChessOpeningCounter] = [
+        ChessOpeningCounter(id: "italian-counter", openingID: "italian", title: "Italian counters",
+                            lines: ["Giuoco Pianissimo: 3...Bc5 4.c3 d6 5.d3 Nf6 6.O-O", "Two Knights: 3...Nf6 4.Ng5 d5 5.exd5 Na5", "Hungarian: 3...Be7 4.O-O Nf6 5.Nc3 d6"],
+                            idea: "Challenge e4 and develop before chasing f7.",
+                            warning: "Do not play ...d6 and ...Nf6 and then forget ...d5 or castling."),
+        ChessOpeningCounter(id: "ruy-counter", openingID: "ruy-lopez", title: "Ruy Lopez defenses",
+                            lines: ["Berlin: 3...Nf6 4.O-O Nxe4 5.d4 Nd6 6.Bxc6 dxc6", "Morphy: 3...a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5", "Steinitz: 3...d6 4.c3 Nd7 5.d4 g6"],
+                            idea: "Choose between the solid Berlin and the flexible Morphy.",
+                            warning: "After ...a6 Ba4, do not trade the bishop unless the structure helps."),
+        ChessOpeningCounter(id: "scotch-counter", openingID: "scotch", title: "Scotch counters",
+                            lines: ["Main: 3...exd4 4.Nxd4 Nf6 5.Nc3 Bb4", "Gambit: 3...Nf6 4.Nxc6 bxc6 5.e5", "Open center favors activity over pawn grabbing"],
+                            idea: "Open the center and develop with tempo.",
+                            warning: "Do not grab a pawn with ...Nxd4 if c3 traps the knight."),
+        ChessOpeningCounter(id: "petroff-counter", openingID: "petroff", title: "Petroff counters",
+                            lines: ["Main: 3.Nxe5 d6 4.Nf3 Nxe4 5.d4", "Stafford: 3...Nc6 4.Nxc6 dxc6", "If White plays d3, develop and fight for d4"],
+                            idea: "Mirror the e4 pressure and simplify cleanly.",
+                            warning: "Taking on e4 without the d4 follow-up can lose time."),
+        ChessOpeningCounter(id: "najdorf-counter", openingID: "sicilian-najdorf", title: "Najdorf counterlines",
+                            lines: ["English Attack: 6.Be3 e6 7.Qd2 b5 8.f3", "6.Bg5 e6 7.f4 Qb6", "6.Be2 e6 7.O-O Be7"],
+                            idea: "Use ...e5 or ...b5 according to White's setup.",
+                            warning: "Do not push ...b5 before checking what White's queen and bishop are doing."),
+        ChessOpeningCounter(id: "dragon-counter", openingID: "sicilian-dragon", title: "Dragon counterlines",
+                            lines: ["Yugoslav: 6.Be3 Bg7 7.f3 O-O 8.Qd2 Nc6 9.O-O-O", "Classical: 6.Be2 Bg7 7.O-O", "If White stops long castling, play the normal Dragon"],
+                            idea: "Race on the c-file while covering g6 and d6.",
+                            warning: "...h5 is premature if White has not committed to h4."),
+        ChessOpeningCounter(id: "sveshnikov-counter", openingID: "sicilian-sveshnikov", title: "Sveshnikov counters",
+                            lines: ["Main: 6.Ndb5 d6 7.Bg5 a6 8.Na3 b5", "If Nd5, know the ...Nxd5 tactic", "Castle once the center is stable"],
+                            idea: "Accept the weak d5 square but fight for the center.",
+                            warning: "Do not allow Bg5xf6 followed by Nd5 without a response."),
+        ChessOpeningCounter(id: "french-counter", openingID: "french", title: "French counterlines",
+                            lines: ["Advance: 3.e5 c5 4.c3 Nc6 5.Nf3 Qb6", "Exchange: 3.Nc3 dxe4 4.Nxe4 Nd7", "Winawer: 3.Nc3 Bb4 4.e5 c5"],
+                            idea: "Hit the d4 base with ...c5 and free the bad bishop.",
+                            warning: "...e6 before ...Bf5 traps the light-squared bishop."),
+        ChessOpeningCounter(id: "caro-counter", openingID: "caro-kann", title: "Caro-Kann counters",
+                            lines: ["Classical: 3.Nc3 dxe4 4.Nxe4 Bf5 5.Ng3 Bg6", "Advance: 3.e5 Bf5 4.Nf3 e6 5.Be2 c5", "Panov: 3.c4 dxc4 4.Nf3"],
+                            idea: "Develop the light bishop before ...e6 and hit d4 with ...c5.",
+                            warning: "Trapping your own bishop with ...e6 first wastes the opening."),
+        ChessOpeningCounter(id: "pirc-counter", openingID: "pirc", title: "Pirc counterlines",
+                            lines: ["Austrian: 4.f4 Bg7 5.Nf3 O-O", "Classical: 4.Be3 Bg7 5.Qd2 O-O 6.O-O-O", "Against 150, prepare ...c6 and ...b5"],
+                            idea: "Let White build, then strike with ...e5 or ...c5.",
+                            warning: "Do not strike before development is complete."),
+        ChessOpeningCounter(id: "alekhine-counter", openingID: "alekhine", title: "Alekhine counterlines",
+                            lines: ["Four Pawns: 3.c4 Nb6 4.f4", "Chase pattern: ...Nc6 hits e5", "...g6 and ...Bg7 support the center"],
+                            idea: "Undermine the advanced e5 pawn instead of chasing the knight forever.",
+                            warning: "Overextending with pawns gives Black clear targets."),
+        ChessOpeningCounter(id: "scandi-counter", openingID: "scandinavian", title: "Scandinavian counters",
+                            lines: ["Modern: 2...Qxd5 3.Nc3 Qa5 4.d4 Nf6 5.Nf3 c6", "3...Qd8 solid but loses time", "3...Qd6 keeps the queen active"],
+                            idea: "Use c6 to support d5 and develop the bishop to f5.",
+                            warning: "Do not bring the queen out again after Nc3."),
+        ChessOpeningCounter(id: "kid-counter", openingID: "kings-indian", title: "King's Indian counters",
+                            lines: ["Classical: 5.Nf3 O-O 6.Be2 e5 7.O-O Nc6", "Sämisch: target c4 with ...e5 and ...a6", "Mar del Plata: ...Nc6, ...e5, ...f5"],
+                            idea: "Strike the big center from e5, c5, or f5 at the right moment.",
+                            warning: "If White castles long and pushes h4, you need counterplay immediately."),
+        ChessOpeningCounter(id: "nimzo-counter", openingID: "nimzo-indian", title: "Nimzo counterlines",
+                            lines: ["Rubinstein: 4.e3 O-O 5.Bd3 d5 6.Ne2", "Leningrad: 4.a3 Bxc3+ 5.bxc3", "Sharp 4.e4 d5 5.e5 c5"],
+                            idea: "Pin the knight and prepare ...c5 or ...d5.",
+                            warning: "Doubling White's pawns is not a win by itself; you need a plan."),
+        ChessOpeningCounter(id: "queens-indian-counter", openingID: "queens-indian", title: "Queen's Indian counters",
+                            lines: ["Classical: 4.g3 Bb7 5.Bg2 Be7 6.O-O O-O", "4.Nc3 Bb4 transposes to Nimzo ideas", "...d5 or ...c5 at the right moment"],
+                            idea: "Pressure the long diagonal and hit d5 when the bishop is ready.",
+                            warning: "The bishop on b7 is useless if its diagonal is blocked."),
+        ChessOpeningCounter(id: "slav-counter", openingID: "slav", title: "Slav counters",
+                            lines: ["Main: 4.Nc3 dxc4 5.a4 Bf5 6.e3 e6", "If White plays e3 early, ...Bf5 is comfortable", "Recapture on c4 only when you can hold it"],
+                            idea: "Hold d5 with c6 and develop the light bishop outside the pawn chain.",
+                            warning: "Taking c4 without ...b5 or ...Bf5 support can lose the pawn."),
+        ChessOpeningCounter(id: "qgd-counter", openingID: "qgd", title: "QGD counters",
+                            lines: ["Orthodox: 4.Bg5 Be7 5.e3 O-O 6.Nf3 Nbd7", "Tarrasch: 3.Nc3 Nf6 4.Bg5 Be7 5.e3 O-O 6.cxd5", "Cambridge Springs: ...Qa5 and ...Nbd7"],
+                            idea: "Build a solid wall and break with ...c5 or ...e5.",
+                            warning: "Passive ...Nbd7 and ...Re8 without a break gives White a free attack."),
+        ChessOpeningCounter(id: "grunfeld-counter", openingID: "grunfeld", title: "Grünfeld counters",
+                            lines: ["Exchange: 4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7", "Russian: 4.Nf3 Bg7 5.Qb3", "...Nxd5 and ...Nb4 pressure c2"],
+                            idea: "Attack the broad center before White consolidates.",
+                            warning: "Do not play ...d5 if you cannot recapture cleanly."),
+        ChessOpeningCounter(id: "london-counter", openingID: "london", title: "London counters",
+                            lines: ["Against ...c5, decide between dxc5 and e3", "Against ...Bf5, challenge with f3 and g4", "Black plays ...e6, ...Bd6, ...b6 and fights e4"],
+                            idea: "Do not let White play Ne5, f3, and e4 uninterrupted.",
+                            warning: "The London is a system, not autopilot. Challenge the e4 break."),
+        ChessOpeningCounter(id: "colle-counter", openingID: "colle", title: "Colle counters",
+                            lines: ["...c5 and ...Nc6 hit the d4 base", "...b6 and ...Bb7 pressure the long diagonal", "...Qc7 supports e5 or c5"],
+                            idea: "Stop Re1 and e4 before White gets the ideal triangle.",
+                            warning: "Allowing e4 after Re1 and Nbd2 gives White the main plan."),
+        ChessOpeningCounter(id: "catalan-counter", openingID: "catalan", title: "Catalan counters",
+                            lines: ["Open: 4...dxc4 5.Bg2 a6 6.O-O", "Closed: 4...Be7 5.Bg2 O-O 6.O-O", "...b5 to hold the extra pawn"],
+                            idea: "Either take on c4 and hold it, or castle and challenge the center.",
+                            warning: "The g2 bishop is strong only while the center stays controlled."),
+        ChessOpeningCounter(id: "english-counter", openingID: "english", title: "English counters",
+                            lines: ["Reversed Sicilian: 1.c4 e5 2.Nc3 Nf6 3.g3", "If White plays ...d5, cxd5 and Bg2 is simple", "Symmetric: 1.c4 c5 2.Nc3 Nc6 3.g3 g6"],
+                            idea: "Use reversed Sicilian plans with the c-pawn already advanced.",
+                            warning: "Do not copy Sicilian moves mechanically; the pawn structure is different."),
+        ChessOpeningCounter(id: "reti-counter", openingID: "reti", title: "Réti counters",
+                            lines: ["Réti-Slav: 1.Nf3 d5 2.c4 c6 3.g3 Nf6 4.Bg2", "If Black takes c4, White plays Nbd2 or Qa4", "...Be7, O-O, ...c5 to occupy the center"],
+                            idea: "Choose the resulting structure before move five.",
+                            warning: "Flexibility becomes weakness if you never commit to a plan."),
+        ChessOpeningCounter(id: "kia-counter", openingID: "kia", title: "KIA counters",
+                            lines: ["Against ...c5, prepare e4 and Nbd2", "Against ...e5, challenge with e4 or c3", "Black plays ...Be7, O-O, ...Nc6, ...c5"],
+                            idea: "Use one setup but choose the correct central break.",
+                            warning: "If Black takes the full center with ...e5 and ...c5, you need e4 immediately."),
+        ChessOpeningCounter(id: "birds-counter", openingID: "birds", title: "Bird counters",
+                            lines: ["From's Gambit: 1.f4 e5 2.fxe5 d6", "...d5 and ...Nf6 build a reversed Dutch", "Watch the a7-g1 diagonal before castling"],
+                            idea: "Punish the weakened king diagonal or build a solid reversed Dutch.",
+                            warning: "Never ignore 1...e5 unless you know the gambit."),
+        ChessOpeningCounter(id: "black-e4-counter", openingID: "black-e4-answers", title: "Choose an e4 answer",
+                            lines: ["Sicilian for counterplay", "Caro-Kann or French for solidity", "Najdorf as a main defense and Scandinavian as backup"],
+                            idea: "Pick one main answer and one backup, then learn plans not memorized moves.",
+                            warning: "Switching defenses every game prevents pattern learning."),
+        ChessOpeningCounter(id: "black-d4-counter", openingID: "black-d4-answers", title: "Choose a d4 answer",
+                            lines: ["Nimzo-Indian for pressure", "King's Indian for dynamic play", "Slav for a solid structure"],
+                            idea: "Have a system against the Nimzo, KID, and Slav before playing 1.d4.",
+                            warning: "Do not learn replies to 1.d4 without a plan against c4 and Nf3."),
+        ChessOpeningCounter(id: "four-knights-counter", openingID: "four-knights", title: "Four Knights variations",
+                            lines: ["Spanish Four Knights: 4.Bb5 Bb4 5.O-O O-O", "Scotch Four Knights: 4.d4 exd4 5.Nxd4", "...Bb4 pins the knight before castling"],
+                            idea: "Develop symmetrically and choose the central break carefully.",
+                            warning: "Trading every piece in a symmetric structure rewards patience, not autopilot."),
+        ChessOpeningCounter(id: "vienna-counter", openingID: "vienna", title: "Vienna variations",
+                            lines: ["Vienna Gambit: 3.f4 exf4 4.Nf3", "If Black plays ...d5, challenge the center", "...Bc5 and ...Nf6 develop before attacking"],
+                            idea: "Fight for e5 with f4 but watch the king diagonal.",
+                            warning: "Do not push f5 without a development lead."),
+        ChessOpeningCounter(id: "danish-counter", openingID: "danish", title: "Danish Gambit responses",
+                            lines: ["Accepted: 3...dxc3 4.Bc4 cxb2 5.Bxb2", "Decline with 3...d5", "Return one pawn with ...Nf6 and develop"],
+                            idea: "Decide early whether to accept and develop or decline solidly.",
+                            warning: "Grabbing pawns is dangerous if castling is delayed."),
+        ChessOpeningCounter(id: "philidor-counter", openingID: "philidor", title: "Philidor variations",
+                            lines: ["Main: 3.d4 exd4 4.Nxd4 Nf6 5.Nc3 Be7", "...Nbd7 supports e5", "...f5 only after development"],
+                            idea: "Stay solid but prepare ...d5 or ...f5 at the right moment.",
+                            warning: "...f5 too early leaves e6 and the king weak."),
+        ChessOpeningCounter(id: "sicilian-classical-counter", openingID: "sicilian-classical", title: "Classical Sicilian lines",
+                            lines: ["6.Be3 e6 7.Be2 Be7 8.O-O O-O", "Against long castling, push ...b5", "...d5 equalizes if White plays quietly"],
+                            idea: "Develop naturally and choose ...e6 or ...g6 based on White's setup.",
+                            warning: "...a6 is not urgent if White has not shown the attacking plan."),
+        ChessOpeningCounter(id: "taimanov-counter", openingID: "sicilian-taimanov", title: "Taimanov lines",
+                            lines: ["5.Nc3 a6 6.Be3 Nf6", "...Nge7 keeps the center flexible", "Against long castling, ...b5 and ...Qa5"],
+                            idea: "Use ...e6 and ...a6 for flexible queenside counterplay.",
+                            warning: "...Nf6 can invite e5; know where the knight goes."),
+        ChessOpeningCounter(id: "kan-counter", openingID: "sicilian-kan", title: "Kan lines",
+                            lines: ["5.Nc3 Qc7 6.Bd3 Nf6", "...b5 is the main counterplay", "...Bb7 develops the light bishop"],
+                            idea: "Keep the center light and strike with ...b5.",
+                            warning: "...h6 is a waste unless it stops a real pin."),
+        ChessOpeningCounter(id: "accelerated-counter", openingID: "accelerated-dragon", title: "Accelerated Dragon lines",
+                            lines: ["Maroczy: 5.c4 Nf6 6.Nc3 Bg7", "If White skips c4, aim for ...d5", "Against long castling, ...b5 and ...Rb8"],
+                            idea: "Use the g6 setup but strike the center before it is blocked.",
+                            warning: "...d5 can lose a pawn if the queenside is weak."),
+        ChessOpeningCounter(id: "modern-counter", openingID: "modern-defense", title: "Modern lines",
+                            lines: ["...Nf6, O-O, ...c6 or ...c5", "If White plays c4, prepare ...c5 or ...e5", "Avoid transposing into a bad King's Indian"],
+                            idea: "Strike the center from the flank after finishing development.",
+                            warning: "Fianchetto without a central break gives White a free center."),
+        ChessOpeningCounter(id: "morra-counter", openingID: "smith-morra", title: "Morra Gambit responses",
+                            lines: ["Accepted: 4...dxc3 5.Nxc3 d6 6.Bc4", "Decline with 4...d5", "...Nf6 and ...e6 develop around the extra pawn"],
+                            idea: "Accept and develop, or decline to keep a solid center.",
+                            warning: "Do not spend three moves guarding the extra c-pawn."),
+        ChessOpeningCounter(id: "semi-slav-counter", openingID: "semi-slav", title: "Semi-Slav variations",
+                            lines: ["Moscow: 5.Bg5 h6 6.Bh4", "Anti-Moscow: 5.Bg5 h6 6.Bxf6", "After e3, ...c5 or ...dxc4"],
+                            idea: "Combine the Slav solidity with e6 and prepare ...c5.",
+                            warning: "Taking on c4 commits you to defending b5."),
+        ChessOpeningCounter(id: "benoni-counter", openingID: "benoni", title: "Benoni lines",
+                            lines: ["Modern: 4...exd5 5.cxd5 d6 6.e4 g6", "...b5 is the main break", "...Nbd7 supports the e5 square"],
+                            idea: "Accept the space disadvantage and hit the center from the flank.",
+                            warning: "Do not play ...e6 and ...c5 unless you are ready for d5."),
+        ChessOpeningCounter(id: "benko-counter", openingID: "benko", title: "Benko Gambit lines",
+                            lines: ["Accepted: 4.cxb5 a6 5.bxa6 Bxa6", "If White declines, play ...a6", "...g6 and ...Bg7 before opening the a-file"],
+                            idea: "Trade the b-pawn for lasting a-file pressure.",
+                            warning: "Trading too many pieces kills the gambit compensation."),
+        ChessOpeningCounter(id: "dutch-counter", openingID: "dutch", title: "Dutch variations",
+                            lines: ["Classical: 2.g3 Nf6 3.Bg2 e6", "Stonewall: ...d5, ...e6, ...c6", "Against Stonewall, target e6 with c4 and Nc3"],
+                            idea: "Play for e4 and accept the king weakness created by f5.",
+                            warning: "The f5 pawn gives attacking chances and long-term weakness."),
+        ChessOpeningCounter(id: "bogo-counter", openingID: "bogo-indian", title: "Bogo-Indian lines",
+                            lines: ["4.Nbd2 O-O", "4.Bd2 trades bishops and eases development", "...b6 or ...c5 after the check"],
+                            idea: "Use the early bishop check to choose a structure.",
+                            warning: "Checking is not a plan; still fight for the center."),
+        ChessOpeningCounter(id: "old-indian-counter", openingID: "old-indian", title: "Old Indian lines",
+                            lines: ["3.Nf3 Nbd7 4.Nc3 e5", "If White closes the center, ...c6 and ...b5", "Bishop to b7 or g4"],
+                            idea: "Build with ...Nbd7 and ...e5 rather than sitting passively.",
+                            warning: "...d6 without a follow-up gives White a free center."),
+        ChessOpeningCounter(id: "tromp-counter", openingID: "trompowsky", title: "Trompowsky responses",
+                            lines: ["2...e6 3.e3 c5 4.c3", "...Ne4 can be hit with f3 or Qd3", "...h6 challenges the bishop"],
+                            idea: "Develop around the pin and challenge Bg5 at the right time.",
+                            warning: "Do not trade Bg5 for a knight without a structural gain."),
+        ChessOpeningCounter(id: "jobava-counter", openingID: "jobava-london", title: "Jobava London lines",
+                            lines: ["...e6, ...c5, ...Nc6 before White attacks", "If ...Bf5, challenge with f3 and g4", "Against ...g6, watch h4 and Qd2"],
+                            idea: "Hit the center before White's kingside attack arrives.",
+                            warning: "Do not attack on the wing while the center is still unchallenged.")
+    ]
+}
+
+struct ChessOpeningCounterListView: View {
+    let opening: ChessOpening
+
+    private var counters: [ChessOpeningCounter] {
+        ChessLabData.openingCounters.filter { $0.openingID == opening.id }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(opening.name)
+                        .font(.title3.weight(.bold))
+                    Text("Researched counters and variations")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(RahhStyle.accent)
+                }
+
+                if counters.isEmpty {
+                    Text("No researched counter lines are stored for this opening yet. Use the opening plan and the GM Path opening modules.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .rahhPanel()
+                } else {
+                    ForEach(counters) { counter in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(counter.title)
+                                .font(.subheadline.weight(.bold))
+                            VStack(alignment: .leading, spacing: 5) {
+                                ForEach(counter.lines, id: \.self) { line in
+                                    HStack(alignment: .top, spacing: 7) {
+                                        Text("-")
+                                            .foregroundColor(RahhStyle.accent)
+                                        Text(line)
+                                            .font(.caption)
+                                            .foregroundColor(.primary)
+                                        Spacer(minLength: 0)
+                                    }
+                                }
+                            }
+                            HStack(alignment: .top, spacing: 6) {
+                                Text("IDEA")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(RahhStyle.mint)
+                                Text(counter.idea)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                            HStack(alignment: .top, spacing: 6) {
+                                Text("WATCH")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(.orange)
+                                Text(counter.warning)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .rahhPanel()
+                    }
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("Counters")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
