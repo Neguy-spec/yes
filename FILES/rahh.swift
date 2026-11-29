@@ -99998,3 +99998,46 @@ extension ChessDrillData {
         "endings|Black pawn on f1. Is a king on f8 inside the square of the pawn?|no|The square of the pawn runs f1-h1-h1-f1. A king inside can usually catch the passer.|https://www.chess.com/endgames",
     ]
 }
+[safe-build] building nightly
+[11:29:42] Building with iOS SDK 27.2 (deployment target iOS 15.0+)
+[11:29:43] SDK iOS 27.2 · Swift swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+[11:29:43] Sources 1 files · entry rahh.swift
+[11:29:43] Version 1.0 (1) · release · iOS 15.0+
+[11:29:43] Parsing curriculum sources with the iOS SDK
+<unknown>:0: warning: using sysroot for 'iOS 27.2' but targeting 'arm64-apple-macosx27.2.0'
+<unknown>:0: warning: using sysroot for 'iOS 27.2' but targeting 'arm64-apple-macosx27.2.0'
+  OK Curriculum sources parsed
+  !! Curriculum validator skipped: merged UI sources need the iOS SDK to compile
+  OK Cleaned generated artifacts
+[11:29:43] Building nightly → /Users/builder/clone/nightly/cubething6fbec89.ipa
+[11:29:43] Compiling with xcrun --sdk iphoneos swiftc
+/Users/builder/clone/FILES/rahh.swift:20258:63: error: 'contains' is only available in iOS 16.0 or newer
+ 20173 | }
+ 20174 | 
+ 20175 | extension ChessPosition {
+       | `- note: add '@available' attribute to enclosing extension
+ 20176 |     static func fromFEN(_ fen: String) -> ChessPosition? {
+ 20177 |         let parts = fen.split(separator: " ")
+       :
+ 20223 |     }
+ 20224 | 
+ 20225 |     var fen: String {
+       |         `- note: add '@available' attribute to enclosing property
+ 20226 |         func letter(_ piece: ChessPiece) -> String {
+ 20227 |             let base: String
+       :
+ 20256 |         }
+ 20257 | 
+ 20258 |         let castling = ["K", "Q", "k", "q"].filter { castling.contains($0) }.joined()
+       |                                                               |- error: 'contains' is only available in iOS 16.0 or newer
+       |                                                               `- note: add 'if #available' version check
+ 20259 |         return "\(rows.joined(separator: "/")) \(turn == .white ? "w" : "b") \(castling.isEmpty ? "-" : castling) \(enPassant?.notation ?? "-") 0 1"
+ 20260 |     }
+ERROR Swift compilation failed for cubething app
+[safe-build] build failed with status 1
+build fixer found no automatic repairs
+[safe-build] no automatic repair available; see /Users/builder/clone/.build-fix/report.json
+
+
+Build failed :|
+Step 4 script `validate and build nightly IPA` exited with status code 1
