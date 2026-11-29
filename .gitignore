@@ -16,6 +16,7 @@ playground.xcworkspace
 __pycache__/
 *.pyc
 FILES/output/
+FILES/Resources/Engines/
 
 Carthage/Build/
 

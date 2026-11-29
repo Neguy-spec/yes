@@ -1,3 +1,6 @@
+# Optional engine bundles: set STOCKFISH_URL, MAIA_URL and MAIA_SMALL_URL in
+# CodeMagic → App → Environment variables. Each must be a direct download URL.
+
 workflows:
   nightly-build-ios:
     name: unstable/nightly
@@ -19,6 +22,26 @@ workflows:
         - pattern: main
 
     scripts:
+      - name: download chess engine assets
+        script: |
+          set -euo pipefail
+          mkdir -p FILES/Resources/Engines
+          fetch() {
+            filename="$1"
+            url="$2"
+            if [ -z "$url" ]; then
+              echo "skip $filename: no download URL configured"
+              return 0
+            fi
+            echo "downloading $filename"
+            curl -fL --retry 3 --connect-timeout 20 -o "FILES/Resources/Engines/$filename" "$url"
+            chmod +x "FILES/Resources/Engines/$filename" || true
+          }
+          fetch stockfish "${STOCKFISH_URL:-}"
+          fetch maia3-79m.nnue "${MAIA_URL:-}"
+          fetch maia3-23m.nnue "${MAIA_SMALL_URL:-}"
+          ls -lh FILES/Resources/Engines || true
+
       - name: validate and build nightly IPA
         script: |
           set -euo pipefail
@@ -137,6 +160,26 @@ workflows:
         - pattern: v*
 
     scripts:
+      - name: download chess engine assets
+        script: |
+          set -euo pipefail
+          mkdir -p FILES/Resources/Engines
+          fetch() {
+            filename="$1"
+            url="$2"
+            if [ -z "$url" ]; then
+              echo "skip $filename: no download URL configured"
+              return 0
+            fi
+            echo "downloading $filename"
+            curl -fL --retry 3 --connect-timeout 20 -o "FILES/Resources/Engines/$filename" "$url"
+            chmod +x "FILES/Resources/Engines/$filename" || true
+          }
+          fetch stockfish "${STOCKFISH_URL:-}"
+          fetch maia3-79m.nnue "${MAIA_URL:-}"
+          fetch maia3-23m.nnue "${MAIA_SMALL_URL:-}"
+          ls -lh FILES/Resources/Engines || true
+
       - name: validate and build stable IPA
         script: |
           set -euo pipefail

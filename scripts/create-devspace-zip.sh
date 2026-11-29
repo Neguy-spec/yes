@@ -38,6 +38,9 @@ cp "$ROOT/Templates/Info.plist" "$STAGE/Templates/Info.plist"
 cp "$ROOT/FILES/build_ipa.sh" "$STAGE/FILES/build_ipa.sh"
 cp "$ROOT/FILES/Info.plist" "$STAGE/FILES/Info.plist"
 cp "$ROOT/FILES/AppIcon.png" "$STAGE/FILES/AppIcon.png"
+if [ -d "$ROOT/FILES/Resources" ]; then
+  cp -R "$ROOT/FILES/Resources" "$STAGE/FILES/Resources"
+fi
 
 cp "$ROOT/FILES/rahh.swift" "$STAGE/FILES/rahh.swift"
 
