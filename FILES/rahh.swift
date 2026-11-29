@@ -1,6 +1,5 @@
 // connected Swift sources (previously one file per feature).
 
-// MARK: - rahh.swift
 
 import SwiftUI
 
@@ -16,7 +15,6 @@ struct TestApp: App {
     }
 }
 
-// MARK: - algorithmAlternativesRahh.swift
 
 import Foundation
 
@@ -1103,7 +1101,6 @@ extension CubeLesson {
     }
 }
 
-// MARK: - brainTrainingRahh.swift
 
 import SwiftUI
 
@@ -1558,7 +1555,6 @@ struct BrainTrainingView: View {
     }
 }
 
-// MARK: - cfopCheatsRahh.swift
 
 import SwiftUI
 import UIKit
@@ -1665,7 +1661,6 @@ struct CFOPReferenceView: View {
     }
 }
 
-// MARK: - chessAnalysisRahh.swift
 
 import SwiftUI
 import UIKit
@@ -1945,7 +1940,6 @@ struct ChessAnalysisView: View {
     }
 }
 
-// MARK: - chessExtraRahh.swift
 
 import SwiftUI
 
@@ -2502,7 +2496,6 @@ extension ChessLabData {
     ]
 }
 
-// MARK: - chessLabRahh.swift
 
 import SwiftUI
 
@@ -3446,7 +3439,6 @@ struct ChessMiddlegameDetailView: View {
     }
 }
 
-// MARK: - chessPgnRahh.swift
 
 import Foundation
 
@@ -3702,7 +3694,6 @@ enum ChessPgnAnalyzer {
     }
 }
 
-// MARK: - cubeMoveRahh.swift
 
 import Foundation
 
@@ -4110,7 +4101,6 @@ enum AlgorithmParser {
     }
 }
 
-// MARK: - cubeSceneRahh.swift
 
 import Combine
 @preconcurrency import SceneKit
@@ -4710,7 +4700,6 @@ struct Cube3DView: UIViewRepresentable {
     }
 }
 
-// MARK: - cubeStateRahh.swift
 
 import Foundation
 
@@ -4923,7 +4912,6 @@ struct CubeState: Equatable, Sendable {
     }
 }
 
-// MARK: - extraLessonsRahh.swift
 
 import Foundation
 
@@ -5826,7 +5814,6 @@ extension CubeCurriculum {
     ]
 }
 
-// MARK: - fingerTimerRahh.swift
 
 import SwiftUI
 
@@ -6406,7 +6393,6 @@ struct FingerTimerView: View {
     }
 }
 
-// MARK: - fingertrickEncyclopediaRahh.swift
 
 import SwiftUI
 
@@ -6599,7 +6585,6 @@ struct FingertrickEncyclopediaView: View {
     }
 }
 
-// MARK: - handLabRahh.swift
 
 import SwiftUI
 
@@ -7527,7 +7512,6 @@ struct HandTutorialDetailView: View {
     }
 }
 
-// MARK: - homeRahh.swift
 
 import SwiftUI
 
@@ -7645,7 +7629,6 @@ struct HomeView: View {
     }
 }
 
-// MARK: - learnRahh.swift
 
 import SwiftUI
 
@@ -8005,7 +7988,6 @@ struct LearnView: View {
     }
 }
 
-// MARK: - lessonPlayerRahh.swift
 
 import SwiftUI
 import UIKit
@@ -8708,7 +8690,6 @@ struct LessonDetailView: View {
     }
 }
 
-// MARK: - lessonsRahh.swift
 
 import Foundation
 
@@ -11552,7 +11533,6 @@ enum CubeCurriculum {
 
 }
 
-// MARK: - memCardsRahh.swift
 
 import Foundation
 
@@ -11587,7 +11567,6 @@ enum MemCards {
     }
 }
 
-// MARK: - memDrillsRahh.swift
 
 import SwiftUI
 
@@ -11905,7 +11884,6 @@ struct DrillzView: View {
     }
 }
 
-// MARK: - practiceRahh.swift
 
 import SwiftUI
 
@@ -12264,7 +12242,6 @@ struct PracticeView: View {
 
 }
 
-// MARK: - progressRahh.swift
 
 import Foundation
 
@@ -12294,7 +12271,6 @@ enum LessonProgress {
     }
 }
 
-// MARK: - shakeUnlockRahh.swift
 
 import Combine
 import CoreMotion
@@ -12381,7 +12357,6 @@ final class ShakeUnlockMonitor: ObservableObject {
     }
 }
 
-// MARK: - spotifyRahh.swift
 
 import AuthenticationServices
 import Combine
@@ -13154,7 +13129,6 @@ struct SpotifyView: View {
     }
 }
 
-// MARK: - themeRahh.swift
 
 import SwiftUI
 
@@ -13242,7 +13216,6 @@ struct CategoryChips: View {
     }
 }
 
-// MARK: - zbAcademyRahh.swift
 
 import SwiftUI
 import UIKit
@@ -14240,7 +14213,6 @@ struct ZBLSCaseDetailView: View {
     }
 }
 
-// MARK: - zbAlgorithmsRahh.swift
 
 import Foundation
 
@@ -14979,7 +14951,6 @@ enum ZBExplanationEngine {
     }
 }
 
-// MARK: - zbStepsRahh.swift
 
 import Foundation
 
@@ -15448,7 +15419,6 @@ enum ZBAcademyData {
     ]
 }
 
-// MARK: - zbWalkthroughRahh.swift
 
 import Foundation
 
@@ -15807,7 +15777,6 @@ enum ZBWalkthroughStore {
     }
 }
 
-// MARK: - zblsCasesRahh.swift
 
 import Foundation
 
@@ -16214,7 +16183,6 @@ enum ZBLSCaseStore {
     }
 }
 
-// MARK: - chessStormRahh.swift
 
 import Foundation
 import SwiftUI
@@ -16670,7 +16638,6 @@ extension ChessPgnMove {
     }
 }
 
-// MARK: - chessEngineLibraryRahh.swift
 
 import Foundation
 import SwiftUI
@@ -16863,7 +16830,6 @@ struct ChessEngineLibraryView: View {
     }
 }
 
-// MARK: - rahhStyleRahh.swift
 
 import SwiftUI
 
