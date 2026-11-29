@@ -45,7 +45,7 @@ workflows:
       - name: swiftc parse check
         script: |
           set -euo pipefail
-          xcrun swiftc -parse FILES/rahh.swift
+          xcrun --sdk iphoneos swiftc -parse FILES/rahh.swift
 
       - name: validate and build nightly IPA
         script: |
@@ -188,7 +188,7 @@ workflows:
       - name: swiftc parse check
         script: |
           set -euo pipefail
-          xcrun swiftc -parse FILES/rahh.swift
+          xcrun --sdk iphoneos swiftc -parse FILES/rahh.swift
 
       - name: validate and build stable IPA
         script: |
