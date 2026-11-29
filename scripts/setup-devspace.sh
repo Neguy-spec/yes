@@ -10,14 +10,7 @@ bash scripts/install-swift.sh
 
 chmod +x autocommit.sh watch-autocommit.sh FILES/build_ipa.sh scripts/*.sh scripts/*.py Tools/*.py
 
-if command -v pgrep >/dev/null 2>&1; then
-  if ! pgrep -f 'watch-autocommit.sh' >/dev/null 2>&1; then
-    nohup bash "$REPO_ROOT/watch-autocommit.sh" > /tmp/opencode/watch-autocommit.log 2>&1 < /dev/null &
-    echo "Started autocommit watcher"
-  else
-    echo "Autocommit watcher already running"
-  fi
-fi
+bash "$REPO_ROOT/scripts/start-autocommit.sh"
 
 if command -v make >/dev/null 2>&1; then
   make check
