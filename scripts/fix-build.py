@@ -189,9 +189,9 @@ class Fixer:
         if sources:
             return
         if not self.apply_changes:
-            self.applied.append("create FILES/rahhh.swift")
+            self.applied.append("create FILES/rahh.swift")
             return
-        write_text(FILES / "rahhh.swift", MIN_APP, self, "created missing SwiftUI entry file")
+        write_text(FILES / "rahh.swift", MIN_APP, self, "created missing SwiftUI entry file")
 
     def fix_entry_point(self):
         sources = sorted(FILES.glob("*.swift"))
@@ -204,7 +204,7 @@ class Fixer:
             if not self.apply_changes:
                 self.applied.append("add @main entry point")
                 return
-            preferred = FILES / "rahhh.swift"
+            preferred = FILES / "rahh.swift"
             if preferred in sources:
                 path = preferred
                 text = read_text(path)
@@ -217,7 +217,7 @@ class Fixer:
                 text += ENTRY_APPEND
             write_text(path, text, self, "added @main entry point")
             return
-        preferred = FILES / "rahhh.swift"
+        preferred = FILES / "rahh.swift"
         keeper = preferred if preferred in entries else entries[0]
         if not self.apply_changes:
             self.applied.append(f"keep one @main in {keeper.name}")
