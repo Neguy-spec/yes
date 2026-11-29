@@ -2006,7 +2006,7 @@ struct ChessMiddlegamePlan: Identifiable, Hashable {
 }
 
 extension ChessLabData {
-    static let openings: [ChessOpening] = coreOpenings + advancedOpenings
+    static let openings: [ChessOpening] = coreOpenings + advancedOpenings + chessComExtras
     static let bots: [ChessBotGuide] = coreBots + modernBots
 
     static let advancedOpenings: [ChessOpening] = [
@@ -3154,6 +3154,7 @@ struct ChessLabView: View {
         case openings
         case middlegame
         case endgame
+        case theory
         case roadmap
         case bots
         case storm
@@ -3170,6 +3171,7 @@ struct ChessLabView: View {
             case .openings: return "Openings"
             case .middlegame: return "Middlegame"
             case .endgame: return "Endgame"
+            case .theory: return "If / Then Theory"
             case .roadmap: return "After Lessons"
             case .bots: return "Bots"
             case .storm: return "Puzzle Storm"
@@ -3187,6 +3189,7 @@ struct ChessLabView: View {
     @State private var family: ChessFamily = .openGames
     @State private var middleTheme: ChessMiddleTheme = .pawnStructure
     @State private var endgameTheme: ChessEndgameTheme = .kingPawn
+    @State private var theoryGroup: ChessTheoryGroup = .opening
     @State private var query: String = ""
 
     private var openings: [ChessOpening] {
@@ -3230,6 +3233,7 @@ struct ChessLabView: View {
                     case .openings: openingsSection
                     case .middlegame: middlegameSection
                     case .endgame: endgameSection
+                    case .theory: theorySection
                     case .roadmap: roadmapSection
                     case .bots: botsSection
                     case .storm: ChessPuzzleStormView()
@@ -3508,6 +3512,142 @@ struct ChessLabView: View {
                 || ending.trigger.lowercased().contains(needle)
                 || ending.shape.lowercased().contains(needle)
                 || ending.plan.lowercased().contains(needle)
+        }
+    }
+
+    private var theorySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("Search if/then rules", text: $query)
+                .textFieldStyle(.roundedBorder)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ChessTheoryGroup.allCases) { option in
+                        Button(action: { theoryGroup = option }) {
+                            HStack(spacing: 5) {
+                                Image(systemName: option.icon)
+                                Text(option.title)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(theoryGroup == option ? option.color.opacity(0.22) : Color(.tertiarySystemBackground))
+                            .foregroundColor(theoryGroup == option ? option.color : .primary)
+                            .cornerRadius(5)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Chess.com sources", systemImage: "link.circle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(RahhStyle.accent)
+                Text("Read from chess.com Openings, Explorer, Lessons, and Endgames. These are bundled if/then notes from those public references, not a live scrape. Each rule has its source link below.")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        Link("Openings", destination: URL(string: "https://www.chess.com/openings")!)
+                        Link("Principles", destination: URL(string: "https://www.chess.com/lessons/opening-principles")!)
+                        Link("Explorer", destination: URL(string: "https://www.chess.com/analysis/explorer")!)
+                        Link("Lessons", destination: URL(string: "https://www.chess.com/lessons/openings")!)
+                        Link("Endgames", destination: URL(string: "https://www.chess.com/endgames")!)
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.blue)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .rahhPanel()
+
+            Text("\(theoryCases.count) if/then rules")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(.secondary)
+
+            ForEach(theoryCases) { rule in
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 6) {
+                        Image(systemName: rule.group.icon)
+                            .foregroundColor(rule.group.color)
+                        Text(rule.group.title)
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(rule.group.color)
+                        Spacer(minLength: 0)
+                    }
+                    Text(rule.title)
+                        .font(.subheadline.weight(.bold))
+                    HStack(alignment: .top, spacing: 6) {
+                        Text("IF")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(.orange)
+                        Text(rule.trigger)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Spacer(minLength: 0)
+                    }
+                    HStack(alignment: .top, spacing: 6) {
+                        Text("THEN")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(RahhStyle.mint)
+                        Text(rule.thenMove)
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.primary)
+                        Spacer(minLength: 0)
+                    }
+                    HStack(alignment: .top, spacing: 6) {
+                        Text("WHY")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(RahhStyle.accent)
+                        Text(rule.why)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                        Spacer(minLength: 0)
+                    }
+                    HStack(alignment: .top, spacing: 6) {
+                        Text("SRC")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(.blue)
+                        if rule.source.hasPrefix("http"), let sourceURL = URL(string: rule.source) {
+                            Link(rule.source.replacingOccurrences(of: "https://www.", with: ""), destination: sourceURL)
+                                .font(.caption2)
+                                .foregroundColor(.blue)
+                                .lineLimit(1)
+                        } else {
+                            Text(rule.source)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .rahhPanel()
+            }
+
+            if theoryCases.isEmpty {
+                Text("No if/then rule matches that search.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
+            }
+        }
+    }
+
+    private var theoryCases: [ChessTheoryCase] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return ChessLabData.theoryCases.filter { rule in
+            guard rule.group == theoryGroup else { return false }
+            guard !needle.isEmpty else { return true }
+            return rule.title.lowercased().contains(needle)
+                || rule.trigger.lowercased().contains(needle)
+                || rule.thenMove.lowercased().contains(needle)
+                || rule.why.lowercased().contains(needle)
+                || rule.source.lowercased().contains(needle)
         }
     }
 
@@ -18173,7 +18313,55 @@ extension ChessLabData {
         ChessOpeningCounter(id: "jobava-counter", openingID: "jobava-london", title: "Jobava London lines",
                             lines: ["...e6, ...c5, ...Nc6 before White attacks", "If ...Bf5, challenge with f3 and g4", "Against ...g6, watch h4 and Qd2"],
                             idea: "Hit the center before White's kingside attack arrives.",
-                            warning: "Do not attack on the wing while the center is still unchallenged.")
+                            warning: "Do not attack on the wing while the center is still unchallenged."),
+        ChessOpeningCounter(id: "kings-gambit-counter", openingID: "kings-gambit", title: "King's Gambit responses",
+                            lines: ["Accepted: 2...exf4 3.Nf3 d6", "Fischer: 3...d6 then ...g5", "Declined: 2...d5 hits the center at once"],
+                            idea: "Either keep the pawn with ...d6 or punish the king weakness with ...d5.",
+                            warning: "Do not allow Qh4+ before developing a knight to f3."),
+        ChessOpeningCounter(id: "evans-counter", openingID: "evans-gambit", title: "Evans Gambit responses",
+                            lines: ["Declined: 4...Bb6 5.b5 Na5 6.Nxe5", "Accepted: 4...Bxb4 5.c3 Ba5 6.d4", "Black's best practical result comes from declining"],
+                            idea: "Decline to avoid long forced lines and catch up with ...Nf6 and ...d6.",
+                            warning: "Greedy pawn grabbing leaves Black behind in development."),
+        ChessOpeningCounter(id: "qga-counter", openingID: "queens-gambit-accepted", title: "QGA responses",
+                            lines: ["3.Nf3 Nf6 4.e3 e6 5.Bxc4 c5", "Develop ...Bf5 or ...Bb7 before ...e6", "Use ...c5 to hit the d4 pawn"],
+                            idea: "Take the pawn but develop immediately and challenge the center.",
+                            warning: "Defending c4 with ...b5 wastes time and weakens the queenside."),
+        ChessOpeningCounter(id: "albin-counter", openingID: "albin-countergambit", title: "Albin Countergambit responses",
+                            lines: ["3.dxe5 d4 4.e3", "Black follows with ...Nc6 and ...Bg4", "White returns the pawn when development matters more"],
+                            idea: "Accept the gambit and develop around the advanced d-pawn.",
+                            warning: "Holding the e5 pawn can let Black's attack grow."),
+        ChessOpeningCounter(id: "queens-pawn-counter", openingID: "queens-pawn-opening", title: "Queen's Pawn systems",
+                            lines: ["1...d5 leads to QGD, Slav, or London setups", "1...Nf6 can become Nimzo, KID, or QID", "Decide your system by move three"],
+                            idea: "Use move-order flexibility to reach your preferred structure.",
+                            warning: "Flexibility becomes drift if you never choose a central plan."),
+        ChessOpeningCounter(id: "st-george-counter", openingID: "st-george", title: "St George responses",
+                            lines: ["White: a4 or c4 challenges the b5 pawn", "Black: ...Bb7, ...e6, ...c5 strikes the center", "GOAT Horns must break the center before White castles"],
+                            idea: "Punish wing-pawn expansion with a central break.",
+                            warning: "Black's ...a6 and ...b5 cannot replace development."),
+        ChessOpeningCounter(id: "kings-fianchetto-counter", openingID: "kings-fianchetto", title: "King's Fianchetto responses",
+                            lines: ["Can transpose to KIA, English, or Catalan", "If Black fills the center, prepare d4, c4, or e4", "The g2 bishop needs an open diagonal"],
+                            idea: "Choose the resulting central structure before move five.",
+                            warning: "A slow fianchetto with no counter gives Black a free center."),
+        ChessOpeningCounter(id: "nimzo-larsen-counter", openingID: "nimzo-larsen", title: "Nimzo-Larsen responses",
+                            lines: ["If ...e5 and ...Nc6, hit the center with d4", "...g6 and ...Bg7 pressures b2", "Watch the a1-h8 diagonal before castling"],
+                            idea: "Play on the long diagonal but challenge the center quickly.",
+                            warning: "b3 and Bb2 alone are too slow against a broad center."),
+        ChessOpeningCounter(id: "polish-counter", openingID: "polish", title: "Polish Opening responses",
+                            lines: ["If ...Bxb4, gain time with a3", "Prepare c4 before the b-pawn becomes weak", "Black can answer ...e5 or ...d5"],
+                            idea: "Support the wing advance with a central break.",
+                            warning: "An unsupported b4 pawn becomes a permanent target."),
+        ChessOpeningCounter(id: "grob-counter", openingID: "grob", title: "Grob responses",
+                            lines: ["Decline: 1...d5 2.Bg2", "Accept: 1...g5 gives White an immediate target", "Black develops quickly around the extra pawn"],
+                            idea: "Do not chase the g-pawn; build the center and castle.",
+                            warning: "1.g4 permanently weakens the White king."),
+        ChessOpeningCounter(id: "kings-pawn-counter", openingID: "kings-pawn-opening", title: "Choose a 1.e4 defense",
+                            lines: ["Sicilian for counterplay", "Ruy or Italian ideas after 1...e5", "French, Caro, or Scandinavian for structure"],
+                            idea: "Have one main reply and one backup with a known middlegame plan.",
+                            warning: "Switching defenses every game prevents pattern learning."),
+        ChessOpeningCounter(id: "kia-counter-extra", openingID: "kings-indian-attack", title: "King's Indian Attack variations",
+                            lines: ["Yugoslav: 1.Nf3 d5 2.g3 Nf6 3.Bg2", "Keres: 2...Bg4 before ...Nd7 and ...c6", "Sicilian KIA: 2...c5 3.Bg2 Nc6 4.O-O"],
+                            idea: "Choose ...c6 to block the bishop or ...c5 and ...b5 for space.",
+                            warning: "Without the e4 break, Black's big center can roll White over.")
     ]
 }
 
@@ -18245,4 +18433,320 @@ struct ChessOpeningCounterListView: View {
         .navigationTitle("Counters")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+enum ChessTheoryGroup: String, CaseIterable, Identifiable {
+    case principles
+    case opening
+    case middlegame
+    case defense
+    case tactics
+    case transition
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .principles: return "Principles"
+        case .opening: return "Openings"
+        case .middlegame: return "Middlegame"
+        case .defense: return "Defense"
+        case .tactics: return "Tactics"
+        case .transition: return "Transition"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .principles: return "checkmark.seal.fill"
+        case .opening: return "book"
+        case .middlegame: return "arrow.branch"
+        case .defense: return "shield.fill"
+        case .tactics: return "target"
+        case .transition: return "arrow.right.circle.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .principles: return RahhStyle.mint
+        case .opening: return .blue
+        case .middlegame: return .green
+        case .defense: return .orange
+        case .tactics: return RahhStyle.accent
+        case .transition: return .teal
+        }
+    }
+}
+
+struct ChessTheoryCase: Identifiable, Hashable {
+    let id: String
+    let group: ChessTheoryGroup
+    let title: String
+    let trigger: String
+    let thenMove: String
+    let why: String
+    let source: String
+}
+
+extension ChessLabData {
+    static let chessComExtras: [ChessOpening] = [
+        ChessOpening(
+            id: "kings-gambit",
+            name: "King's Gambit",
+            family: .openGames,
+            moves: "1.e4 e5 2.f4",
+            shape: "White offers a pawn to divert e5 and attack f7.",
+            whitePlan: "3.Nf3, develop, castle, and use the f-file and Bc4 against f7.",
+            blackPlan: "Accept with ...exf4 and play ...d6 with ...g5, or decline with ...d5.",
+            followUps: ["Knight's Gambit: 2...exf4 3.Nf3", "Fischer Defense: 3...d6 then ...g5", "Falkbeer: 2...d5 hits the center immediately"],
+            trap: "White's king can be exposed after ...Qh4+ if f4 is pushed without development."
+        ),
+        ChessOpening(
+            id: "evans-gambit",
+            name: "Evans Gambit",
+            family: .openGames,
+            moves: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4",
+            shape: "White gives a wing pawn for rapid development and an attack.",
+            whitePlan: "Recapture on b4, play c3 and d4, castle, and target f7.",
+            blackPlan: "Decline with 4...Bb6, develop ...Nf6 and ...d6, and castle when safe.",
+            followUps: ["Declined: 4...Bb6 5.b5 Na5 6.Nxe5", "Accepted: 4...Bxb4 5.c3 Ba5 6.d4", "Black's best practical score comes from declining"],
+            trap: "Accepting every pawn can leave Black far behind in development."
+        ),
+        ChessOpening(
+            id: "queens-gambit-accepted",
+            name: "Queen's Gambit Accepted",
+            family: .closedGames,
+            moves: "1.d4 d5 2.c4 dxc4",
+            shape: "Black takes the c-pawn but should not cling to it.",
+            whitePlan: "Recapture with e3 or Nf3, build a center, and use the open c-file.",
+            blackPlan: "Develop ...Nf6, ...e6, ...Be7, ...Bb7 or ...Bg4, and hit d4 with ...c5.",
+            followUps: ["Main: 3.Nf3 Nf6 4.e3 e6 5.Bxc4 c5", "Black's light bishop belongs on b7 or g4", "Do not defend c4 with ...b5 too early"],
+            trap: "Holding the extra pawn with ...b5 can waste development."
+        ),
+        ChessOpening(
+            id: "albin-countergambit",
+            name: "Albin Countergambit",
+            family: .closedGames,
+            moves: "1.d4 d5 2.c4 e5",
+            shape: "Black answers the gambit with a central counter-gambit.",
+            whitePlan: "Take with dxe5, support the extra pawn, and return it if it blocks development.",
+            blackPlan: "Push ...d4, develop ...Nc6 and ...Bg4, and attack the White king.",
+            followUps: ["Main: 3.dxe5 d4 4.e3", "Black gets an advanced d-pawn but gives White material", "White should avoid holding every pawn"],
+            trap: "Black's attack is dangerous only if White neglects development."
+        ),
+        ChessOpening(
+            id: "queens-pawn-opening",
+            name: "Queen's Pawn Opening",
+            family: .closedGames,
+            moves: "1.d4",
+            shape: "A flexible central start that can transpose into many systems.",
+            whitePlan: "Choose between c4, Nf3, Bf4, and g3 based on Black's setup.",
+            blackPlan: "Occupy the center with ...d5 or ...Nf6 and prepare a defined structure.",
+            followUps: ["1...d5 transposes to QGD, Slav, or London", "1...Nf6 can become Indian systems", "Decide the system by move three"],
+            trap: "Playing 1.d4 without a plan against the Nimzo and King's Indian invites trouble."
+        ),
+        ChessOpening(
+            id: "st-george",
+            name: "St George Defense",
+            family: .semiOpen,
+            moves: "1.e4 a6 2.d4 b5",
+            shape: "Black prepares queenside expansion immediately.",
+            whitePlan: "Take the center, open lines, and punish the time spent on wing pawns.",
+            blackPlan: "...Bb7, ...e6, ...c5, and use the b-pawn to gain space.",
+            followUps: ["GOAT Horns setup uses ...a6 and ...b5 before normal development", "White can play a4 or c4 to challenge the wing", "Black must strike the center before White castles"],
+            trap: "Wing pawns cannot replace central development."
+        ),
+        ChessOpening(
+            id: "kings-fianchetto",
+            name: "King's Fianchetto Opening",
+            family: .flank,
+            moves: "1.g3",
+            shape: "White fianchettoes early and keeps the center flexible.",
+            whitePlan: "Bg2, Nf3, O-O, then d4, c4, or e4 depending on Black.",
+            blackPlan: "Occupy the center with ...d5, ...e5, or ...c5 and challenge g2.",
+            followUps: ["Can transpose to KIA, English, or Catalan", "If Black takes the center, prepare an immediate break", "The g2 bishop needs an open diagonal"],
+            trap: "A slow fianchetto with no central counter gives Black a free center."
+        ),
+        ChessOpening(
+            id: "nimzo-larsen",
+            name: "Nimzowitsch-Larsen Attack",
+            family: .flank,
+            moves: "1.b3",
+            shape: "White plays for the long diagonal and avoids main theory.",
+            whitePlan: "Bb2, Nf3, e3 or g3, and pressure the center from b2.",
+            blackPlan: "Build a broad center and challenge the b2 bishop.",
+            followUps: ["If ...e5 and ...Nc6, hit the center with d4", "...g6 and ...Bg7 pressures b2", "Watch the long diagonal before castling"],
+            trap: "Playing only b3 and Bb2 without a central plan is too slow."
+        ),
+        ChessOpening(
+            id: "polish",
+            name: "Polish Opening",
+            family: .flank,
+            moves: "1.b4",
+            shape: "White expands on the queenside immediately.",
+            whitePlan: "Bb2, e3, Nf3, and challenge the center with c4 or d4.",
+            blackPlan: "Take the center with ...e5 or ...d5 and target b4.",
+            followUps: ["If Black plays ...Bxb4, gain time with a3", "Prepare c4 before the b-pawn becomes weak", "Do not ignore the center"],
+            trap: "The b-pawn can become a target if it advances without support."
+        ),
+        ChessOpening(
+            id: "grob",
+            name: "Grob Opening",
+            family: .flank,
+            moves: "1.g4",
+            shape: "White offers the g-pawn to attack quickly on the wing.",
+            whitePlan: "Bg2, c4 or e4, and use the open g-file if Black accepts.",
+            blackPlan: "Decline with ...d5 or accept and develop quickly around the extra pawn.",
+            followUps: ["1...d5 2.Bg2 is the simple decline", "1...g5 gives Black a symmetric target", "White must create threats immediately"],
+            trap: "1.g4 permanently weakens White's king position."
+        ),
+        ChessOpening(
+            id: "kings-pawn-opening",
+            name: "King's Pawn Opening",
+            family: .openGames,
+            moves: "1.e4",
+            shape: "White attacks d5 and f5 and frees the bishop and queen diagonals.",
+            whitePlan: "Choose one main answer to each Black reply: Sicilian, e5, French, Caro, or Scandinavian.",
+            blackPlan: "Pick a defense with a clear plan instead of switching every game.",
+            followUps: ["Sicilian: 1...c5 creates imbalance and hits d4", "Ruy/Italian: 1...e5 leads to open development games", "French/Caro: 1...e6 or 1...c6 prepares ...d5"],
+            trap: "1.e4 is aggressive but theory-heavy; know your main line before playing it."
+        ),
+        ChessOpening(
+            id: "kings-indian-attack",
+            name: "King's Indian Attack",
+            family: .flank,
+            moves: "1.Nf3 d5 2.g3",
+            shape: "White fianchettoes and castles quickly, then chooses the central break.",
+            whitePlan: "Nf3, g3, Bg2, O-O, d3, Nbd2, e4, and attack the king.",
+            blackPlan: "Choose ...c6 to blunt the bishop or ...c5 and ...b5 for queenside space.",
+            followUps: ["Yugoslav: 2...Nf6 develops and claims space", "Keres: 2...Bg4 before ...Nd7 and ...c6", "Sicilian KIA: 2...c5, Bg2, O-O, then ...e5 or ...Nf6"],
+            trap: "The KIA allows Black a big center; without a timely e4 break White gets squeezed."
+        )
+    ]
+
+    static let theoryCases: [ChessTheoryCase] = [
+        ChessTheoryCase(id: "it-gin piano", group: .opening, title: "Italian Giuoco Piano", trigger: "After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5", thenMove: "4.c3 d6 5.d3 Nf6 6.O-O", why: "Build a solid center, develop, and keep the d4 break available.", source: "https://www.chess.com/openings/Italian-Game"),
+        ChessTheoryCase(id: "it-evans", group: .opening, title: "Evans Gambit reply", trigger: "White plays 4.b4 after ...Bc5", thenMove: "4...Bb6, then ...Nf6 and ...d6", why: "Declining is the best practical score and avoids long forced theory.", source: "https://www.chess.com/openings/Italian-Game"),
+        ChessTheoryCase(id: "it-two-knights", group: .opening, title: "Two Knights counter", trigger: "Black answers 3.Bc4 with 3...Nf6", thenMove: "4.Ng5 d5 5.exd5 Na5", why: "Strike e4 immediately instead of defending passively.", source: "https://www.chess.com/openings/Italian-Game"),
+        ChessTheoryCase(id: "ruy-morphy", group: .opening, title: "Ruy Morphy plan", trigger: "After 3.Bb5 a6 4.Ba4 Nf6", thenMove: "5.O-O Be7 6.Re1 b5", why: "Castle, challenge e5, and gain queenside space.", source: "https://www.chess.com/openings/Ruy-Lopez-Opening"),
+        ChessTheoryCase(id: "ruy-berlin", group: .opening, title: "Berlin defense", trigger: "Black plays 3...Nf6 against Ruy Lopez", thenMove: "4.O-O Nxe4 5.d4 Nd6", why: "Trade pieces and reach a solid endgame-friendly structure.", source: "https://www.chess.com/openings/Ruy-Lopez-Opening"),
+        ChessTheoryCase(id: "qg-accept", group: .opening, title: "Queen's Gambit Accepted", trigger: "Black plays 2...dxc4", thenMove: "Develop with ...Nf6, ...e6, ...Be7 and recapture later", why: "Black should not spend moves clinging to the pawn.", source: "https://www.chess.com/openings/Queens-Gambit"),
+        ChessTheoryCase(id: "qg-slav", group: .opening, title: "Slav answer", trigger: "Black answers 2.c4 with 2...c6", thenMove: "4.Nc3 dxc4 5.a4 Bf5", why: "Support d5 and free the light bishop before ...e6.", source: "https://www.chess.com/openings/Queens-Gambit"),
+        ChessTheoryCase(id: "qg-declined", group: .opening, title: "QGD break", trigger: "Black declines with 2...e6", thenMove: "Prepare ...c5 or ...e5 after ...Be7 and O-O", why: "A passive wall without a break gives White a free attack.", source: "https://www.chess.com/openings/Queens-Gambit"),
+        ChessTheoryCase(id: "qg-albin", group: .opening, title: "Albin Countergambit", trigger: "Black plays 2...e5 after 1.d4 d5 2.c4", thenMove: "3.dxe5 d4 4.e3", why: "White takes the pawn but must develop around the advanced d-pawn.", source: "https://www.chess.com/openings/Queens-Gambit"),
+        ChessTheoryCase(id: "kg-accept", group: .opening, title: "King's Gambit Accepted", trigger: "White plays 2.f4 and Black takes on f4", thenMove: "3.Nf3, then develop and pressure f7", why: "Nf3 stops ...Qh4+ and starts kingside development.", source: "https://www.chess.com/openings/Kings-Gambit"),
+        ChessTheoryCase(id: "kg-fischer", group: .opening, title: "Fischer Defense", trigger: "White plays 3.Nf3 in the King's Gambit", thenMove: "3...d6 and prepare ...g5", why: "Keep the f4 pawn or build pressure on the kingside.", source: "https://www.chess.com/openings/Kings-Gambit"),
+        ChessTheoryCase(id: "kg-falkbeer", group: .opening, title: "Falkbeer Countergambit", trigger: "Black declines 2.f4 with 2...d5", thenMove: "Open the center and target White's exposed king", why: "The f2-f4 move weakens the king, so strike the center at once.", source: "https://www.chess.com/openings/Kings-Gambit"),
+        ChessTheoryCase(id: "najdorf-english", group: .opening, title: "Najdorf vs English Attack", trigger: "White plays 6.Be3 and Qd2", thenMove: "...e6, ...b5, ...Nbd7, ...Rc8", why: "Race on the queenside while White storms the kingside.", source: "https://www.chess.com/openings/Sicilian-Defense-Najdorf-Variation"),
+        ChessTheoryCase(id: "dragon-yugoslav", group: .opening, title: "Dragon Yugoslav", trigger: "White castles long with Be3 f3 Qd2", thenMove: "...Nxd4, ...Rc8, ...b5", why: "Counterattack on the c-file and queenside.", source: "https://www.chess.com/openings/Sicilian-Defense-Dragon-Variation"),
+        ChessTheoryCase(id: "french-advance", group: .opening, title: "French Advance", trigger: "White plays 3.e5", thenMove: "...c5 4.c3 Nc6 5.Nf3 Qb6", why: "Attack the d4 base of the pawn chain.", source: "https://www.chess.com/openings/French-Defense"),
+        ChessTheoryCase(id: "caro-classical", group: .opening, title: "Caro Classical", trigger: "White plays 3.Nc3", thenMove: "3...dxe4 4.Nxe4 Bf5", why: "Free the light bishop before playing ...e6.", source: "https://www.chess.com/openings/Caro-Kann-Defense"),
+        ChessTheoryCase(id: "kid-center", group: .opening, title: "King's Indian strike", trigger: "White builds a broad center with e4 and c4", thenMove: "...e5 or ...c5, then ...f5", why: "Attack the center from the flank before it becomes stable.", source: "https://www.chess.com/openings/Kings-Indian-Defense"),
+        ChessTheoryCase(id: "london-break", group: .opening, title: "London central break", trigger: "White sets up Bf4, e3, c3, Nbd2", thenMove: "Black plays ...e6, ...Bd6, ...b6 and challenges e4", why: "Do not let White play Ne5, f3, e4 uninterrupted.", source: "https://www.chess.com/openings/London-System"),
+
+        ChessTheoryCase(id: "mg-iqp", group: .middlegame, title: "IQP attack", trigger: "You have an isolated queen pawn and open files", thenMove: "Use the space for an attack before trading pieces", why: "The pawn is a long-term target, so the attack must come first.", source: "built from middlegamePlans/iqp"),
+        ChessTheoryCase(id: "mg-hanging", group: .middlegame, title: "Hanging pawns", trigger: "You own adjacent c- and d-pawns", thenMove: "Push one pawn at a time with piece support", why: "One break creates a passer; pushing both leaves targets.", source: "built from middlegamePlans/hanging-pawns"),
+        ChessTheoryCase(id: "mg-minority", group: .middlegame, title: "Minority attack", trigger: "You have fewer queenside pawns and more central space", thenMove: "b4-b5 to create a weak c6 pawn", why: "Fix and attack a target in the enemy majority.", source: "built from middlegamePlans/minority-attack"),
+        ChessTheoryCase(id: "mg-opposite", group: .middlegame, title: "Opposite-side castling", trigger: "Kings are on opposite wings", thenMove: "Count pawn tempi before choosing a wing", why: "The faster pawn break usually wins the race.", source: "built from middlegamePlans/opposite-side-castling"),
+        ChessTheoryCase(id: "mg-king-center", group: .middlegame, title: "King in the center", trigger: "The enemy king has not castled", thenMove: "Open the center with a pawn break and bring rooks", why: "Open lines punish a king stuck in the center.", source: "built from middlegamePlans/king-in-center"),
+        ChessTheoryCase(id: "mg-storm", group: .middlegame, title: "Pawn storm timing", trigger: "You want to push h4 or g4 against a castled king", thenMove: "Stabilize the center first, then advance with piece support", why: "A pawn storm without central control loses to a counterattack.", source: "built from middlegamePlans/kingside-pawn-storm"),
+        ChessTheoryCase(id: "mg-bad-bishop", group: .middlegame, title: "Bad bishop", trigger: "Your bishop is blocked by your own pawns", thenMove: "Move pawns to the opposite color or trade the bishop", why: "A passive bishop limits the whole position.", source: "built from middlegamePlans/bad-bishop"),
+        ChessTheoryCase(id: "mg-cramped", group: .middlegame, title: "Cramped position", trigger: "Your pieces have no good squares", thenMove: "Find one freeing pawn break and trade a pair of pieces", why: "Passive waiting moves slowly lose in a cramped position.", source: "built from middlegamePlans/cramped-position"),
+        ChessTheoryCase(id: "mg-worst", group: .middlegame, title: "Worst piece", trigger: "No tactic is available", thenMove: "Improve the piece with the fewest useful squares", why: "Positional play is usually just fixing the weakest piece.", source: "built from middlegamePlans/worst-piece"),
+        ChessTheoryCase(id: "mg-outpost", group: .middlegame, title: "Knight outpost", trigger: "A defended fourth- or fifth-rank square cannot be hit by a pawn", thenMove: "Put a knight there and support it with a pawn", why: "The knight dominates squares the opponent cannot challenge.", source: "built from middlegamePlans/knight-outpost"),
+        ChessTheoryCase(id: "mg-bishop-pair", group: .middlegame, title: "Bishop pair", trigger: "You own both bishops", thenMove: "Open lines and avoid needless trades", why: "Two bishops need open diagonals to matter.", source: "built from middlegamePlans/bishop-pair"),
+        ChessTheoryCase(id: "mg-rook-file", group: .middlegame, title: "Rook on open file", trigger: "A file is open or semi-open", thenMove: "Occupy it, double, then invade the seventh rank", why: "Rooks become active only on files that lead somewhere.", source: "built from middlegamePlans/rook-seventh"),
+        ChessTheoryCase(id: "mg-prophylaxis", group: .middlegame, title: "Prophylaxis", trigger: "You can name the opponent's natural plan", thenMove: "Stop that plan before improving your own position", why: "A quiet defensive move can be the strongest move.", source: "built from middlegamePlans/prophylaxis-opponent-plan"),
+        ChessTheoryCase(id: "mg-up-material", group: .middlegame, title: "Convert material", trigger: "You are up a piece or pawn", thenMove: "Trade pieces, not pawns, and neutralize activity", why: "Fewer pieces make extra material easier to use.", source: "built from middlegamePlans/material-conversion"),
+        ChessTheoryCase(id: "mg-passer", group: .middlegame, title: "Passed pawn", trigger: "An advanced passer is blocked", thenMove: "Escort it with a rook behind or blockade it if defending", why: "Passers grow stronger as pieces disappear, but must be supported.", source: "built from endgameCases/rook-behind-passer"),
+        ChessTheoryCase(id: "mg-two-weak", group: .middlegame, title: "Two weaknesses", trigger: "The opponent defends one target easily", thenMove: "Fix one weakness and open a second front", why: "Two targets stretch the defense until something falls.", source: "built from endgameCases/two-weaknesses"),
+
+        ChessTheoryCase(id: "df-king-attack", group: .defense, title: "Defend a king attack", trigger: "The opponent has a pawn storm against your king", thenMove: "Trade queens or the key attacking knight, then counter in the center", why: "Reduce attackers instead of only moving the king.", source: "built from middlegamePlans/defend-under-attack"),
+        ChessTheoryCase(id: "df-center-counter", group: .defense, title: "Center counter", trigger: "The opponent attacks on a wing", thenMove: "Strike the center with ...c5, ...d5, or ...e5", why: "Wing attacks are hardest to sustain when the center opens.", source: "built from middlegamePlans/defend-by-counterattack"),
+        ChessTheoryCase(id: "df-seventh", group: .defense, title: "Rook on seventh", trigger: "An enemy rook invades your seventh rank", thenMove: "Challenge it with a rook or cut the file", why: "An unchallenged rook on the seventh cuts off the king.", source: "built from middlegamePlans/rook-seventh"),
+        ChessTheoryCase(id: "df-outpost", group: .defense, title: "Enemy knight outpost", trigger: "An enemy knight sits on a protected outpost", thenMove: "Trade that knight or attack its support pawn", why: "Outposts are dangerous only while their support remains.", source: "built from middlegamePlans/knight-outpost"),
+        ChessTheoryCase(id: "df-blockade", group: .defense, title: "Blockade a passer", trigger: "An enemy passed pawn is advancing", thenMove: "Put a knight or king directly in front and attack its base", why: "Stop the pawn before it controls key squares.", source: "built from middlegamePlans/blockade"),
+        ChessTheoryCase(id: "df-pin", group: .defense, title: "Break a pin", trigger: "One of your pieces is pinned", thenMove: "Add a defender, break the pin with a check, or move the king", why: "A pin that cannot be exploited is only pressure, not a loss.", source: "built from chessPgn grade helpers"),
+        ChessTheoryCase(id: "df-sacrifice", group: .defense, title: "Check a sacrifice", trigger: "The opponent sacrifices on your king", thenMove: "Count attackers, defenders, and escape squares before accepting", why: "Most sacrifices fail to a cool count, but accepting blindly loses.", source: "built from middlegamePlans/attack-calculation"),
+        ChessTheoryCase(id: "df-fortress", group: .defense, title: "Hold a fortress", trigger: "You are material down but have a protected set of squares", thenMove: "Keep the same setup and avoid pawn moves", why: "One pawn move can open a second route into the fortress.", source: "built from endgameCases/fortress-bishop-pawns"),
+
+        ChessTheoryCase(id: "tc-checks", group: .tactics, title: "Forcing moves first", trigger: "It is your turn and the position is sharp", thenMove: "List all checks, captures, and threats before quiet moves", why: "Forcing moves narrow the calculation tree.", source: "built from GM Path/forcing-moves"),
+        ChessTheoryCase(id: "tc-fork", group: .tactics, title: "Fork search", trigger: "Two enemy pieces share a square pattern", thenMove: "Play the knight or queen fork with check if possible", why: "A check plus attack wins material with tempo.", source: "built from GM Path/forks"),
+        ChessTheoryCase(id: "tc-pin", group: .tactics, title: "Exploit a pin", trigger: "An enemy piece cannot move without exposing something valuable", thenMove: "Attack the pinned piece with a pawn or another piece", why: "The pinned piece cannot run, so pressure pays.", source: "built from GM Path/pins-skewers"),
+        ChessTheoryCase(id: "tc-discovered", group: .tactics, title: "Discovered attack", trigger: "A friendly piece blocks your rook or bishop", thenMove: "Move the blocker with check or a threat", why: "The moving piece gains tempo while the hidden piece attacks.", source: "built from GM Path/discovered"),
+        ChessTheoryCase(id: "tc-deflection", group: .tactics, title: "Deflection", trigger: "One defender holds two important squares", thenMove: "Remove it with a capture or sacrifice", why: "The position collapses once the overloaded defender leaves.", source: "built from GM Path/deflection"),
+        ChessTheoryCase(id: "tc-intermezzo", group: .tactics, title: "Intermezzo", trigger: "You are about to recapture automatically", thenMove: "Pause and look for a check or stronger capture first", why: "An in-between move can change the whole exchange.", source: "built from GM Path/intermezzo"),
+        ChessTheoryCase(id: "tc-mating-net", group: .tactics, title: "Mating net", trigger: "The enemy king has limited flight squares", thenMove: "Take away flight squares before delivering check", why: "The quiet restricting move is often the real mating move.", source: "built from GM Path/mating-nets"),
+        ChessTheoryCase(id: "tc-blunder", group: .tactics, title: "Blunder check", trigger: "You are about to make your final move choice", thenMove: "Scan checks, captures, threats, and loose pieces once more", why: "A fixed final scan removes simple one-move losses.", source: "built from GM Path/blunder-check"),
+
+        ChessTheoryCase(id: "tr-up-piece", group: .transition, title: "Up a piece", trigger: "You are up material but the opponent has activity", thenMove: "Trade the active pieces and keep your pawns", why: "Activity disappears when pieces come off.", source: "built from middlegamePlans/material-conversion"),
+        ChessTheoryCase(id: "tr-queen", group: .transition, title: "Queen ending", trigger: "Queens remain and both kings are exposed", thenMove: "Keep a pawn shield and trade queens only if the pawn ending wins", why: "Perpetual checks are always near in queen endings.", source: "built from endgameCases/queen-king-safety"),
+        ChessTheoryCase(id: "tr-pawn", group: .transition, title: "Pawn ending", trigger: "Only kings and pawns remain", thenMove: "Take the opposition and activate the king before pushing", why: "Pawn endings are decided by king position and tempo.", source: "built from endgameCases/opposition"),
+        ChessTheoryCase(id: "tr-rook", group: .transition, title: "Rook ending", trigger: "Only rooks and pawns remain", thenMove: "Activate your rook and put it behind the passer", why: "A passive rook loses most rook endings.", source: "built from endgameCases/rook-behind-passer"),
+        ChessTheoryCase(id: "tr-short-time", group: .transition, title: "Short on time", trigger: "The clock is low and the position is balanced", thenMove: "Simplify to a familiar structure and avoid needless complications", why: "Time pressure rewards plans you already know.", source: "built from GM Path/time-management"),
+        ChessTheoryCase(id: "tr-return-material", group: .transition, title: "Return material", trigger: "Extra material is holding back your development", thenMove: "Return it to finish development or stop an attack", why: "Material you cannot use is not an advantage.", source: "built from GM Path/model-games"),
+
+        ChessTheoryCase(id: "pr-center", group: .principles, title: "Fight for the center", trigger: "You are choosing your first moves and no pieces are developed", thenMove: "Play e4, d4, c4, ...d5, or ...e5 and support the pawn", why: "Central pawns open diagonals and give pieces useful squares.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-develop", group: .principles, title: "Develop pieces, not pawns", trigger: "Your pieces are still on their starting squares", thenMove: "Bring out knights and bishops before pushing more pawns", why: "Pieces need squares before pawn advances can be supported.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-castle", group: .principles, title: "Castle early", trigger: "Your king is in the center after a few moves", thenMove: "Castle by move seven and connect the rooks", why: "The king is safer behind pawns and the rook joins the game.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-once", group: .principles, title: "Do not move one piece twice", trigger: "You want to move the same knight or bishop again", thenMove: "Develop a different piece unless the move is forced", why: "Repeating piece moves wastes tempo and delays castling.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-knights-first", group: .principles, title: "Knights before bishops", trigger: "You are choosing which piece to develop", thenMove: "Develop knights toward the center, then bishops to open diagonals", why: "Knights have fewer useful squares once pawns are fixed.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-plan", group: .principles, title: "Play with a plan", trigger: "You are about to make a move because it looks natural", thenMove: "Name the pawn break, outpost, or file your move supports", why: "A move without a plan cannot be improved later.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-threats", group: .principles, title: "Ask what the opponent threatens", trigger: "The opponent has developed a piece toward your position", thenMove: "Identify the threat before choosing your move", why: "Most opening losses come from ignoring a simple threat.", source: "https://www.chess.com/lessons/opening-principles"),
+        ChessTheoryCase(id: "pr-pawn-weak", group: .principles, title: "Avoid needless pawn weakness", trigger: "You want to push a pawn that covers your king", thenMove: "Push only if it gains space or prepares development", why: "Opening pawns cannot move back and create permanent holes.", source: "https://www.chess.com/lessons/opening-principles"),
+
+        ChessTheoryCase(id: "op-kings-pawn", group: .opening, title: "1.e4 choice", trigger: "White opens with the King's Pawn", thenMove: "Pick Sicilian, 1...e5, French, Caro-Kann, or Scandinavian now", why: "1.e4 attacks d5 and f5 and leads to tactical, open games.", source: "https://www.chess.com/openings/Kings-Pawn-Opening"),
+        ChessTheoryCase(id: "op-sicilian", group: .opening, title: "Sicilian imbalance", trigger: "Black answers 1.e4 with 1...c5", thenMove: "Control d4 with a wing pawn and open the queen's diagonal", why: "The c-pawn fights for the center and creates an unbalanced position.", source: "https://www.chess.com/openings/Sicilian-Defense"),
+        ChessTheoryCase(id: "op-scotch", group: .opening, title: "Scotch center", trigger: "White plays 3.d4 after 1.e4 e5 2.Nf3 Nc6", thenMove: "3...exd4 4.Nxd4 Nf6 5.Nc3 Bb4", why: "Open the center and develop with tempo instead of holding the pawn.", source: "https://www.chess.com/openings/Scotch-Game"),
+        ChessTheoryCase(id: "op-vienna", group: .opening, title: "Vienna f4", trigger: "White plays 2.Nc3 and prepares f4", thenMove: "3.f4 exf4 4.Nf3 or answer ...d5 to hit the center", why: "Fight for e5 but watch the king diagonal a7-g1.", source: "https://www.chess.com/openings/Vienna-Game"),
+        ChessTheoryCase(id: "op-scandi", group: .opening, title: "Scandinavian queen", trigger: "Black takes on d5 with the queen", thenMove: "3.Nc3 Qa5 4.d4 Nf6 5.Nf3 c6", why: "Support d5 with c6 and develop before moving the queen again.", source: "https://www.chess.com/openings/Scandinavian-Defense"),
+        ChessTheoryCase(id: "op-alekhine", group: .opening, title: "Alekhine undermining", trigger: "White advances e5 and chases the knight", thenMove: "Hit e5 with ...Nc6 or ...d6 instead of running forever", why: "An overextended pawn chain becomes a target.", source: "https://www.chess.com/openings/Alekhines-Defense"),
+        ChessTheoryCase(id: "op-pirc", group: .opening, title: "Pirc flexibility", trigger: "White builds a big center against ...g6 and ...d6", thenMove: "Prepare ...e5 or ...c5 after ...Nf6 and O-O", why: "Strike the center from the flank only when developed.", source: "https://www.chess.com/openings/Pirc-Defense-2.d4-Nf6"),
+        ChessTheoryCase(id: "op-queens-gambit", group: .opening, title: "Queen's Gambit choice", trigger: "White plays 1.d4 d5 2.c4", thenMove: "Accept, play the Slav with ...c6, or decline with ...e6", why: "Each choice gives a different pawn structure and bishop plan.", source: "https://www.chess.com/openings/Queens-Gambit"),
+        ChessTheoryCase(id: "op-nimzo", group: .opening, title: "Nimzo pin", trigger: "Black pins the c3 knight with ...Bb4", thenMove: "Decide early how to deal with the doubled c-pawns", why: "Giving up the bishop pair requires a clear structural plan.", source: "https://www.chess.com/openings/Nimzo-Indian-Defense"),
+        ChessTheoryCase(id: "op-qid", group: .opening, title: "Queen's Indian pressure", trigger: "Black fianchettoes the light bishop on b7", thenMove: "Pressure d5 with ...Bb7 and prepare ...c5 or ...e5", why: "The long diagonal must be opened for the bishop to matter.", source: "https://www.chess.com/openings/Queens-Indian-Defense"),
+        ChessTheoryCase(id: "op-catalan", group: .opening, title: "Catalan long diagonal", trigger: "White combines d4, c4, and g3 with Bg2", thenMove: "Take on c4 and hold it, or castle and challenge the center", why: "The g2 bishop is strong only while the center stays controlled.", source: "https://www.chess.com/openings/Catalan-Opening"),
+        ChessTheoryCase(id: "op-bogo", group: .opening, title: "Bogo-Indian check", trigger: "Black checks with ...Bb4 early", thenMove: "Choose Nbd2 or Bd2, then fight for the center", why: "The check is a move-order tool, not a complete plan.", source: "https://www.chess.com/openings/Bogo-Indian-Defense"),
+        ChessTheoryCase(id: "op-grunfeld", group: .opening, title: "Grünfeld center strike", trigger: "White builds a broad d4-e4 center", thenMove: "...Nxd5 and ...Bg7 attack the center before it consolidates", why: "The Grünfeld punishes an overextended pawn center.", source: "https://www.chess.com/openings/Grunfeld-Defense"),
+        ChessTheoryCase(id: "op-dutch", group: .opening, title: "Dutch f5", trigger: "Black plays ...f5", thenMove: "Play for ...e5 or ...c5 and accept the king weakness", why: "The f5 pawn creates attacking chances and long-term weaknesses.", source: "https://www.chess.com/openings/Dutch-Defense"),
+        ChessTheoryCase(id: "op-trompowsky", group: .opening, title: "Trompowsky pin", trigger: "White plays Bg5 before Nc3", thenMove: "...e6, ...c5, then ...h6 to ask the bishop", why: "Develop around the pin and only trade when the structure helps.", source: "https://www.chess.com/openings/Trompowsky-Attack"),
+        ChessTheoryCase(id: "op-benko", group: .opening, title: "Benko a-file", trigger: "Black gives the b-pawn with ...b5", thenMove: "Accept with cxb5, then Black plays ...a6 and opens the a-file", why: "Black trades a pawn for lasting queenside pressure.", source: "https://www.chess.com/openings/Benko-Gambit"),
+        ChessTheoryCase(id: "op-benoni", group: .opening, title: "Benoni flank break", trigger: "White has a wide center against ...c5", thenMove: "Accept the space deficit and strike with ...b5", why: "Flank pawns undermine a center that cannot easily advance.", source: "https://www.chess.com/openings/Benoni-Defense-Modern-Variation-4.Nc3-exd5-5.cxd5-d6"),
+        ChessTheoryCase(id: "op-reti", group: .opening, title: "Réti flexibility", trigger: "White starts with Nf3 and c4", thenMove: "Choose the resulting Slav, English, or KIA structure by move five", why: "Flexibility matters only when it becomes a concrete plan.", source: "https://www.chess.com/openings/Reti-Opening"),
+        ChessTheoryCase(id: "op-english", group: .opening, title: "English reversed Sicilian", trigger: "White opens with 1.c4", thenMove: "1...e5 gives reversed Sicilian plans; 1...c5 is symmetric", why: "The c-pawn changes the usual Sicilian tempi and structures.", source: "https://www.chess.com/openings/English-Opening"),
+        ChessTheoryCase(id: "op-bird", group: .opening, title: "Bird weakening", trigger: "White plays 1.f4", thenMove: "Try From's Gambit 1...e5 or build ...d5 and ...Nf6", why: "The f4 pawn attacks e5 but weakens the king diagonal.", source: "https://www.chess.com/openings/Birds-Opening"),
+        ChessTheoryCase(id: "op-kia", group: .opening, title: "KIA e4 break", trigger: "White has Nf3, g3, Bg2, and castled", thenMove: "Prepare d3, Nbd2, and e4 before Black takes the center", why: "The reversed King's Indian needs a central break to attack.", source: "https://www.chess.com/openings/Kings-Indian-Attack"),
+        ChessTheoryCase(id: "op-kings-fianchetto", group: .opening, title: "Fianchetto with a center", trigger: "White plays 1.g3", thenMove: "Bg2, O-O, then d4, c4, or e4 according to Black", why: "A fianchetto without central counterplay gives Black a free center.", source: "https://www.chess.com/openings/Kings-Fianchetto-Opening"),
+        ChessTheoryCase(id: "op-nimzo-larsen", group: .opening, title: "b3 long diagonal", trigger: "White plays 1.b3 and Bb2", thenMove: "Challenge with ...e5 or ...g6 and ...Bg7", why: "Pressure on the long diagonal must be met with a center plan.", source: "https://www.chess.com/openings/Nimzowitsch-Larsen-Attack"),
+        ChessTheoryCase(id: "op-polish", group: .opening, title: "Polish wing support", trigger: "White plays 1.b4", thenMove: "Take the center with ...e5 or ...d5 and target b4", why: "Wing pawns need central support or become weak.", source: "https://www.chess.com/openings/Polish-Opening"),
+        ChessTheoryCase(id: "op-grob", group: .opening, title: "Grob answer", trigger: "White plays 1.g4", thenMove: "Decline with ...d5 or accept and develop quickly", why: "The g4 pawn weakens White's king and cannot take back.", source: "https://www.chess.com/openings/Grob-Opening"),
+        ChessTheoryCase(id: "op-french-tarrasch", group: .opening, title: "French Tarrasch", trigger: "White plays 3.Nd2", thenMove: "Develop ...Nf6, ...c5, and avoid a premature ...Bb4", why: "Nd2 avoids the pin and keeps a safe central wedge.", source: "https://www.chess.com/openings/French-Defense"),
+        ChessTheoryCase(id: "op-french-winawer", group: .opening, title: "French Winawer", trigger: "White plays 3.Nc3 and Black answers ...Bb4", thenMove: "Trade bishop for knight, then choose a clear pawn structure", why: "The pin creates immediate imbalance and tactical play.", source: "https://www.chess.com/openings/French-Defense"),
+        ChessTheoryCase(id: "op-ruy-exchange", group: .opening, title: "Ruy Exchange", trigger: "White plays Bxc6", thenMove: "Black takes the bishop pair and targets the d-pawn", why: "Doubled c-pawns are compensated by two bishops.", source: "https://www.chess.com/openings/Ruy-Lopez-Opening"),
+        ChessTheoryCase(id: "op-ruy-marshall", group: .opening, title: "Marshall Attack", trigger: "Black plays ...d5 after castling in the Ruy", thenMove: "White returns the pawn and develops before grabbing", why: "A gambit against the king must be met by calm development.", source: "https://www.chess.com/openings/Ruy-Lopez-Opening"),
+        ChessTheoryCase(id: "op-caro-advance", group: .opening, title: "Caro Advance break", trigger: "White plays 3.e5", thenMove: "...Bf5, ...e6, then ...c5 against the pawn chain base", why: "Free the light bishop before locking the structure.", source: "https://www.chess.com/openings/Caro-Kann-Defense"),
+
+        ChessTheoryCase(id: "mg-iqp-detail", group: .middlegame, title: "IQP pawn break", trigger: "Your isolated queen pawn sits on d4 with open lines", thenMove: "Attack before trading; use d5 only at the right moment", why: "The IQP gives space but becomes weak in a simplified ending.", source: "built from middlegamePlans/iqp"),
+        ChessTheoryCase(id: "mg-hanging-detail", group: .middlegame, title: "Hanging pawn timing", trigger: "Your c- and d-pawns stand side by side", thenMove: "Push one pawn with piece support and trade the other if needed", why: "A single break creates a passer; both pawns can become targets.", source: "built from middlegamePlans/hanging-pawns"),
+        ChessTheoryCase(id: "mg-minority-detail", group: .middlegame, title: "Minority attack follow-up", trigger: "You created a weak c6 pawn with b4-b5", thenMove: "Fix it, blockade it, then attack it with pieces", why: "The pawn break is only the first stage of the plan.", source: "built from middlegamePlans/minority-attack"),
+        ChessTheoryCase(id: "mg-backward", group: .middlegame, title: "Backward pawn", trigger: "A pawn cannot be defended by a pawn and sits behind its neighbors", thenMove: "Trade its defender or push it after supporting the square in front", why: "A backward pawn is a permanent target if the file opens.", source: "built from middlegamePlans/pawn-structure"),
+        ChessTheoryCase(id: "mg-doubled", group: .middlegame, title: "Doubled pawns", trigger: "Two pawns occupy the same file", thenMove: "Use the open file for rooks or break one pawn to create a passer", why: "Doubled pawns are weak only when they cannot create activity.", source: "built from middlegamePlans/pawn-structure"),
+        ChessTheoryCase(id: "mg-pawn-islands", group: .middlegame, title: "Pawn islands", trigger: "Your pawns are split into several isolated groups", thenMove: "Trade pieces and target one island with king and rook", why: "Fewer pawn islands mean fewer weaknesses to defend.", source: "built from endgameCases/two-weaknesses"),
+        ChessTheoryCase(id: "mg-fianchetto-weak", group: .middlegame, title: "Attack a fianchetto", trigger: "The enemy bishop sits on g7 or b7 behind pawns", thenMove: "Trade the bishop or push h4/h5 to weaken the pawn shield", why: "The fianchetto king needs those pawns; remove the defender.", source: "built from middlegamePlans/kingside-pawn-storm"),
+        ChessTheoryCase(id: "mg-opposite-bishops", group: .middlegame, title: "Opposite-color bishops", trigger: "Each side has a bishop on different color squares", thenMove: "Aim for positions where your bishop's pawns stand on its color", why: "Only one side can attack the pawns that matter.", source: "built from middlegamePlans/bishop-pair"),
+        ChessTheoryCase(id: "mg-same-bishops", group: .middlegame, title: "Same-color bishops", trigger: "Both bishops move on the same color", thenMove: "Improve the king and create a second weakness", why: "Material alone rarely wins these positions.", source: "built from endgameCases/same-color-bishops"),
+        ChessTheoryCase(id: "mg-knight-vs-bishop", group: .middlegame, title: "Knight versus bishop", trigger: "The pawn structure is locked or open", thenMove: "Keep the knight in blocked positions and the bishop in open ones", why: "The pawn structure decides which minor piece is better.", source: "built from endgameCases/bishop-vs-knight-open"),
+        ChessTheoryCase(id: "mg-rook-lift", group: .middlegame, title: "Rook lift", trigger: "An open file is useless and the king needs attackers", thenMove: "Rf1-f3-f5 or Re1-e3-g3 with a clear target", why: "Rooks join an attack horizontally when files are closed.", source: "built from middlegamePlans/rook-seventh"),
+        ChessTheoryCase(id: "mg-queen-invasion", group: .middlegame, title: "Queen invasion square", trigger: "A square inside the enemy position is undefended", thenMove: "Bring the queen there after forcing the defender to move", why: "An active queen creates threats that force passive defense.", source: "built from middlegamePlans/queen-activity"),
+        ChessTheoryCase(id: "mg-trade-sequence", group: .middlegame, title: "Choose the trade", trigger: "Several captures are available", thenMove: "Trade the opponent's active piece, not your own best piece", why: "The right trade improves the remaining position for you.", source: "built from middlegamePlans/material-conversion"),
+        ChessTheoryCase(id: "mg-weak-square", group: .middlegame, title: "Attack the weakest square", trigger: "The enemy king has one weak square or pawn", thenMove: "Bring more pieces to that square than the defender can match", why: "Local superiority beats a broad but unfocused attack.", source: "built from middlegamePlans/attack-calculation"),
+        ChessTheoryCase(id: "mg-overprotect", group: .middlegame, title: "Overprotect the strong point", trigger: "You own a key outpost or advanced pawn", thenMove: "Defend it twice before advancing or attacking elsewhere", why: "A defended strong point restricts the opponent and supports the attack.", source: "built from middlegamePlans/knight-outpost"),
+        ChessTheoryCase(id: "mg-centralize", group: .middlegame, title: "Centralize the king safely", trigger: "Pieces are off and the center is calm", thenMove: "Walk the king toward the center while watching checks", why: "An active king becomes a defending and attacking piece.", source: "built from endgameCases/activate-king"),
+        ChessTheoryCase(id: "mg-tempo", group: .middlegame, title: "Spend tempi well", trigger: "You can make a forcing move or a quiet improving move", thenMove: "Choose the move that improves the worst piece or creates a threat", why: "Tempo gained by a useless check is tempo wasted.", source: "built from GM Path/forcing-moves"),
+        ChessTheoryCase(id: "mg-initiative", group: .middlegame, title: "Keep the initiative", trigger: "The opponent must respond to every threat", thenMove: "Continue with the next threat instead of trading immediately", why: "The side that asks the questions controls the position.", source: "built from GM Path/model-games"),
+        ChessTheoryCase(id: "mg-resistance", group: .middlegame, title: "Defend actively", trigger: "You are worse but can trade a pair of pieces", thenMove: "Trade the attacker or create a counterpawn break", why: "Passive waiting in a bad position gives no chances.", source: "built from middlegamePlans/defend-by-counterattack"),
+        ChessTheoryCase(id: "mg-calc-branch", group: .middlegame, title: "Limit calculation branches", trigger: "A forcing line has several candidate replies", thenMove: "Calculate the most forcing reply first, then the quiet defense", why: "Ordering candidate moves prevents missed resources.", source: "built from GM Path/forcing-moves"),
+        ChessTheoryCase(id: "mg-final-scan", group: .middlegame, title: "Final blunder scan", trigger: "You have chosen a candidate move", thenMove: "Check opponent checks, captures, and threats one last time", why: "A fixed final scan catches most one-move mistakes.", source: "built from GM Path/blunder-check")
+    ]
 }
