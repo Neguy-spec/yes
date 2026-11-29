@@ -3855,6 +3855,20 @@ struct ChessOpeningDetailView: View {
                 block(title: "Black plan", icon: "shield.fill", color: RahhStyle.accent, lines: [opening.blackPlan])
                 block(title: "Follow-ups", icon: "arrow.branch", color: .green, lines: opening.followUps)
 
+                NavigationLink(destination: ChessOpeningRecognitionView(opening: opening)) {
+                    HStack {
+                        Label("Sequence recognition", systemImage: "brain.head.profile")
+                            .font(.subheadline.weight(.bold))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundColor(RahhStyle.mint)
+                    .padding(14)
+                    .rahhPanel()
+                }
+                .buttonStyle(.plain)
+
                 ChessSequenceBoardView(
                     title: "\(opening.name) - sequence board",
                     initialMoves: sequenceMoves,
@@ -19448,7 +19462,50 @@ extension ChessLabData {
         ChessSequencePreset(id: "polish", title: "Polish Opening", moves: "b4 e5 Bb2 e4", source: "https://www.chess.com/openings/Polish-Opening", note: "Black answers the wing pawn with the center."),
         ChessSequencePreset(id: "nimzo-larsen", title: "Nimzo-Larsen Attack", moves: "b3 d5 Bb2 Nf6 e3 g6", source: "https://www.chess.com/openings/Nimzowitsch-Larsen-Attack", note: "Pressure the long diagonal while Black builds a center."),
         ChessSequencePreset(id: "grob", title: "Grob Opening", moves: "g4 d5 Bg2 e5", source: "https://www.chess.com/openings/Grob-Opening", note: "The g-pawn attacks the wing but weakens the king."),
-        ChessSequencePreset(id: "pawn-endgame", title: "Opposition drill", moves: "e4 e5 Ke2 Ke7 Ke3 Ke6 Kd3 Kd6 Kd4", source: "https://www.chess.com/endgames", note: "Walk the king into the opposition before advancing the pawn.")
+        ChessSequencePreset(id: "pawn-endgame", title: "Opposition drill", moves: "e4 e5 Ke2 Ke7 Ke3 Ke6 Kd3 Kd6 Kd4", source: "https://www.chess.com/endgames", note: "Walk the king into the opposition before advancing the pawn."),
+        ChessSequencePreset(id: "four-knights", title: "Four Knights Game", moves: "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "vienna", title: "Vienna Game", moves: "e4 e5 Nc3 Nf6 f4 d5 exd5 Nxd5 Nxd5 Qxd5 Qf3", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "danish", title: "Danish Gambit", moves: "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 Nc6 Nf3", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "philidor", title: "Philidor Defense", moves: "e4 e5 Nf3 d6 d4 Nd7 Bc4 c6 O-O Be7 Nc3 Ngf6", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "sicilian-classical", title: "Sicilian Classical", moves: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bb5 a6 Ba4 e5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "sicilian-taimanov", title: "Sicilian Taimanov", moves: "e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Be3 a6", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "sicilian-kan", title: "Sicilian Kan", moves: "e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 Nc3 Qc7 Be2 b5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "accelerated-dragon", title: "Accelerated Dragon", moves: "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nc3 Bg7 Be3 Nf6", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "modern-defense", title: "Modern Defense", moves: "e4 g6 d4 Bg7 Nf3 d6 Nc3 Nf6 Be2 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "smith-morra", title: "Smith-Morra Gambit", moves: "e4 c5 Nf3 Nc6 d4 cxd4 c3 dxc3 Nxc3 d6 Bc4 e6 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "semi-slav", title: "Semi-Slav Defense", moves: "d4 d5 c4 e6 Nc3 c6 Nf3 Nf6 e3 Bd6 Bd3 O-O O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "benoni", title: "Benoni Defense", moves: "d4 Nf6 c4 e6 Nf3 c5 d5 exd5 cxd5 d6 Nc3 g6 g3 Bg7", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "dutch", title: "Dutch Defense", moves: "d4 f5 c4 Nf6 Nc3 e6 Nf3 Be7 e3 O-O Bd3 d6 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "bogo-indian", title: "Bogo-Indian Defense", moves: "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 O-O e3 c5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "old-indian", title: "Old Indian Defense", moves: "d4 Nf6 c4 d6 Nc3 e5 d5 a5 Nf3 Na6 e4", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "trompowsky", title: "Trompowsky Attack", moves: "d4 Nf6 Bg5 e6 e3 c5 c3 Qb6 Qc2 Nc6 Nd2", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "jobava-london", title: "Jobava London", moves: "d4 d5 Nc3 Nf6 Bf4 e6 e3 Bd6 Nf3 O-O Bd3 c5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "italian", title: "Italian Game", moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 d3 Nf6 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "ruy-lopez", title: "Ruy Lopez", moves: "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "scotch", title: "Scotch Game", moves: "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "petroff", title: "Petroff Defense", moves: "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5 Bd3 Be7 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "sicilian-sveshnikov", title: "Sicilian Sveshnikov", moves: "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "french", title: "French Defense", moves: "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "caro-kann", title: "Caro-Kann Defense", moves: "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "pirc", title: "Pirc Defense", moves: "e4 d6 d4 Nf6 Nc3 g6 Be3 Bg7 Qd2 O-O O-O-O c6", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "alekhine", title: "Alekhine Defense", moves: "e4 Nf6 e5 Nd5 d4 d6 Nf3 e6 Bd3 Be7 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "nimzo-indian", title: "Nimzo-Indian Defense", moves: "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5 Nf3 c5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "queens-indian", title: "Queen's Indian Defense", moves: "d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 Be7 O-O O-O Nc3 d5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "qgd", title: "Queen's Gambit Declined", moves: "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "grunfeld", title: "Grünfeld Defense", moves: "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "colle", title: "Colle System", moves: "d4 d5 Nf3 Nf6 e3 e6 c3 Bd6 Nbd2 O-O Bd3 c5 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "catalan", title: "Catalan", moves: "d4 Nf6 c4 e6 Nf3 d5 g3 dxc4 Bg2 Nc6 O-O Be7", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "birds", title: "Bird's Opening", moves: "f4 d5 Nf3 Nf6 e3 g6 b3 Bg7 Bb2 O-O Be2 c5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "black-e4-answers", title: "Black Answers to 1.e4", moves: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", source: "https://www.chess.com/lessons/opening-principles", note: "Recognition line: this trains the Sicilian branch; other first answers are listed in the opening card."),
+        ChessSequencePreset(id: "black-d4-answers", title: "Black Answers to 1.d4", moves: "d4 d5 c4 e6 Nc3 Nf6", source: "https://www.chess.com/lessons/opening-principles", note: "Recognition line: this trains the Queen's Gambit branch; other first answers are listed in the opening card."),
+        ChessSequencePreset(id: "evans-gambit", title: "Evans Gambit", moves: "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bb6 b5 Na5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "queens-gambit-accepted", title: "Queen's Gambit Accepted", moves: "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "albin-countergambit", title: "Albin Countergambit", moves: "d4 d5 c4 e5 dxe5 d4 e3", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "queens-pawn-opening", title: "Queen's Pawn Opening", moves: "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "st-george", title: "St George Defense", moves: "e4 a6 d4 b5 Nf3 Bb7 Bd3 e6 O-O Nf6 c3 Bd6 Nbd2 O-O", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "kings-fianchetto", title: "King's Fianchetto Opening", moves: "g3 d5 Bg2 Nf6 Nf3 e6 O-O Be7 d3 O-O Nbd2 c5", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "kings-pawn-opening", title: "King's Pawn Opening", moves: "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory."),
+        ChessSequencePreset(id: "kings-indian-attack", title: "King's Indian Attack", moves: "Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 d3 O-O Nbd2 c5 e4", source: "https://www.chess.com/openings", note: "Recognition line: hide the move list and play each move from memory.")
     ]
 }
 
@@ -19794,5 +19851,176 @@ struct ChessTheoryDetailView: View {
                 .foregroundColor(.secondary)
             Spacer(minLength: 0)
         }
+    }
+}
+
+struct ChessOpeningRecognitionView: View {
+    let opening: ChessOpening
+
+    @State private var tokens: [String]
+    @State private var positions: [ChessPosition]
+    @State private var index: Int
+    @State private var message: String
+    @State private var revealAll: Bool = false
+
+    private let source: String
+
+    init(opening: ChessOpening) {
+        self.opening = opening
+        let preset = ChessLabData.boardSequences.first { $0.id == opening.id }
+        let rawMoves = preset?.moves ?? opening.moves
+        let built = ChessSequenceEngine.build(ChessSequenceEngine.parseLine(rawMoves))
+        _tokens = State(initialValue: built.tokens)
+        _positions = State(initialValue: built.positions)
+        _index = State(initialValue: 0)
+        _message = State(initialValue: "Play the first move on the board. The move list is hidden.")
+        source = preset?.source ?? "https://www.chess.com/openings"
+    }
+
+    private var currentPosition: ChessPosition {
+        positions[min(max(index, 0), positions.count - 1)]
+    }
+
+    private var expectedMove: String? {
+        index < tokens.count ? tokens[index] : nil
+    }
+
+    private var complete: Bool { index >= tokens.count }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Sequence recognition", systemImage: "brain.head.profile")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(RahhStyle.mint)
+                    Text(opening.name)
+                        .font(.title3.weight(.bold))
+                    Text("Look at the position and play the next move from memory. The line is checked against this opening's sequence.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+
+                HStack {
+                    Text("Progress \(index)/\(tokens.count)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(.secondary)
+                    Spacer(minLength: 0)
+                    if complete {
+                        Label("Complete", systemImage: "checkmark.seal.fill")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(RahhStyle.mint)
+                    }
+                }
+
+                ChessBoardView(position: currentPosition) { _, san in
+                    submit(san)
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Move line")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(RahhStyle.accent)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 5) {
+                            ForEach(tokens.indices, id: \.self) { moveIndex in
+                                let label = moveLabel(moveIndex)
+                                Text(revealAll || moveIndex < index ? label : "?")
+                                    .font(.caption.monospaced().weight(moveIndex == index ? .bold : .regular))
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 5)
+                                    .background(moveIndex == index ? RahhStyle.mint.opacity(0.20) : Color(.tertiarySystemBackground))
+                                    .foregroundColor(moveIndex == index ? RahhStyle.mint : .primary)
+                                    .cornerRadius(4)
+                            }
+                        }
+                    }
+                }
+
+                HStack(spacing: 8) {
+                    Button(action: revealNext) {
+                        Label("Hint", systemImage: "lightbulb.fill")
+                            .font(.caption.weight(.bold))
+                    }
+                    .buttonStyle(.borderless)
+                    Button(action: { revealAll.toggle() }) {
+                        Label(revealAll ? "Hide line" : "Show line", systemImage: revealAll ? "eye.slash" : "eye.fill")
+                            .font(.caption.weight(.bold))
+                    }
+                    .buttonStyle(.borderless)
+                    Button(action: restart) {
+                        Label("Restart", systemImage: "arrow.counterclockwise")
+                            .font(.caption.weight(.bold))
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .foregroundColor(RahhStyle.accent)
+
+                Text(message)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+                    .rahhPanel()
+
+                HStack(alignment: .top, spacing: 6) {
+                    Text("SRC")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(.blue)
+                    if let url = URL(string: source) {
+                        Link(source.replacingOccurrences(of: "https://www.", with: ""), destination: url)
+                            .font(.caption2)
+                            .foregroundColor(.blue)
+                            .lineLimit(1)
+                    } else {
+                        Text(source)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("Recognition")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func moveLabel(_ moveIndex: Int) -> String {
+        let number = moveIndex / 2 + 1
+        return moveIndex % 2 == 0 ? "\(number). \(tokens[moveIndex])" : "\(number)... \(tokens[moveIndex])"
+    }
+
+    private func normalized(_ san: String) -> String {
+        san.replacingOccurrences(of: "+", with: "")
+            .replacingOccurrences(of: "#", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func submit(_ san: String) {
+        guard let expected = expectedMove else {
+            message = "Sequence complete. Restart to practice again."
+            return
+        }
+        if normalized(san) == normalized(expected) {
+            index += 1
+            message = complete ? "Correct. Sequence complete." : "Correct. Play the next move."
+        } else {
+            message = "That is legal, but not the opening line. Try again or tap Hint."
+        }
+    }
+
+    private func revealNext() {
+        guard let expected = expectedMove else {
+            message = "Sequence complete. Restart to practice again."
+            return
+        }
+        message = "Move \(index + 1) is \(expected)."
+        index += 1
+    }
+
+    private func restart() {
+        index = 0
+        revealAll = false
+        message = "Play the first move on the board. The move list is hidden."
     }
 }
