@@ -123,7 +123,7 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 ## Included
 
 - `FILES/rahh.swift` — all SwiftUI sources in one file; add anything under `FILES/`
-- `Package.swift` — builds `FILES/rahh.swift`
+- `Package.swift` — builds `FILES/rahh.swift` (deployment target iOS 15+, builds with the newest installed iOS SDK, including iOS 27 beta)
 - `FILES/build_ipa.sh` — nightly and stable IPA builder
 - `codemagic.yaml` — two macOS workflows that build and publish IPAs
 - `.github/workflows/release.yml` — releases IPAs and writes AltStore manifests
