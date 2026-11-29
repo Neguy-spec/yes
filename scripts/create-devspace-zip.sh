@@ -39,7 +39,7 @@ cp "$ROOT/FILES/build_ipa.sh" "$STAGE/FILES/build_ipa.sh"
 cp "$ROOT/FILES/Info.plist" "$STAGE/FILES/Info.plist"
 cp "$ROOT/FILES/AppIcon.png" "$STAGE/FILES/AppIcon.png"
 
-cat > "$STAGE/FILES/rahhh.swift" <<'SWIFT'
+cat > "$STAGE/FILES/rahh.swift" <<'SWIFT'
 import SwiftUI
 
 struct Solve: Identifiable {
@@ -214,7 +214,7 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 
 ## Included
 
-- `FILES/rahhh.swift` — one minimal SwiftUI app; add anything under `FILES/`
+- `FILES/rahh.swift` — one minimal SwiftUI app; add anything under `FILES/`
 - `Package.swift` — builds every Swift file in `FILES/`
 - `FILES/build_ipa.sh` — nightly and stable IPA builder
 - `codemagic.yaml` — two macOS workflows that build and publish IPAs
