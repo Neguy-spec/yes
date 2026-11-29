@@ -6,14 +6,14 @@
   "version": "1.0",
   "build": "1",
   "minimumIOS": "15.0",
-  "supportedIOS": "iOS 15.0+ (built with iOS 26.5 SDK)",
-  "sdk": "26.5",
-  "swift": "swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+  "supportedIOS": "iOS 15.0+ (built with iOS 27.2 SDK)",
+  "sdk": "27.2",
+  "swift": "swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
   "configuration": "release",
-  "gitSHA": "9d2771a",
-  "builtAt": "2026-11-29T09:09:12Z",
+  "gitSHA": "2e6ef84",
+  "builtAt": "2026-11-29T11:47:07Z",
   "sourceCount": 1,
-  "sha256": "6d779e72cff70bfd0013ecb0df06e600b8dbf503f7e0f9bb2c781a74f1ab47af",
-  "size": 1966042,
-  "ipa": "cubething9d2771a.ipa"
+  "sha256": "6f3139f2e528571ff83d27ca81b1908ac7efed52f69d91426464dc8aa7ea31bf",
+  "size": 2983609,
+  "ipa": "cubething2e6ef84.ipa"
 }
