@@ -82,7 +82,8 @@ function addOptions(lessonID, algs, source, primary) {
   optionTargets.push({ id: lessonID, algs, source, primary });
 }
 
-const existingSource = fs.readFileSync(path.join(ROOT, 'FILES/lessonsRahh.swift'), 'utf8');
+const mergedSource = path.join(ROOT, 'FILES/rahh.swift');
+const existingSource = fs.readFileSync(mergedSource, 'utf8');
 const existingLessons = [];
 const lessonRegex = /CubeLesson\(\s*id: "([^"]+)",[\s\S]*?algorithm: "([^"]*)"/g;
 let match;
@@ -384,8 +385,16 @@ optionLines.push('    }');
 optionLines.push('}');
 optionLines.push('');
 
-fs.writeFileSync(path.join(ROOT, 'FILES/extraLessonsRahh.swift'), extraLines);
-fs.writeFileSync(path.join(ROOT, 'FILES/algorithmAlternativesRahh.swift'), optionLines.join('\n'));
+const EXTRAS_BEGIN = '// MARK: - Generated extras (do not edit)';
+const EXTRAS_END = '// MARK: - End generated extras';
+const currentSource = fs.readFileSync(mergedSource, 'utf8');
+const start = currentSource.indexOf(EXTRAS_BEGIN);
+const end = currentSource.indexOf(EXTRAS_END);
+const base = start !== -1 && end !== -1
+  ? currentSource.slice(0, start) + currentSource.slice(end + EXTRAS_END.length)
+  : currentSource;
+const generated = [...extraLines, ...optionLines].join('\n');
+fs.writeFileSync(mergedSource, base.trimEnd() + '\n\n' + EXTRAS_BEGIN + '\n' + generated + '\n' + EXTRAS_END + '\n');
 
 console.log('generated', collLessons.length, 'COLL,', zblsLibraryLessons.length, 'ZBLS library,', zbllLibraryLessons.length, 'ZBLL library lessons');
 console.log('generated', optionTargets.length, 'lesson option groups,', optionTargets.reduce((sum, t) => sum + rankAlternatives(t.algs, t.primary).length, 0), 'algorithm options');

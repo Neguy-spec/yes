@@ -208,28 +208,10 @@ log "Version $APP_VERSION ($BUILD_NUMBER) · $CONFIGURATION · iOS $MIN_IOS_VERS
 
 VALIDATOR_SOURCE="$REPO_ROOT/Tools/ValidateAlgorithms.swift"
 if [ -f "$VALIDATOR_SOURCE" ] \
-   && [ -f "$SCRIPT_DIR/cubeMoveRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/cubeStateRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/lessonsRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/extraLessonsRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/algorithmAlternativesRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/zbAlgorithmsRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/zblsCasesRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/zbWalkthroughRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/zbStepsRahh.swift" ] \
-   && [ -f "$SCRIPT_DIR/chessPgnRahh.swift" ]; then
+   && [ -f "$SCRIPT_DIR/rahh.swift" ]; then
   log "Validating curriculum"
   swiftc \
-    "$SCRIPT_DIR/cubeMoveRahh.swift" \
-    "$SCRIPT_DIR/cubeStateRahh.swift" \
-    "$SCRIPT_DIR/lessonsRahh.swift" \
-    "$SCRIPT_DIR/extraLessonsRahh.swift" \
-    "$SCRIPT_DIR/algorithmAlternativesRahh.swift" \
-    "$SCRIPT_DIR/zbAlgorithmsRahh.swift" \
-    "$SCRIPT_DIR/zblsCasesRahh.swift" \
-    "$SCRIPT_DIR/zbWalkthroughRahh.swift" \
-    "$SCRIPT_DIR/zbStepsRahh.swift" \
-    "$SCRIPT_DIR/chessPgnRahh.swift" \
+    "$SCRIPT_DIR/rahh.swift" \
     "$VALIDATOR_SOURCE" \
     -o "$STAGE_ROOT/validate-algorithms"
   "$STAGE_ROOT/validate-algorithms"
