@@ -123,8 +123,8 @@ workflows:
               json.dump(source, handle, indent=2)
               handle.write("\n")
           PY
-          git config user.name "codemagic"
-          git config user.email "codemagic@users.noreply.github.com"
+          git config user.name "Neguy-spec"
+          git config user.email "shesh7365@gmail.com"
           git add -f nightly/*.ipa nightly/*.sha256 nightly/build-info.json nightly/apps.json
           git add -A
           if ! git diff --cached --quiet; then
@@ -240,8 +240,8 @@ workflows:
           git checkout -B publish-main FETCH_HEAD
           mkdir -p stable
           cp "$STASH_DIR/$IPA_NAME" "$STASH_DIR/$IPA_NAME.sha256" "$STASH_DIR/build-info.json" stable/
-          git config user.name "codemagic"
-          git config user.email "codemagic@users.noreply.github.com"
+          git config user.name "Neguy-spec"
+          git config user.email "shesh7365@gmail.com"
           git add -f stable/*.ipa stable/*.sha256 stable/build-info.json
           git add -A
           if ! git diff --cached --quiet; then
