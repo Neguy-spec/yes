@@ -17974,6 +17974,13 @@ enum ChessEngineCatalog {
             url: ""
         ),
         ChessEngineAsset(
+            id: "maia2-rapid",
+            name: "Maia-2 Rapid (built in)",
+            detail: "Official Maia-2 rapid converted to CoreML and bundled offline. The optional download keeps the original PyTorch checkpoint for provenance; play always uses the bundled model unless an online endpoint is set.",
+            filename: "maia2-rapid.pt",
+            url: "https://drive.google.com/uc?id=1gbC1-c7c0EQOPPAVpGWubezeEW8grVwc"
+        ),
+        ChessEngineAsset(
             id: "maia3-79m",
             name: "Maia-3 79M",
             detail: "Newest human-like Maia checkpoint. Paste a direct model URL; the app downloads it to Documents/Engines.",
@@ -18019,11 +18026,13 @@ final class ChessEngineDownloadManager: NSObject, ObservableObject, URLSessionDo
 
     func isInstalled(_ asset: ChessEngineAsset) -> Bool {
         if asset.id == "stockfish" { return true }
+        if asset.id == "maia2-rapid" { return LocalMaia.isBundled }
         return FileManager.default.fileExists(atPath: engineDirectory.appendingPathComponent(asset.filename).path)
     }
 
     func installedPath(_ asset: ChessEngineAsset) -> String {
         if asset.id == "stockfish" { return "Built into app · \(LocalStockfish.version)" }
+        if asset.id == "maia2-rapid" { return LocalMaia.statusText }
         return engineDirectory.appendingPathComponent(asset.filename).path
     }
 
