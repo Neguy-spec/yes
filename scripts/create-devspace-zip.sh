@@ -123,6 +123,12 @@ fix:
 	@LOG=$$(ls -t .build-fix/logs/*.log 2>/dev/null | head -1); \
 	if [ -z "$$LOG" ]; then echo "no build log found"; exit 1; fi; \
 	python3 scripts/fix-build.py --apply --log "$$LOG" --report .build-fix/report.json
+
+sideload-check:
+	bash scripts/sideload-setup.sh --check
+
+sideload:
+	bash scripts/sideload-setup.sh
 MAKE
 
 cat > "$STAGE/README.md" <<'MD'
@@ -142,6 +148,9 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 - `scripts/install-swift.sh` — installs Swiftly, Swift 6.4.3, and Swift 5.9.2
 - `scripts/setup-devspace.sh` — runs on container creation
 - `scripts/safe-build.sh` + `scripts/fix-build.py` — repair obvious build failures and retry once
+- `scripts/sideload-setup.sh` — installs Apple mobile support and keeps repairing drivers until a device appears
+- `Sideload-Setup.cmd` + `Sideload-Setup.ps1` — double-click Windows installer for Apple Mobile Device Support, iTunes, Sideloadly, and USB drivers
+- `SIDELOAD.md` — sideload setup and troubleshooting steps
 - `autocommit.sh` and `watch-autocommit.sh` — auto add/commit/push all changes
 
 ## Start
