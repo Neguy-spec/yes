@@ -3163,6 +3163,9 @@ struct ChessLabView: View {
         case masteryMatrix
         case chessSeasons
         case analysis
+        case gameImport
+        case vault
+        case rating
         case openings
         case middlegame
         case endgame
@@ -3192,6 +3195,9 @@ struct ChessLabView: View {
             case .masteryMatrix: return "Progress"
             case .chessSeasons: return "Summer & Winter"
             case .analysis: return "Analysis"
+            case .gameImport: return "Game Import"
+            case .vault: return "Live Analysis"
+            case .rating: return "Rating"
             case .openings: return "Openings"
             case .middlegame: return "Middlegame"
             case .endgame: return "Endgame"
@@ -3267,6 +3273,9 @@ struct ChessLabView: View {
                     case .masteryMatrix: ChessSkillMatrixView()
                     case .chessSeasons: ChessSeasonLabView()
                     case .analysis: ChessAnalysisView()
+                    case .gameImport: ChessGameImportView()
+                    case .vault: WorkshopLiveAnalysisView()
+                    case .rating: WorkshopRatingLabView()
                     case .openings: openingsSection
                     case .middlegame: middlegameSection
                     case .endgame: endgameSection
@@ -17441,6 +17450,19 @@ struct ChessEngineAsset: Identifiable, Hashable, Sendable {
     let url: String
 }
 
+extension ChessEngineAsset {
+    var configuredURL: String {
+        let env = ProcessInfo.processInfo.environment
+        switch id {
+        case "stockfish": return env["STOCKFISH_URL"] ?? url
+        case "maia3-79m": return env["MAIA_URL"] ?? url
+        case "maia3-23m": return env["MAIA_SMALL_URL"] ?? url
+        case "maia1-1500": return env["MAIA_URL"] ?? url
+        default: return url
+        }
+    }
+}
+
 enum ChessEngineCatalog {
     static let assets: [ChessEngineAsset] = [
         ChessEngineAsset(
@@ -17551,7 +17573,7 @@ struct ChessEngineLibraryView: View {
     @EnvironmentObject private var manager: ChessEngineDownloadManager
 
     @State private var urls: [String: String] = Dictionary(
-        uniqueKeysWithValues: ChessEngineCatalog.assets.map { ($0.id, $0.url) }
+        uniqueKeysWithValues: ChessEngineCatalog.assets.map { ($0.id, $0.configuredURL) }
     )
 
     var body: some View {
@@ -17588,7 +17610,7 @@ struct ChessEngineLibraryView: View {
                         ProgressView(value: manager.progress[asset.id] ?? 0)
                     }
                     HStack {
-                        Button(action: { manager.download(asset, urlString: urls[asset.id] ?? asset.url) }) {
+                        Button(action: { manager.download(asset, urlString: urls[asset.id] ?? asset.configuredURL) }) {
                             Label("Download", systemImage: "arrow.down.circle")
                                 .font(.caption.weight(.bold))
                         }
@@ -17615,7 +17637,7 @@ struct ChessEngineLibraryView: View {
 
     private func binding(for asset: ChessEngineAsset) -> Binding<String> {
         Binding(
-            get: { urls[asset.id] ?? asset.url },
+            get: { urls[asset.id] ?? asset.configuredURL },
             set: { urls[asset.id] = $0 }
         )
     }
@@ -23116,6 +23138,22 @@ struct RahhWorkshopView: View {
                             color: .purple,
                             destination: WorkshopPGNReaderView()
                         )
+                        WorkshopMenuCard(
+                            kicker: "IMPORT",
+                            title: "Game import",
+                            subtitle: "Search Chess.com or Lichess, pick a game, and use its PGN ELO.",
+                            systemImage: "square.and.arrow.down.fill",
+                            color: .blue,
+                            destination: ChessGameImportView()
+                        )
+                        WorkshopMenuCard(
+                            kicker: "ANALYSIS",
+                            title: "Live analysis",
+                            subtitle: "Grade a legal move against the offline vault at your ELO.",
+                            systemImage: "waveform.path.ecg",
+                            color: .green,
+                            destination: WorkshopLiveAnalysisView()
+                        )
                     }
 
                     WorkshopSectionHeader(
@@ -23229,12 +23267,12 @@ struct RahhWorkshopView: View {
                             destination: WorkshopBadgeGalleryView()
                         )
                         WorkshopMenuCard(
-                            kicker: "ARCHIVE",
-                            title: "Offline archive",
-                            subtitle: "Ten bundled blocks, about 900 MB of local-only data.",
-                            systemImage: "externaldrive.fill",
-                            color: .gray,
-                            destination: WorkshopArchiveView()
+                            kicker: "RATING",
+                            title: "Rating lab",
+                            subtitle: "Track ELO from game results and set your analysis band.",
+                            systemImage: "number.circle.fill",
+                            color: .green,
+                            destination: WorkshopRatingLabView()
                         )
                         WorkshopMenuCard(
                             kicker: "SETTINGS",
@@ -23735,7 +23773,7 @@ struct EngineMatchSetupView: View {
     @AppStorage("workshopEngineB") private var engineB: String = "maia3-79m"
     @AppStorage("workshopMatchNote") private var note: String = ""
     @State private var urls: [String: String] = Dictionary(
-        uniqueKeysWithValues: ChessEngineCatalog.assets.map { ($0.id, $0.url) }
+        uniqueKeysWithValues: ChessEngineCatalog.assets.map { ($0.id, $0.configuredURL) }
     )
 
     private func asset(_ id: String) -> ChessEngineAsset {
@@ -23772,9 +23810,9 @@ struct EngineMatchSetupView: View {
                         }
                         HStack {
                             Button("Install") {
-                                manager.download(item, urlString: urls[item.id] ?? "")
+                                manager.download(item, urlString: urls[item.id] ?? item.configuredURL)
                             }
-                            .disabled((urls[item.id] ?? "").isEmpty)
+                            .disabled((urls[item.id] ?? item.configuredURL).isEmpty)
                             if let message = manager.message[item.id] {
                                 Text(message)
                                     .font(.caption2)
@@ -23791,7 +23829,7 @@ struct EngineMatchSetupView: View {
 
     private func binding(for id: String) -> Binding<String> {
         Binding(
-            get: { urls[id] ?? "" },
+            get: { urls[id] ?? asset(id).configuredURL },
             set: { urls[id] = $0 }
         )
     }
@@ -23946,7 +23984,8 @@ struct WorkshopSettingsView: View {
                     let solves = WorkshopStore.load("workshopSolves", [WorkshopSolve]())
                     let goals = WorkshopStore.load("workshopGoals", [WorkshopGoal]())
                     let notes = WorkshopStore.load("workshopNotes", [WorkshopNote]())
-                    let summary = "Repertoire lines: \(lines.count)\nReview cards: \(cards.count)\nSessions: \(sessions.count)\nGames: \(games.count)\nSolves: \(solves.count)\nGoals: \(goals.count)\nNotes: \(notes.count)"
+                    let ratings = WorkshopStore.load("workshopRatingEvents", [WorkshopRatingEvent]())
+                    let summary = "Repertoire lines: \(lines.count)\nReview cards: \(cards.count)\nSessions: \(sessions.count)\nGames: \(games.count)\nSolves: \(solves.count)\nGoals: \(goals.count)\nNotes: \(notes.count)\nRated games: \(ratings.count)"
                     UIPasteboard.general.string = summary
                     copied = true
                 }
@@ -23960,7 +23999,8 @@ struct WorkshopSettingsView: View {
                         "workshopRepertoire", "workshopReviews", "workshopSessions",
                         "workshopGames", "workshopSolves", "workshopEngineRuns",
                         "workshopGoals", "workshopNotes", "workshopDrillHits",
-                        "workshopCubeReps", "workshopChordReps", "workshopMatchNote"
+                        "workshopRatingEvents", "workshopCubeReps", "workshopChordReps",
+                        "workshopMatchNote", "workshopAnalysisELO"
                     ])
                 }
             }
@@ -25051,8 +25091,96 @@ enum RahhResourceLibrary {
     }
 }
 
-enum RahhArchiveLibrary {
-    static let count = 10
+struct ChessVaultRecord: Identifiable, Hashable, Sendable {
+    let fen: String
+    let bestMove: String
+    let playedMove: String
+    let playedEval: Int
+    let bestEval: Int
+    let gradeCode: Int
+    let tagCode: Int
+    let eloBand: Int
+    let depth: Int
+    let ply: Int
+
+    var id: String { fen + playedMove }
+
+    init(data: Data) {
+        fen = Self.fixed(data, 0, 96)
+        bestMove = Self.fixed(data, 96, 5)
+        playedMove = Self.fixed(data, 101, 5)
+        playedEval = Int(Int16(bitPattern: UInt16(truncatingIfNeeded: Self.number(data, 106, 2))))
+        bestEval = Int(Int16(bitPattern: UInt16(truncatingIfNeeded: Self.number(data, 108, 2))))
+        gradeCode = Int(data[110])
+        tagCode = Int(data[111])
+        eloBand = Int(Self.number(data, 112, 2))
+        depth = Int(data[114])
+        ply = Int(data[115])
+    }
+
+    private static func fixed(_ data: Data, _ offset: Int, _ length: Int) -> String {
+        let bytes = Array(data[offset..<(offset + length)])
+        let used = bytes.firstIndex(of: 0) ?? bytes.count
+        return String(decoding: bytes[..<used], as: UTF8.self)
+    }
+
+    private static func number(_ data: Data, _ offset: Int, _ length: Int) -> UInt32 {
+        var value: UInt32 = 0
+        for index in 0..<length {
+            value |= UInt32(data[offset + index]) << (8 * index)
+        }
+        return value
+    }
+
+    private var sideSign: Int {
+        let parts = fen.split(separator: " ")
+        return parts.count > 1 && String(parts[1]) == "b" ? -1 : 1
+    }
+
+    private var signedEval: Int { playedEval * sideSign }
+    private var signedBest: Int { bestEval * sideSign }
+
+    var lossCentipawns: Int { max(0, (bestEval - playedEval) * sideSign) }
+
+    var quality: Double { max(0.04, 1 - Double(lossCentipawns) / 500) }
+
+    private func text(_ centipawns: Int) -> String {
+        let value = Double(centipawns) / 100
+        return String(format: value >= 0 ? "+%.2f" : "%.2f", value)
+    }
+
+    var evalText: String { text(signedEval) }
+    var bestEvalText: String { text(signedBest) }
+
+    var gradeTitle: String {
+        let names = ["Best", "Good", "Inaccuracy", "Mistake", "Blunder", "Brilliant"]
+        return gradeCode < names.count ? names[gradeCode] : "Unknown"
+    }
+
+    var gradeColor: Color {
+        switch gradeCode {
+        case 5: return .purple
+        case 4: return .red
+        case 3: return .orange
+        case 2: return .yellow
+        case 1: return .green
+        default: return RahhStyle.mint
+        }
+    }
+
+    var tagTitle: String {
+        let names = ["Quiet", "Capture", "Sacrifice", "Opening", "Endgame", "Promotion"]
+        return tagCode < names.count ? names[tagCode] : "Idea"
+    }
+}
+
+enum ChessVault {
+    static let shardCount = 10
+    static let bucketCount = 4096
+    static let recordSize = 250
+    static let headerSize = 16500
+    static let offsetsStart = 112
+
     static let formatter: ByteCountFormatter = {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
@@ -25060,94 +25188,1059 @@ enum RahhArchiveLibrary {
         return formatter
     }()
 
-    static func url(for index: Int) -> URL? {
+    static func url(for shard: Int) -> URL? {
         Bundle.main.url(
-            forResource: String(format: "cubething-archive-%02d", index),
+            forResource: String(format: "chess-vault-%02d", shard),
             withExtension: "bin",
-            subdirectory: "Archive"
+            subdirectory: "AnalysisVault"
         )
     }
 
-    static func size(of url: URL) -> Int64 {
-        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
-              let number = attributes[.size] as? NSNumber else { return 0 }
-        return number.int64Value
+    static var allURLs: [URL] {
+        (1...shardCount).compactMap { url(for: $0) }
     }
 
-    static func header(of url: URL) -> String {
-        guard let handle = try? FileHandle(forReadingFrom: url),
-              let data = try? handle.read(upToCount: 80),
-              let text = String(data: data, encoding: .utf8) else { return "Unreadable" }
-        try? handle.close()
-        return text.split(separator: "\n").first.map(String.init) ?? "Empty"
+    static func totalBytes() -> Int64 {
+        allURLs.reduce(Int64(0)) { total, url in
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let number = attributes[.size] as? NSNumber else { return total }
+            return total + number.int64Value
+        }
+    }
+
+    static func recordCount() -> Int {
+        var total = 0
+        for shard in 1...shardCount {
+            guard let url = url(for: shard),
+                  let handle = try? FileHandle(forReadingFrom: url) else { continue }
+            defer { try? handle.close() }
+            total += Int(readHeader(handle)?.count ?? 0)
+        }
+        return total
+    }
+
+    static func band(for elo: Int) -> Int {
+        if elo < 1000 { return 800 }
+        if elo < 1400 { return 1200 }
+        if elo < 1800 { return 1600 }
+        if elo < 2200 { return 2000 }
+        return 2400
+    }
+
+    static func tolerance(for elo: Int) -> Int {
+        max(15, 100 - (elo - 600) / 24)
+    }
+
+    static func sample(for elo: Int) -> ChessVaultRecord? {
+        let shard = min(shardCount, max(1, (band(for: elo) - 800) / 400 + 1))
+        guard let url = url(for: shard),
+              let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard readHeader(handle) != nil,
+              let data = try? handle.read(from: UInt64(headerSize), length: recordSize),
+              data.count == recordSize else { return nil }
+        return ChessVaultRecord(data: data)
+    }
+
+    static func analyze(fen: String, elo: Int) -> ChessVaultRecord? {
+        let key = normalized(fen)
+        let targetBucket = bucket(key)
+        var best: (record: ChessVaultRecord, distance: Int)?
+
+        for shard in 1...shardCount {
+            guard let url = url(for: shard),
+                  let handle = try? FileHandle(forReadingFrom: url) else { continue }
+            defer { try? handle.close() }
+
+            guard let header = readHeader(handle),
+                  header.buckets == bucketCount,
+                  header.recordSize == recordSize else { continue }
+
+            let tableOffset = UInt64(offsetsStart + targetBucket * 4)
+            guard let offsets = try? handle.read(from: tableOffset, length: 8),
+                  offsets.count == 8 else { continue }
+
+            let start = number(offsets, 0, 4)
+            let end = number(offsets, 4, 4)
+            guard end > start else { continue }
+
+            let byteCount = Int(end - start) * recordSize
+            let recordOffset = UInt64(headerSize) + UInt64(start) * UInt64(recordSize)
+            guard let data = try? handle.read(from: recordOffset, length: byteCount) else { continue }
+
+            var position = 0
+            while position + recordSize <= data.count {
+                let slice = data.subdata(in: position..<(position + recordSize))
+                position += recordSize
+                guard fixed(slice, 0, 96) == key else { continue }
+
+                let record = ChessVaultRecord(data: slice)
+                let distance = abs(record.eloBand - elo)
+                if best == nil || distance < best!.distance {
+                    best = (record, distance)
+                }
+            }
+        }
+        return best?.record
+    }
+
+    private struct Header {
+        let count: UInt32
+        let buckets: UInt32
+        let recordSize: UInt16
+    }
+
+    private static func readHeader(_ handle: FileHandle) -> Header? {
+        guard let data = try? handle.read(from: 0, length: 16),
+              data.count == 16,
+              String(decoding: data[0..<4], as: UTF8.self) == "RVLT" else { return nil }
+        return Header(
+            count: number(data, 4, 4),
+            buckets: number(data, 8, 4),
+            recordSize: UInt16(truncatingIfNeeded: number(data, 12, 2))
+        )
+    }
+
+    private static func normalized(_ fen: String) -> String {
+        let parts = fen.split(separator: " ")
+        guard parts.count >= 4 else { return fen }
+        return parts.prefix(4).joined(separator: " ") + " 0 1"
+    }
+
+    private static func fixed(_ data: Data, _ offset: Int, _ length: Int) -> String {
+        let bytes = Array(data[offset..<(offset + length)])
+        let used = bytes.firstIndex(of: 0) ?? bytes.count
+        return String(decoding: bytes[..<used], as: UTF8.self)
+    }
+
+    private static func number(_ data: Data, _ offset: Int, _ length: Int) -> UInt32 {
+        var value: UInt32 = 0
+        for index in 0..<length {
+            value |= UInt32(data[offset + index]) << (8 * index)
+        }
+        return value
+    }
+
+    private static func bucket(_ key: String) -> Int {
+        var hash: UInt32 = 2166136261
+        for byte in key.utf8 {
+            hash = (hash ^ UInt32(byte)) &* 16777619
+        }
+        return Int(hash % UInt32(bucketCount))
     }
 }
 
-struct WorkshopArchiveView: View {
-    @State private var verification = "Headers not checked yet."
-
-    private var urls: [URL] {
-        (1...RahhArchiveLibrary.count).compactMap { RahhArchiveLibrary.url(for: $0) }
+enum ChessVaultRating {
+    static func expected(player: Int, opponent: Int) -> Double {
+        1 / (1 + pow(10, Double(opponent - player) / 400))
     }
 
-    private var totalBytes: Int64 {
-        urls.reduce(Int64(0)) { $0 + RahhArchiveLibrary.size(of: $1) }
+    static func kFactor(for player: Int) -> Double {
+        if player >= 2400 { return 10 }
+        if player >= 2000 { return 20 }
+        return 32
     }
+
+    static func next(player: Int, opponent: Int, score: Double) -> Int {
+        let change = kFactor(for: player) * (score - expected(player: player, opponent: opponent))
+        return max(600, min(2600, Int((Double(player) + change).rounded())))
+    }
+}
+
+struct WorkshopRatingEvent: Codable, Identifiable, Hashable, Sendable {
+    let id: String
+    let date: Date
+    let before: Int
+    let after: Int
+    let opponent: Int
+    let score: Double
+    let result: String
+}
+
+struct ChessMoveGrade: Identifiable {
+    let id = UUID()
+    let title: String
+    let color: Color
+    let loss: Int
+    let evalCentipawns: Int
+    let bestCentipawns: Int
+    let tag: String
+
+    private func text(_ centipawns: Int) -> String {
+        let value = Double(centipawns) / 100
+        return String(format: value >= 0 ? "+%.2f" : "%.2f", value)
+    }
+
+    var evalText: String { text(evalCentipawns) }
+    var bestEvalText: String { text(bestCentipawns) }
+}
+
+enum ChessVaultGrader {
+    static func grade(record: ChessVaultRecord, before: ChessPosition, after: ChessPosition, move: ChessMove, elo: Int) -> ChessMoveGrade {
+        let sign = before.turn == .white ? 1 : -1
+        let material = ChessHeuristic.material(after) * 10
+        let mobility = (ChessHeuristic.mobility(after, for: before.turn) - ChessHeuristic.mobility(before, for: before.turn)) * 6 * sign
+        let evaluation = material + mobility
+        let loss = max(0, (record.bestEval - evaluation) * sign)
+        let tolerance = ChessVault.tolerance(for: elo)
+
+        let moving = before.piece(at: move.from)
+        let captured = before.piece(at: move.to)
+        let movingValue = moving.map { value($0.kind) } ?? 0
+        var capturedValue = captured.map { value($0.kind) } ?? 0
+        if move.isEnPassant { capturedValue += 100 }
+        let sacrifice = !move.isCastle && movingValue - capturedValue >= 180
+
+        var title = "Good"
+        var color: Color = .green
+        if sacrifice && loss <= max(20, tolerance / 3) {
+            title = "Brilliant"
+            color = .purple
+        } else if loss <= 10 {
+            title = "Best"
+            color = RahhStyle.mint
+        } else if loss <= tolerance {
+            title = "Good"
+            color = .green
+        } else if loss <= tolerance * 2 {
+            title = "Inaccuracy"
+            color = .yellow
+        } else if loss <= tolerance * 4 {
+            title = "Mistake"
+            color = .orange
+        } else {
+            title = "Blunder"
+            color = .red
+        }
+
+        let tag: String
+        if move.promotion != nil {
+            tag = "Promotion"
+        } else if sacrifice {
+            tag = "Sacrifice"
+        } else if !move.isCastle && (captured != nil || move.isEnPassant) {
+            tag = "Capture"
+        } else if record.ply < 24 {
+            tag = "Opening"
+        } else if after.pieces.count <= 12 {
+            tag = "Endgame"
+        } else {
+            tag = "Quiet"
+        }
+
+        return ChessMoveGrade(
+            title: title,
+            color: color,
+            loss: loss,
+            evalCentipawns: sign == 1 ? evaluation : -evaluation,
+            bestCentipawns: sign == 1 ? record.bestEval : -record.bestEval,
+            tag: tag
+        )
+    }
+
+    private static func value(_ kind: ChessKind) -> Int {
+        switch kind {
+        case .pawn: return 100
+        case .knight: return 320
+        case .bishop: return 330
+        case .rook: return 500
+        case .queen: return 900
+        case .king: return 0
+        }
+    }
+}
+
+struct WorkshopLiveAnalysisView: View {
+    @StateObject private var store = ChessSaveStore()
+    @AppStorage("workshopAnalysisELO") private var analysisELO = 0
+    @State private var position = ChessPosition.start()
+    @State private var fen = ChessPosition.start().fen
+    @State private var result: ChessVaultRecord?
+    @State private var grade: ChessMoveGrade?
+    @State private var lastMove = ""
+    @State private var status = "Tap a legal move on the board to grade it."
+    @State private var history: [String] = []
+
+    private var elo: Int { analysisELO > 0 ? analysisELO : store.state.elo }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 WorkshopSectionHeader(
-                    kicker: "ARCHIVE / BLOCKS",
-                    title: "Offline archive",
-                    detail: "Bundled blocks stay on the device. They are not loaded into memory."
+                    kicker: "ANALYSIS / LIVE",
+                    title: "Move grades",
+                    detail: "Legal moves are checked against the offline vault at your ELO."
                 )
 
                 HStack(spacing: 8) {
-                    WorkshopStatBadge(
-                        value: RahhArchiveLibrary.formatter.string(fromByteCount: totalBytes),
-                        label: "on device"
-                    )
-                    WorkshopStatBadge(value: "\(urls.count)", label: "blocks")
+                    WorkshopStatBadge(value: ChessVault.formatter.string(fromByteCount: ChessVault.totalBytes()), label: "vault")
+                    WorkshopStatBadge(value: "\(ChessVault.recordCount())", label: "positions")
+                    WorkshopStatBadge(value: "\(elo)", label: analysisELO > 0 ? "pgn elo" : "your elo")
                 }
 
-                ForEach(Array(urls.enumerated()), id: \.element) { index, url in
-                    VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("BOARD")
+                        .font(.caption2.weight(.bold))
+                        .kerning(1.2)
+                        .foregroundColor(RahhStyle.accent)
+                    ChessBoardView(position: position) { move, san in
+                        analyze(move: move, san: san)
+                    }
+                    .frame(maxWidth: 420)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    if !history.isEmpty {
+                        Text(history.suffix(8).joined(separator: " "))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(2)
+                    }
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+
+                if let result, let grade {
+                    VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text("Block \(String(format: "%02d", index + 1))")
-                                .font(.subheadline.weight(.semibold))
+                            Text(grade.title)
+                                .font(.headline)
+                                .foregroundColor(grade.color)
                             Spacer()
-                            Text(RahhArchiveLibrary.formatter.string(fromByteCount: RahhArchiveLibrary.size(of: url)))
-                                .font(.caption2.monospacedDigit())
+                            Text(grade.tag)
+                                .font(.caption2.weight(.bold))
                                 .foregroundColor(.secondary)
                         }
-                        Text(url.lastPathComponent)
+
+                        GeometryReader { proxy in
+                            ZStack(alignment: .leading) {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(Color(.tertiarySystemBackground))
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(grade.color)
+                                    .frame(width: max(8, proxy.size.width * max(0.04, 1 - Double(grade.loss) / 500)))
+                            }
+                        }
+                        .frame(height: 8)
+
+                        WorkshopDetailRow(label: "Your move", value: lastMove.isEmpty ? (history.last ?? "—") : lastMove, mono: true)
+                        WorkshopDetailRow(label: "Vault best", value: result.bestMove, mono: true)
+                        WorkshopDetailRow(label: "Evaluation", value: grade.evalText, mono: true)
+                        WorkshopDetailRow(label: "Best line", value: grade.bestEvalText, mono: true)
+                        WorkshopDetailRow(label: "Loss", value: "\(grade.loss) cp", mono: true)
+                        WorkshopDetailRow(label: "ELO band", value: "\(result.eloBand)", mono: true)
+                        WorkshopDetailRow(label: "Depth", value: "\(result.depth) · ply \(result.ply)", mono: true)
+
+                        Text(" Grades compare your move with the vault best line. No Stockfish binary is bundled.")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(Color(.secondarySystemBackground)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
                 }
 
-                Button("Verify headers") { verify() }
-                    .buttonStyle(.borderedProminent)
+                VStack(alignment: .leading, spacing: 9) {
+                    Text("FEN INPUT")
+                        .font(.caption2.weight(.bold))
+                        .kerning(1.2)
+                        .foregroundColor(RahhStyle.accent)
+                    WorkshopMultilineField(title: "FEN", text: $fen, monospaced: true, lines: 2)
+                    HStack(spacing: 8) {
+                        Button("Load FEN") { loadFEN() }
+                        Button("Sample") { loadSample() }
+                        Button("Reset") { reset() }
+                        if analysisELO > 0 {
+                            Button("Clear PGN ELO") { analysisELO = 0 }
+                        }
+                    }
+                    .font(.caption)
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
 
-                Text(verification)
+                Text(status)
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(16)
         }
-        .navigationTitle("Offline archive")
+        .navigationTitle("Live analysis")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func verify() {
-        let lines = urls.enumerated().map { index, url in
-            "\(String(format: "%02d", index + 1)): \(RahhArchiveLibrary.header(of: url))"
+    private func analyze(move: ChessMove, san: String) {
+        let beforePosition = position
+        let before = position.fen
+        position.apply(move)
+        fen = position.fen
+        history.append(san)
+        lastMove = san
+
+        guard let found = ChessVault.analyze(fen: before, elo: elo) else {
+            let tag = ChessHeuristic.tag(before: beforePosition, after: position, mover: beforePosition.turn)
+            result = nil
+            grade = nil
+            status = "\(san): \(tag.title) from local heuristic. No exact vault line for that position yet."
+            return
         }
-        verification = lines.isEmpty ? "No archive blocks found." : lines.joined(separator: "\n")
+        result = found
+        let graded = ChessVaultGrader.grade(record: found, before: beforePosition, after: position, move: move, elo: elo)
+        grade = graded
+        status = "\(san): \(graded.title). Vault best was \(found.bestMove)."
+    }
+
+    private func loadFEN() {
+        guard let parsed = ChessPosition.fromFEN(fen.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            status = "That FEN did not parse."
+            return
+        }
+        position = parsed
+        fen = parsed.fen
+        history.removeAll()
+        lastMove = ""
+        grade = nil
+        result = ChessVault.analyze(fen: parsed.fen, elo: elo)
+        status = result == nil ? "No exact vault line for this FEN. Play a move for a heuristic grade." : "Vault line loaded for \(ChessVault.band(for: elo)) ELO. Play a move to grade it."
+    }
+
+    private func loadSample() {
+        guard let sample = ChessVault.sample(for: elo) else {
+            status = "No vault samples found."
+            return
+        }
+        fen = sample.fen
+        position = ChessPosition.fromFEN(sample.fen) ?? ChessPosition.start()
+        result = sample
+        grade = nil
+        history.removeAll()
+        lastMove = ""
+        status = "Loaded a \(sample.eloBand) ELO position. Play a move to grade it against the vault."
+    }
+
+    private func reset() {
+        position = ChessPosition.start()
+        fen = position.fen
+        result = nil
+        grade = nil
+        lastMove = ""
+        history.removeAll()
+        status = "Board reset. Tap a move to grade it."
+    }
+}
+
+struct WorkshopRatingLabView: View {
+    @StateObject private var store = ChessSaveStore()
+    @State private var opponent = "1600"
+    @State private var selectedResult = 0
+    @State private var message = "Your rating uses the same ELO number as the Chess tab."
+    @State private var events: [WorkshopRatingEvent] = WorkshopStore.load("workshopRatingEvents", [WorkshopRatingEvent]())
+
+    private var elo: Int { store.state.elo }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                WorkshopSectionHeader(
+                    kicker: "RATING / ELO",
+                    title: "Rating lab",
+                    detail: "Game results move your ELO with a K factor that tightens as you climb."
+                )
+
+                HStack(spacing: 8) {
+                    WorkshopStatBadge(value: "\(elo)", label: "rating")
+                    WorkshopStatBadge(value: "\(ChessVault.band(for: elo))", label: "vault band")
+                    WorkshopStatBadge(value: "±\(ChessVault.tolerance(for: elo))", label: "grade window")
+                }
+
+                VStack(alignment: .leading, spacing: 9) {
+                    Text("RESULT")
+                        .font(.caption2.weight(.bold))
+                        .kerning(1.2)
+                        .foregroundColor(RahhStyle.accent)
+                    TextField("Opponent ELO", text: $opponent)
+                        .keyboardType(.numberPad)
+                        .font(.caption.monospaced())
+                    Picker("Result", selection: $selectedResult) {
+                        Text("Win").tag(0)
+                        Text("Draw").tag(1)
+                        Text("Loss").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    Button("Update rating") { submit() }
+                        .buttonStyle(.borderedProminent)
+                    Text(message)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("RECENT")
+                        .font(.caption2.weight(.bold))
+                        .kerning(1.2)
+                        .foregroundColor(RahhStyle.accent)
+                    if events.isEmpty {
+                        WorkshopEmptyCard(text: "No rated games yet. Add a result above.")
+                    } else {
+                        ForEach(Array(events.prefix(8))) { event in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(event.before) → \(event.after)")
+                                        .font(.caption.weight(.semibold))
+                                    Text("\(event.result) vs \(event.opponent) · \(WorkshopFormat.date.string(from: event.date))")
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text(String(format: "%.1f", event.score))
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundColor(.secondary)
+                            }
+                            .padding(10)
+                            .background(RoundedRectangle(cornerRadius: 9).fill(Color(.tertiarySystemBackground)))
+                        }
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .navigationTitle("Rating lab")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func submit() {
+        let opponentElo = max(600, min(2600, Int(opponent) ?? 1200))
+        let score: Double = selectedResult == 0 ? 1 : selectedResult == 1 ? 0.5 : 0
+        let label = selectedResult == 0 ? "Win" : selectedResult == 1 ? "Draw" : "Loss"
+        let before = elo
+        let after = ChessVaultRating.next(player: before, opponent: opponentElo, score: score)
+
+        store.state.elo = after
+        store.save()
+
+        let event = WorkshopRatingEvent(
+            id: UUID().uuidString,
+            date: Date(),
+            before: before,
+            after: after,
+            opponent: opponentElo,
+            score: score,
+            result: label
+        )
+        events.insert(event, at: 0)
+        events = Array(events.prefix(20))
+        WorkshopStore.save(events, "workshopRatingEvents")
+
+        let delta = after - before
+        message = String(format: "%@ vs %d: %d → %d (%+d)", label, opponentElo, before, after, delta)
+        opponent = String(after)
+    }
+}
+
+enum ChessGameSource: String, CaseIterable, Identifiable {
+    case chesscom
+    case lichess
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .chesscom: return "Chess.com"
+        case .lichess: return "Lichess"
+        }
+    }
+}
+
+struct ImportedChessGame: Identifiable, Hashable, Sendable {
+    let id: String
+    let source: String
+    let date: Date
+    let white: String
+    let black: String
+    let whiteElo: Int?
+    let blackElo: Int?
+    let result: String
+    let opening: String
+    let pgn: String
+    let url: String
+
+    func elo(for username: String) -> Int? {
+        let name = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !name.isEmpty else { return nil }
+        if white.lowercased() == name { return whiteElo }
+        if black.lowercased() == name { return blackElo }
+        return nil
+    }
+
+    func opponent(for username: String) -> String {
+        let name = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if white.lowercased() == name { return black }
+        if black.lowercased() == name { return white }
+        return black
+    }
+}
+
+private struct PGNMetadata: Sendable {
+    let whiteElo: Int?
+    let blackElo: Int?
+    let whiteName: String?
+    let blackName: String?
+    let event: String?
+    let result: String?
+
+    static func parse(_ pgn: String) -> PGNMetadata {
+        PGNMetadata(
+            whiteElo: value(pgn, tag: "WhiteElo").flatMap(Int.init),
+            blackElo: value(pgn, tag: "BlackElo").flatMap(Int.init),
+            whiteName: value(pgn, tag: "White"),
+            blackName: value(pgn, tag: "Black"),
+            event: value(pgn, tag: "Event"),
+            result: value(pgn, tag: "Result")
+        )
+    }
+
+    func elo(for username: String) -> Int? {
+        let name = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !name.isEmpty else { return nil }
+        if let whiteName, whiteName.lowercased() == name { return whiteElo }
+        if let blackName, blackName.lowercased() == name { return blackElo }
+        return nil
+    }
+
+    private static func value(_ pgn: String, tag: String) -> String? {
+        let pattern = "\\[" + tag + "\\s+\"([^\"]*)\"\\]"
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return nil }
+        let ns = pgn as NSString
+        let range = NSRange(location: 0, length: ns.length)
+        guard let match = regex.firstMatch(in: pgn, options: [], range: range),
+              match.numberOfRanges > 1 else { return nil }
+        let value = ns.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? nil : value
+    }
+}
+
+private struct ChessComArchives: Decodable {
+    let archives: [String]
+}
+
+private struct ChessComMonth: Decodable {
+    let games: [ChessComGame]
+}
+
+private struct ChessComGame: Decodable {
+    let url: String?
+    let pgn: String
+    let end_time: Int?
+    let result: String?
+    let white: ChessComPlayer
+    let black: ChessComPlayer
+}
+
+private struct ChessComPlayer: Decodable {
+    let username: String
+    let rating: Int?
+    let result: String?
+}
+
+private struct LichessGame: Decodable {
+    let id: String
+    let createdAt: Int64?
+    let winner: String?
+    let players: LichessPlayers?
+    let opening: LichessOpening?
+    let pgn: String?
+}
+
+private struct LichessPlayers: Decodable {
+    let white: LichessPlayer?
+    let black: LichessPlayer?
+}
+
+private struct LichessPlayer: Decodable {
+    let user: LichessUser?
+    let rating: Int?
+    let result: String?
+}
+
+private struct LichessUser: Decodable {
+    let username: String?
+    let name: String?
+    let rating: Int?
+}
+
+private struct LichessOpening: Decodable {
+    let eco: String?
+    let name: String?
+}
+
+@MainActor
+final class ChessGameImporter: ObservableObject {
+    @Published private(set) var games: [ImportedChessGame] = []
+    @Published var message = "Enter a name, or paste a PGN below."
+    @Published private(set) var isLoading = false
+
+    func fetch(source: ChessGameSource, username: String, token: String) async {
+        let name = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else {
+            message = "Enter a username first."
+            return
+        }
+
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            let fetched: [ImportedChessGame]
+            switch source {
+            case .chesscom: fetched = try await fetchChessCom(name)
+            case .lichess: fetched = try await fetchLichess(name, token: token)
+            }
+            games = fetched
+            message = fetched.isEmpty ? "No games found for that name." : "Loaded \(fetched.count) games. Pick one to save or use its ELO."
+        } catch {
+            message = "Import failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func fetchChessCom(_ username: String) async throws -> [ImportedChessGame] {
+        let slug = escaped(username.lowercased())
+        let archiveURL = URL(string: "https://api.chess.com/pub/player/\(slug)/games/archives")!
+        let (archiveData, _) = try await URLSession.shared.data(for: request(archiveURL))
+        let archives = try JSONDecoder().decode(ChessComArchives.self, from: archiveData).archives.suffix(4)
+
+        var result: [ImportedChessGame] = []
+        for urlString in archives {
+            guard let url = URL(string: urlString) else { continue }
+            let (data, _) = try await URLSession.shared.data(for: request(url))
+            let month = try JSONDecoder().decode(ChessComMonth.self, from: data)
+            for game in month.games {
+                let metadata = PGNMetadata.parse(game.pgn)
+                result.append(ImportedChessGame(
+                    id: game.url ?? "\(game.end_time ?? 0)-\(game.white.username)-\(game.black.username)",
+                    source: "Chess.com",
+                    date: Date(timeIntervalSince1970: Double(game.end_time ?? 0)),
+                    white: game.white.username,
+                    black: game.black.username,
+                    whiteElo: game.white.rating ?? metadata.whiteElo,
+                    blackElo: game.black.rating ?? metadata.blackElo,
+                    result: chessComResult(game),
+                    opening: metadata.event ?? "",
+                    pgn: game.pgn,
+                    url: game.url ?? ""
+                ))
+            }
+        }
+        return Array(result.prefix(150))
+    }
+
+    private func fetchLichess(_ username: String, token: String) async throws -> [ImportedChessGame] {
+        let cleanToken = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        var components = URLComponents(string: "https://lichess.org/api/games/user/\(escaped(username))")!
+        components.queryItems = [
+            URLQueryItem(name: "max", value: "100"),
+            URLQueryItem(name: "pgnInJson", value: "true"),
+            URLQueryItem(name: "tags", value: "true"),
+            URLQueryItem(name: "moves", value: "true"),
+            URLQueryItem(name: "opening", value: "true")
+        ]
+
+        var gameRequest = request(components.url!)
+        gameRequest.setValue("application/x-ndjson", forHTTPHeaderField: "Accept")
+        if !cleanToken.isEmpty {
+            gameRequest.setValue("Bearer \(cleanToken)", forHTTPHeaderField: "Authorization")
+        }
+
+        let (data, response) = try await URLSession.shared.data(for: gameRequest)
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw ImportError.message("Lichess refused the export. Check the name, or add a games:read token.")
+        }
+
+        let text = String(data: data, encoding: .utf8) ?? ""
+        let decoder = JSONDecoder()
+        var result: [ImportedChessGame] = []
+        for line in text.split(whereSeparator: { $0.isNewline }) {
+            let trimmed = String(line).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty, let lineData = trimmed.data(using: .utf8),
+                  let game = try? decoder.decode(LichessGame.self, from: lineData),
+                  let pgn = game.pgn, !pgn.isEmpty else { continue }
+
+            let white = game.players?.white
+            let black = game.players?.black
+            let metadata = PGNMetadata.parse(pgn)
+            result.append(ImportedChessGame(
+                id: game.id,
+                source: "Lichess",
+                date: Date(timeIntervalSince1970: Double(game.createdAt ?? 0) / 1000),
+                white: white?.user?.username ?? white?.user?.name ?? metadata.whiteName ?? "White",
+                black: black?.user?.username ?? black?.user?.name ?? metadata.blackName ?? "Black",
+                whiteElo: white?.rating ?? white?.user?.rating ?? metadata.whiteElo,
+                blackElo: black?.rating ?? black?.user?.rating ?? metadata.blackElo,
+                result: lichessResult(game.winner, white: white?.result, black: black?.result, metadata: metadata.result),
+                opening: game.opening?.name ?? metadata.event ?? "",
+                pgn: pgn,
+                url: "https://lichess.org/\(game.id)"
+            ))
+        }
+        return result
+    }
+
+    enum ImportError: LocalizedError {
+        case message(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .message(let text): return text
+            }
+        }
+    }
+
+    private func request(_ url: URL) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 Version/16.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
+        return request
+    }
+
+    private func escaped(_ value: String) -> String {
+        value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? value
+    }
+
+    private func chessComResult(_ game: ChessComGame) -> String {
+        if let result = game.result, result != "*" { return result }
+        let white = game.white.result?.lowercased() ?? ""
+        let black = game.black.result?.lowercased() ?? ""
+        if white == "win" || black == "lose" || black == "checkmated" || black == "resigned" { return "1-0" }
+        if black == "win" || white == "lose" || white == "checkmated" || white == "resigned" { return "0-1" }
+        if white == "draw" || black == "draw" || white == "agreed" { return "1/2-1/2" }
+        return "*"
+    }
+
+    private func lichessResult(_ winner: String?, white: String?, black: String?, metadata: String?) -> String {
+        if let winner { return winner == "white" ? "1-0" : winner == "black" ? "0-1" : "1/2-1/2" }
+        if let metadata, metadata != "*" { return metadata }
+        if white == "win" || black == "lose" || black == "outoftime" { return "1-0" }
+        if black == "win" || white == "lose" || white == "outoftime" { return "0-1" }
+        if white == "draw" || black == "draw" { return "1/2-1/2" }
+        return "*"
+    }
+}
+
+struct ChessGameImportView: View {
+    @StateObject private var importer = ChessGameImporter()
+    @AppStorage("workshopImportedSource") private var sourceRaw = ChessGameSource.chesscom.rawValue
+    @AppStorage("workshopAnalysisELO") private var analysisELO = 0
+    @State private var username = ""
+    @State private var token = ""
+    @State private var pastedPGN = ""
+    @State private var selectedPGN = ""
+
+    private var source: ChessGameSource {
+        ChessGameSource(rawValue: sourceRaw) ?? .chesscom
+    }
+
+    private var pasted: PGNMetadata {
+        PGNMetadata.parse(pastedPGN)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                WorkshopSectionHeader(
+                    kicker: "IMPORT / GAMES",
+                    title: "Find a real game",
+                    detail: "Search a Chess.com or Lichess name, pick a game, and use its PGN ELO."
+                )
+
+                VStack(alignment: .leading, spacing: 9) {
+                    Picker("Source", selection: $sourceRaw) {
+                        ForEach(ChessGameSource.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+
+                    TextField("Username", text: $username)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.caption.monospaced())
+
+                    if source == .lichess {
+                        WorkshopMultilineField(title: "Lichess token (optional, games:read)", text: $token, lines: 2)
+                        Text("A token raises the export limit. Public games can work without one.")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+
+                    HStack(spacing: 8) {
+                        Button(importer.isLoading ? "Loading…" : "Fetch games") {
+                            Task { await importer.fetch(source: source, username: username, token: token) }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(importer.isLoading)
+
+                        if analysisELO > 0 {
+                            Button("Clear ELO") { analysisELO = 0 }
+                                .font(.caption)
+                        }
+                    }
+
+                    Text(importer.message)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+
+                VStack(alignment: .leading, spacing: 9) {
+                    Text("PASTE A PGN")
+                        .font(.caption2.weight(.bold))
+                        .kerning(1.2)
+                        .foregroundColor(RahhStyle.accent)
+                    WorkshopMultilineField(title: "PGN with ELO tags", text: $pastedPGN, monospaced: true, lines: 4)
+                    HStack(spacing: 12) {
+                        Text("W \(eloText(pasted.whiteElo)) \(pasted.whiteName ?? "")")
+                        Text("B \(eloText(pasted.blackElo)) \(pasted.blackName ?? "")")
+                    }
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+
+                    HStack(spacing: 8) {
+                        Button("Use white ELO") { use(elo: pasted.whiteElo, label: "white") }
+                            .disabled(pasted.whiteElo == nil)
+                        Button("Use black ELO") { use(elo: pasted.blackElo, label: "black") }
+                            .disabled(pasted.blackElo == nil)
+                        Button("Save PGN") { savePasted() }
+                            .disabled(pastedPGN.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    .font(.caption)
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.tertiarySystemBackground)))
+
+                if importer.games.isEmpty {
+                    WorkshopEmptyCard(text: "No imported games yet. Fetch a name above.")
+                } else {
+                    ForEach(importer.games) { game in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .top) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("\(game.white) \(eloText(game.whiteElo)) vs \(game.black) \(eloText(game.blackElo))")
+                                        .font(.caption.weight(.semibold))
+                                    Text("\(game.source) · \(game.result) · \(WorkshopFormat.date.string(from: game.date))")
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                    if !game.opening.isEmpty {
+                                        Text(game.opening)
+                                            .font(.caption2)
+                                            .foregroundColor(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                Spacer()
+                            }
+
+                            HStack(spacing: 8) {
+                                Button("View") { selectedPGN = game.pgn }
+                                Button("Save") { save(game) }
+                                Button("Use ELO") { useELO(game) }
+                                Button("Set rating") { setRating(game) }
+                                Button("Copy") { UIPasteboard.general.string = game.pgn }
+                                if let url = URL(string: game.url), !game.url.isEmpty {
+                                    Button("Open") { UIApplication.shared.open(url) }
+                                }
+                            }
+                            .font(.caption)
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.tertiarySystemBackground)))
+                    }
+                }
+
+                if !selectedPGN.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("SELECTED GAME")
+                            .font(.caption2.weight(.bold))
+                            .kerning(1.2)
+                            .foregroundColor(RahhStyle.accent)
+                        WorkshopMultilineField(title: "PGN", text: $selectedPGN, monospaced: true, lines: 7)
+                        HStack(spacing: 8) {
+                            Button("Copy PGN") { UIPasteboard.general.string = selectedPGN }
+                            Button("Save selected") { savePGN(selectedPGN, event: "Imported game") }
+                        }
+                        .font(.caption)
+                    }
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                }
+            }
+            .padding(16)
+        }
+        .navigationTitle("Game import")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func eloText(_ value: Int?) -> String {
+        guard let value else { return "(?)" }
+        return "(\(value))"
+    }
+
+    private func use(elo: Int?, label: String) {
+        guard let elo else {
+            importer.message = "No ELO tag for \(label)."
+            return
+        }
+        analysisELO = elo
+        importer.message = "Live analysis now uses \(elo) from the \(label) ELO tag."
+    }
+
+    private func save(_ game: ImportedChessGame) {
+        let event = game.opening.isEmpty ? game.source : "\(game.source) · \(game.opening)"
+        savePGN(game.pgn, event: event, note: "\(game.url)")
+    }
+
+    private func savePasted() {
+        let trimmed = pastedPGN.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        savePGN(trimmed, event: pasted.event ?? "Paste import")
+    }
+
+    private func savePGN(_ pgn: String, event: String, note: String = "") {
+        var games = WorkshopStore.load("workshopGames", [WorkshopGame]())
+        let trimmed = pgn.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !games.contains(where: { $0.pgn == trimmed }) else {
+            importer.message = "That game is already in your journal."
+            return
+        }
+        let entry = WorkshopGame(
+            id: UUID().uuidString,
+            date: Date(),
+            opponent: "",
+            event: event,
+            result: PGNMetadata.parse(trimmed).result ?? "*",
+            pgn: trimmed,
+            note: note
+        )
+        games.insert(entry, at: 0)
+        WorkshopStore.save(games, "workshopGames")
+        importer.message = "Saved to your game journal."
+    }
+
+    private func useELO(_ game: ImportedChessGame) {
+        guard let elo = game.elo(for: username) ?? PGNMetadata.parse(game.pgn).elo(for: username) else {
+            importer.message = "No ELO tag found for \(username) in that game. Try white or black ELO on a pasted PGN."
+            return
+        }
+        analysisELO = elo
+        importer.message = "Live analysis now uses \(elo) from that game."
+    }
+
+    private func setRating(_ game: ImportedChessGame) {
+        guard let elo = game.elo(for: username) ?? PGNMetadata.parse(game.pgn).elo(for: username) else {
+            importer.message = "No ELO tag found for \(username) in that game."
+            return
+        }
+        let store = ChessSaveStore()
+        store.state.elo = elo
+        store.save()
+        analysisELO = elo
+        importer.message = "Chess rating and analysis band now use \(elo)."
     }
 }
