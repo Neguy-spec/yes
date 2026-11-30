@@ -23153,7 +23153,7 @@ struct RahhWorkshopView: View {
                         WorkshopMenuCard(
                             kicker: "ANALYSIS",
                             title: "Live analysis",
-                            subtitle: "Grade a legal move against the offline vault at your ELO.",
+                            subtitle: "Play Maia or Engine bots and see Brilliant, Best, Great, Book, and Mistake grades.",
                             systemImage: "waveform.path.ecg",
                             color: .green,
                             destination: WorkshopLiveAnalysisView()
@@ -25455,6 +25455,7 @@ enum ChessBotEngine {
         let san: String
         let score: Int
         let source: String
+        let say: String
     }
 
     static func move(for position: ChessPosition, bot: PlayableChessBot) -> Choice? {
@@ -25470,7 +25471,9 @@ enum ChessBotEngine {
                 let source = uci(vaultMove) == record.playedMove && bot.style == .human
                     ? "vault human"
                     : "vault best"
-                return Choice(move: vaultMove, san: position.san(for: vaultMove), score: 1000, source: source)
+                let san = position.san(for: vaultMove)
+                let say = speech(for: san, source: source, bot: bot, position: position, move: vaultMove)
+                return Choice(move: vaultMove, san: san, score: 1000, source: source, say: say)
             }
         }
 
@@ -25483,7 +25486,36 @@ enum ChessBotEngine {
         let source = picked.score < bestScore - 120
             ? "human slip"
             : (bot.style == .engine ? "engine pattern" : "human pattern")
-        return Choice(move: picked.move, san: position.san(for: picked.move), score: picked.score, source: source)
+        let san = position.san(for: picked.move)
+        let say = speech(for: san, source: source, bot: bot, position: position, move: picked.move)
+        return Choice(move: picked.move, san: san, score: picked.score, source: source, say: say)
+    }
+
+    private static func speech(
+        for san: String,
+        source: String,
+        bot: PlayableChessBot,
+        position: ChessPosition,
+        move: ChessMove
+    ) -> String {
+        var after = position
+        after.apply(move)
+        let check = after.inCheck(after.turn)
+
+        let base: String
+        switch source {
+        case "vault human":
+            base = "I would play \(san). Players around \(bot.elo) pick this a lot, so I am going with the human move."
+        case "human slip":
+            base = "I am trying \(san). It is not the cleanest move, but people my rating do play it."
+        case "engine pattern":
+            base = "\(san) is my practical choice: develop, cover weaknesses, and keep the king safe."
+        default:
+            base = bot.style == .human
+                ? "I like \(san). It is simple and keeps the game going."
+                : "\(san) scores best in my local pattern check."
+        }
+        return check ? base + " It gives check." : base
     }
 
     static func uci(_ move: ChessMove) -> String {
@@ -25599,6 +25631,20 @@ struct ChessMoveGrade: Identifiable {
     let evalCentipawns: Int
     let bestCentipawns: Int
     let tag: String
+    let source: String
+
+    var icon: String {
+        switch title {
+        case "Brilliant": return "sparkles"
+        case "Best": return "star.fill"
+        case "Great": return "checkmark.seal.fill"
+        case "Book": return "book.fill"
+        case "Inaccuracy": return "exclamationmark.circle"
+        case "Mistake": return "exclamationmark.triangle.fill"
+        case "Blunder": return "xmark.octagon.fill"
+        default: return "checkmark.circle.fill"
+        }
+    }
 
     private func text(_ centipawns: Int) -> String {
         let value = Double(centipawns) / 100
@@ -25607,6 +25653,62 @@ struct ChessMoveGrade: Identifiable {
 
     var evalText: String { text(evalCentipawns) }
     var bestEvalText: String { text(bestCentipawns) }
+
+    static func heuristic(
+        tag: ChessMoveTag,
+        before: ChessPosition,
+        after: ChessPosition,
+        move: ChessMove,
+        elo: Int,
+        ply: Int
+    ) -> ChessMoveGrade {
+        let sign = before.turn == .white ? 1 : -1
+        let mobility = (ChessHeuristic.mobility(after, for: before.turn) - ChessHeuristic.mobility(before, for: before.turn)) * 6 * sign
+        let evaluation = ChessHeuristic.material(after) * 10 + mobility
+        let tolerance = ChessVault.tolerance(for: elo)
+        let book = ply < 24
+
+        let title: String
+        let color: Color
+        let loss: Int
+        switch tag {
+        case .brilliant:
+            title = book ? "Book" : "Brilliant"
+            color = book ? .blue : .purple
+            loss = 0
+        case .best:
+            title = book ? "Book" : "Best"
+            color = book ? .blue : RahhStyle.mint
+            loss = 0
+        case .good:
+            title = book ? "Book" : "Great"
+            color = book ? .blue : .green
+            loss = max(1, tolerance / 3)
+        case .inaccuracy:
+            title = "Inaccuracy"
+            color = .yellow
+            loss = tolerance
+        case .mistake:
+            title = "Mistake"
+            color = .orange
+            loss = tolerance * 2
+        case .blunder:
+            title = "Blunder"
+            color = .red
+            loss = tolerance * 4
+        }
+
+        let label = book ? "Book" : tag.title
+        return ChessMoveGrade(
+            title: title,
+            color: color,
+            loss: loss,
+            evalCentipawns: sign == 1 ? evaluation : -evaluation,
+            bestCentipawns: (sign == 1 ? evaluation : -evaluation) + loss,
+            tag: label,
+            source: "heuristic"
+        )
+    }
 }
 
 enum ChessVaultGrader {
@@ -25625,7 +25727,7 @@ enum ChessVaultGrader {
         if move.isEnPassant { capturedValue += 100 }
         let sacrifice = !move.isCastle && movingValue - capturedValue >= 180
 
-        var title = "Good"
+        var title = "Great"
         var color: Color = .green
         if sacrifice && loss <= max(20, tolerance / 3) {
             title = "Brilliant"
@@ -25634,7 +25736,7 @@ enum ChessVaultGrader {
             title = "Best"
             color = RahhStyle.mint
         } else if loss <= tolerance {
-            title = "Good"
+            title = "Great"
             color = .green
         } else if loss <= tolerance * 2 {
             title = "Inaccuracy"
@@ -25655,7 +25757,7 @@ enum ChessVaultGrader {
         } else if !move.isCastle && (captured != nil || move.isEnPassant) {
             tag = "Capture"
         } else if record.ply < 24 {
-            tag = "Opening"
+            tag = "Book"
         } else if after.pieces.count <= 12 {
             tag = "Endgame"
         } else {
@@ -25668,7 +25770,8 @@ enum ChessVaultGrader {
             loss: loss,
             evalCentipawns: sign == 1 ? evaluation : -evaluation,
             bestCentipawns: sign == 1 ? record.bestEval : -record.bestEval,
-            tag: tag
+            tag: tag,
+            source: "vault"
         )
     }
 
@@ -25702,6 +25805,7 @@ struct WorkshopLiveAnalysisView: View {
     @State private var botThinking = false
     @State private var botMoveToken = 0
     @State private var botMove = ""
+    @State private var botSay = ""
     @State private var matchResult = ""
     @State private var resultTag = "*"
     @State private var matchRecorded = false
@@ -25821,10 +25925,25 @@ struct WorkshopLiveAnalysisView: View {
                         }
                         .font(.caption)
 
-                        if !botMove.isEmpty {
-                            Text("Bot: \(botMove)")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                        if !botSay.isEmpty || !botMove.isEmpty {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Label("\(bot.name) says", systemImage: "bubble.fill")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(RahhStyle.accent)
+                                if !botSay.isEmpty {
+                                    Text("“\(botSay)”")
+                                        .font(.caption)
+                                        .foregroundColor(.primary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if !botMove.isEmpty {
+                                    Text(botMove)
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                            .padding(10)
+                            .background(RoundedRectangle(cornerRadius: 10).fill(Color(.secondarySystemBackground)))
                         }
                         if !matchResult.isEmpty {
                             Text(matchResult)
@@ -25868,15 +25987,24 @@ struct WorkshopLiveAnalysisView: View {
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
 
-                if let result, let grade {
+                if let grade {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text(grade.title)
-                                .font(.headline)
+                        HStack(spacing: 8) {
+                            Image(systemName: grade.icon)
+                                .font(.title2)
                                 .foregroundColor(grade.color)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(grade.title)
+                                    .font(.headline)
+                                    .foregroundColor(grade.color)
+                                Text(grade.tag)
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(.secondary)
+                            }
                             Spacer()
-                            Text(grade.tag)
-                                .font(.caption2.weight(.bold))
+                            Text(grade.source)
+                                .font(.caption2)
                                 .foregroundColor(.secondary)
                         }
 
@@ -25892,14 +26020,18 @@ struct WorkshopLiveAnalysisView: View {
                         .frame(height: 8)
 
                         WorkshopDetailRow(label: "Your move", value: lastMove.isEmpty ? (history.last ?? "—") : lastMove, mono: true)
-                        WorkshopDetailRow(label: "Vault best", value: result.bestMove, mono: true)
+                        if let result {
+                            WorkshopDetailRow(label: "Vault best", value: result.bestMove, mono: true)
+                        }
                         WorkshopDetailRow(label: "Evaluation", value: grade.evalText, mono: true)
                         WorkshopDetailRow(label: "Best line", value: grade.bestEvalText, mono: true)
                         WorkshopDetailRow(label: "Loss", value: "\(grade.loss) cp", mono: true)
-                        WorkshopDetailRow(label: "ELO band", value: "\(result.eloBand)", mono: true)
-                        WorkshopDetailRow(label: "Depth", value: "\(result.depth) · ply \(result.ply)", mono: true)
+                        if let result {
+                            WorkshopDetailRow(label: "ELO band", value: "\(result.eloBand)", mono: true)
+                            WorkshopDetailRow(label: "Depth", value: "\(result.depth) · ply \(result.ply)", mono: true)
+                        }
 
-                        Text(" Grades compare your move with the vault best line. Bot moves use the same offline vault plus local pattern scoring; no Stockfish binary is bundled.")
+                        Text("Brilliant, Best, Great, Book, Inaccuracy, Mistake, and Blunder stay visible even without an exact vault hit. Bot moves use the same offline vault plus local pattern scoring; no Stockfish binary is bundled.")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -25949,6 +26081,7 @@ struct WorkshopLiveAnalysisView: View {
 
         let beforePosition = position
         let before = position.fen
+        let ply = history.count
         var next = beforePosition
         next.apply(move)
         position = next
@@ -25959,9 +26092,17 @@ struct WorkshopLiveAnalysisView: View {
 
         guard let found = ChessVault.analyze(fen: before, elo: elo) else {
             let tag = ChessHeuristic.tag(before: beforePosition, after: next, mover: beforePosition.turn)
+            let graded = ChessMoveGrade.heuristic(
+                tag: tag,
+                before: beforePosition,
+                after: next,
+                move: move,
+                elo: elo,
+                ply: ply
+            )
             result = nil
-            grade = nil
-            status = "\(san): \(tag.title) from local heuristic. No exact vault line for that position yet."
+            grade = graded
+            status = "\(san): \(graded.title) from local heuristic. No exact vault line for that position yet."
             afterUserMove()
             return
         }
@@ -26004,6 +26145,7 @@ struct WorkshopLiveAnalysisView: View {
         fen = next.fen
         history.append(choice.san)
         botMove = "\(selectedBot.name): \(choice.san) · \(choice.source)"
+        botSay = choice.say
         status = "\(selectedBot.name) played \(choice.san) (\(choice.source)). \(next.status)"
         recordMatchResultIfNeeded()
         if !matchEnded && position.turn != userColor { scheduleBotMove() }
@@ -26025,6 +26167,7 @@ struct WorkshopLiveAnalysisView: View {
         result = nil
         grade = nil
         botMove = ""
+        botSay = ""
         matchResult = ""
         resultTag = "*"
         matchRecorded = false
@@ -26051,6 +26194,7 @@ struct WorkshopLiveAnalysisView: View {
         result = nil
         grade = nil
         botMove = ""
+        botSay = ""
         matchResult = ""
         resultTag = "*"
         matchRecorded = false
@@ -26169,6 +26313,7 @@ struct WorkshopLiveAnalysisView: View {
         matchRecorded = false
         recordedEventID = nil
         botMove = ""
+        botSay = ""
         status = result == nil ? "No exact vault line for this FEN. Play a move for a heuristic grade." : "Vault line loaded for \(ChessVault.band(for: elo)) ELO. Play a move to grade it."
         if botEnabled && position.turn != userColor { scheduleBotMove() }
     }
@@ -26188,6 +26333,7 @@ struct WorkshopLiveAnalysisView: View {
         history.removeAll()
         lastMove = ""
         botMove = ""
+        botSay = ""
         matchResult = ""
         resultTag = "*"
         matchRecorded = false
