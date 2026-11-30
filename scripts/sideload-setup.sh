@@ -240,6 +240,7 @@ apt_install() {
   local packages=("$@")
   local available=()
   local package
+  run sudo apt-get update -qq || true
   for package in "${packages[@]}"; do
     if apt-cache show "$package" >/dev/null 2>&1; then
       available+=("$package")
@@ -249,7 +250,6 @@ apt_install() {
     warn "No matching apt packages for: ${packages[*]}"
     return 1
   fi
-  run sudo apt-get update -qq || true
   run sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${available[@]}"
 }
 
