@@ -34,6 +34,14 @@ jobs:
             --pattern '*.ipa' \
             --pattern '*.ipa.sha256' \
             --pattern 'build-info.json'
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --dir release-assets \
+            --clobber \
+            --pattern 'Sideload-Setup.*' \
+            --pattern 'sideload-setup.sh' \
+            --pattern 'SIDELOAD.md' \
+            || echo "No sideload setup assets in this release; the zip still contains them."
           ls -lh release-assets
 
       - name: verify checksum

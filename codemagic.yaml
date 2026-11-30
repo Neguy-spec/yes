@@ -338,6 +338,9 @@ workflows:
       - stable/*.ipa
       - stable/*.sha256
       - stable/build-info.json
+      - stable/Sideload-Setup.*
+      - stable/sideload-setup.sh
+      - stable/SIDELOAD.md
       - FILES/output/stable/*
       - .build-fix/report.json
       - .build-fix/logs/*
