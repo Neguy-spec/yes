@@ -18,6 +18,80 @@ struct TestApp: App {
 
 import Foundation
 
+@_silgen_name("sf_analyze")
+private func sfAnalyze(
+    _ fen: UnsafePointer<CChar>?,
+    _ elo: Int32,
+    _ depth: Int32,
+    _ movetime: Int32
+) -> UnsafePointer<CChar>?
+
+@_silgen_name("sf_version")
+private func sfVersion() -> UnsafePointer<CChar>?
+
+@_silgen_name("sf_free")
+private func sfFree(_ pointer: UnsafePointer<CChar>?)
+
+struct LocalStockfishResult {
+    let bestMove: String
+    let score: Int
+    let depth: Int
+    let principalVariation: String
+}
+
+enum LocalStockfish {
+    static var version: String {
+        guard let pointer = sfVersion() else { return "Stockfish unavailable" }
+        defer { sfFree(pointer) }
+        return String(cString: pointer)
+    }
+
+    static func analyze(
+        fen: String,
+        elo: Int,
+        depth: Int = 6,
+        movetime: Int = 200
+    ) -> LocalStockfishResult? {
+        guard let raw = fen.withCString({ pointer in
+            sfAnalyze(pointer, Int32(elo), Int32(depth), Int32(movetime))
+        }) else { return nil }
+        defer { sfFree(raw) }
+
+        let text = String(cString: raw)
+        let parts = text.split(separator: "|", omittingEmptySubsequences: false)
+        guard parts.count >= 4, parts[0] != "error", !parts[0].isEmpty else { return nil }
+        return LocalStockfishResult(
+            bestMove: String(parts[0]),
+            score: Int(parts[1]) ?? 0,
+            depth: Int(parts[2]) ?? 0,
+            principalVariation: String(parts[3])
+        )
+    }
+
+    static func move(fromUCI uci: String, in position: ChessPosition) -> ChessMove? {
+        let text = uci.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard text.count >= 4 else { return nil }
+        let start = text.index(text.startIndex, offsetBy: 2)
+        let promotionStart = text.index(text.startIndex, offsetBy: 4)
+        guard let from = ChessSquare.parse(String(text[..<start])),
+              let to = ChessSquare.parse(String(text[start..<promotionStart])) else { return nil }
+
+        let promotionText = String(text[promotionStart...])
+        let promotion: ChessKind?
+        switch promotionText {
+        case "q": promotion = .queen
+        case "r": promotion = .rook
+        case "b": promotion = .bishop
+        case "n": promotion = .knight
+        default: promotion = nil
+        }
+
+        return position.legalMoves(for: position.turn).first { move in
+            move.from == from && move.to == to && move.promotion == promotion
+        }
+    }
+}
+
 struct AlgorithmOption: Identifiable, Hashable, Sendable {
     let id: String
     let label: String

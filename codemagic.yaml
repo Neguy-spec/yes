@@ -1,5 +1,6 @@
-# Optional engine bundles: set STOCKFISH_URL, MAIA_URL and MAIA_SMALL_URL in
-# CodeMagic → App → Environment variables. Each must be a direct download URL.
+# Stockfish is compiled into the app from FILES/Stockfish/src with the NNUE file
+# in FILES/Resources/Stockfish. Maia remains opt-in: set MAIA_URL and
+# MAIA_SMALL_URL in CodeMagic → App → Environment variables as direct URLs.
 
 workflows:
   nightly-build-ios:
