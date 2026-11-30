@@ -26653,6 +26653,8 @@ struct WorkshopLiveAnalysisView: View {
 
     private func cancelBotMove() {
         botMoveToken += 1
+        analysisToken += 1
+        engineBest = ""
         botThinking = false
     }
 
