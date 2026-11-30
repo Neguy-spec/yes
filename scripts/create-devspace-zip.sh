@@ -253,10 +253,10 @@ make fix
 - Nightly builds on commits to `main`; stable builds on `v*` tags
 MD
 
-chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/github-release.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/Tools/make_app_icon.py"
+chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/github-release.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/scripts/sideload-setup.sh" "$STAGE/Tools/make_app_icon.py"
 
 rm -f "$OUTPUT"
 (cd "$TMP_ROOT" && zip -qry "$OUTPUT" ultimate-devspace)
 
 echo "Created $OUTPUT"
-unzip -l "$OUTPUT" | head -40
+unzip -l "$OUTPUT" | sed -n '1,40p'
