@@ -406,6 +406,20 @@ variant_config() {
   IPA_PATH="$OUT_DIR/$IPA_NAME"
 }
 
+copy_sideload_helpers() {
+  local out="$1"
+  local helper
+  for helper in Sideload-Setup.cmd Sideload-Setup.ps1 SIDELOAD.md; do
+    if [ -f "$REPO_ROOT/$helper" ]; then
+      cp "$REPO_ROOT/$helper" "$out/$helper"
+    fi
+  done
+  if [ -f "$REPO_ROOT/scripts/sideload-setup.sh" ]; then
+    cp "$REPO_ROOT/scripts/sideload-setup.sh" "$out/sideload-setup.sh"
+    chmod +x "$out/sideload-setup.sh" 2>/dev/null || true
+  fi
+}
+
 verify_ipa() {
   local ipa="$1"
   local app="$2"
