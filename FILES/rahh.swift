@@ -26629,6 +26629,7 @@ struct WorkshopLiveAnalysisView: View {
     @State private var botMoveToken = 0
     @State private var analysisToken = 0
     @State private var engineBest = ""
+    @State private var maiaBest = ""
     @State private var botMove = ""
     @State private var botSay = ""
     @State private var matchResult = ""
