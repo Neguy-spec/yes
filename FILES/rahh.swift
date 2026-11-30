@@ -26609,6 +26609,7 @@ struct WorkshopLiveAnalysisView: View {
                     self.reviews.append(review)
                 }
                 self.status = "\(san): \(graded.title) from local Stockfish. Best was \(beforeEval.bestMove)."
+                self.refreshLessonWithEngineGrades()
             }
         }
     }

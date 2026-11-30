@@ -494,7 +494,7 @@ build_one() {
     swift_flags+=( "${extra_flags[@]}" )
   fi
   if [ "${#STOCKFISH_OBJECTS[@]}" -gt 0 ]; then
-    swift_flags+=( "${STOCKFISH_OBJECTS[@]}" -Xlinker -lc++ -Xlinker -lpthread )
+    swift_flags+=( "${STOCKFISH_OBJECTS[@]}" -Xlinker -lc++ )
   fi
 
   log "Compiling with ${SWIFTC[*]}"
