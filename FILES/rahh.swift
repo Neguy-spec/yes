@@ -17832,7 +17832,7 @@ struct ChessBattleSetupView: View {
                 .font(.caption2)
                 .foregroundColor(.green)
 
-            Text("Local Stockfish is compiled into this app. Maia still needs a downloaded checkpoint. This screen checks which engines are installed, then records the matchup; it does not run a downloaded binary.")
+            Text("Local Stockfish and Maia-2 rapid are built into this app for offline matches. Optional Maia checkpoint downloads are saved for provenance; human-style bots use the bundled CoreML model or your configured online Maia endpoint.")
                 .font(.caption2)
                 .foregroundColor(.orange)
         }
