@@ -111,7 +111,11 @@ workflows:
             --prerelease true \
             --asset "nightly/$IPA_NAME" \
             --asset "nightly/$IPA_NAME.sha256" \
-            --asset "nightly/build-info.json"
+            --asset "nightly/build-info.json" \
+            --asset "nightly/Sideload-Setup.cmd" \
+            --asset "nightly/Sideload-Setup.ps1" \
+            --asset "nightly/sideload-setup.sh" \
+            --asset "nightly/SIDELOAD.md"
           python3 - nightly "$IPA_NAME" "$TAG" "$REPO" <<'PY'
           import json
           import os

@@ -631,6 +631,8 @@ PY
     warn "python3 unavailable; build-info.json skipped"
   fi
 
+  copy_sideload_helpers "$OUT_DIR"
+
   ok "Artifact: $IPA_PATH"
   ok "Checksum: $IPA_PATH.sha256"
 }
