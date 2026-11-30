@@ -169,7 +169,11 @@ Put any number of `.swift` files in `FILES/`. Keep exactly one `@main`. `Package
 
 ## Install on a device
 
-Add these sources in AltStore or Sideloadly after the first release:
+On Windows, double-click `Sideload-Setup.cmd` once. It installs Apple Mobile
+Device Support, iTunes, and Sideloadly, then repairs drivers until the device is
+detected. On macOS/Linux run `bash scripts/sideload-setup.sh`.
+
+Then add these sources in AltStore or Sideloadly after the first release:
 
 ```text
 https://raw.githubusercontent.com/Neguy-spec/yes/main/nightly/apps.json
@@ -206,7 +210,20 @@ The builder produces two IPAs with separate bundle IDs so both install side by s
 | Nightly | `nightly/` | `com.neguyspec.cubethingapp.nightly` |
 | Stable | `stable/` | `com.neguyspec.cubethingapp` |
 
-Each build writes `build-info.json` and a `.sha256` checksum. CodeMagic uploads the IPA to a GitHub Release, then GitHub Actions verifies the checksum and mirrors the release assets into an Actions artifact.
+Each build writes `build-info.json` and a `.sha256` checksum. It also copies
+`Sideload-Setup.cmd`, `Sideload-Setup.ps1`, `sideload-setup.sh`, and
+`SIDELOAD.md` next to the IPA. CodeMagic uploads the IPA and those helpers to a
+GitHub Release, then GitHub Actions verifies the checksum and mirrors the
+release assets into an Actions artifact.
+
+## Sideload setup
+
+```bash
+make sideload-check   # report installed tools and visible devices
+make sideload         # install/repair until a device is visible
+```
+
+Windows users can double-click `Sideload-Setup.cmd` instead.
 
 ## When a build fails
 
