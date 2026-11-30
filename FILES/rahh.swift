@@ -18096,9 +18096,38 @@ struct ChessEngineLibraryView: View {
                 .font(.headline)
                 .foregroundColor(RahhStyle.accent)
 
-            Text("Local Stockfish is compiled into this app with its NNUE network. Maia checkpoints stay opt-in: paste a direct download URL and the app saves it in Documents/Engines.")
+            Text("Local Stockfish and Maia-2 rapid are bundled for offline play. Other Maia checkpoints stay opt-in: paste a direct download URL and the app saves it in Documents/Engines.")
                 .font(.caption)
                 .foregroundColor(.secondary)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Online Maia play", systemImage: "wifi")
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(RahhStyle.accent)
+                Text("Optional HTTPS endpoint: POST {\"fen\":\"...\",\"selfElo\":1200,\"oppoElo\":1200} and return {\"move\":\"e2e4\"} or plain e2e4. Human-style bots use it when set and fall back to bundled Maia-2 if it fails.")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                TextField("https://your-maia-service/move", text: $maiaOnlineURL)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.caption2)
+                    .disableAutocorrection(true)
+                    .textInputAutocapitalization(.never)
+                SecureField("Bearer token (optional)", text: $maiaOnlineToken)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.caption2)
+                HStack(spacing: 10) {
+                    Link("Maia 1100 on Lichess", destination: URL(string: "https://lichess.org/@/Maia-1100")!)
+                    Link("Maia 1500", destination: URL(string: "https://lichess.org/@/Maia-1500")!)
+                    Link("Maia 1900", destination: URL(string: "https://lichess.org/@/Maia-1900")!)
+                }
+                .font(.caption2)
+                Text(LocalMaia.hasOnlineEndpoint ? "Online move endpoint configured." : "No online endpoint configured; offline Maia-2 is active.")
+                    .font(.caption2)
+                    .foregroundColor(LocalMaia.hasOnlineEndpoint ? .green : .secondary)
+            }
+            .padding(12)
+            .rahhPanel()
+            .cornerRadius(6)
 
             ForEach(ChessEngineCatalog.assets) { asset in
                 VStack(alignment: .leading, spacing: 8) {
@@ -18120,6 +18149,21 @@ struct ChessEngineLibraryView: View {
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .lineLimit(1)
+                    } else if asset.id == "maia2-rapid" {
+                        Label(LocalMaia.statusText, systemImage: "brain.head.profile")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                        TextField("Original checkpoint URL", text: binding(for: asset))
+                            .textFieldStyle(.roundedBorder)
+                            .font(.caption2)
+                            .disableAutocorrection(true)
+                            .textInputAutocapitalization(.never)
+                        Button(action: { manager.download(asset, urlString: urls[asset.id] ?? asset.configuredURL) }) {
+                            Label("Download checkpoint", systemImage: "arrow.down.circle")
+                                .font(.caption.weight(.bold))
+                        }
+                        .buttonStyle(.bordered)
                     } else {
                         TextField("Direct download URL", text: binding(for: asset))
                             .textFieldStyle(.roundedBorder)
