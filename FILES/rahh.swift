@@ -26782,6 +26782,35 @@ struct WorkshopLiveAnalysisView: View {
         WorkshopStore.save(Array(lessons.prefix(20)), "workshopChessLessons")
     }
 
+    private func refreshLessonWithEngineGrades() {
+        guard matchRecorded, let lesson, let lessonID else { return }
+        let built = ChessLessonBuilder.build(result: lesson.result, botName: bot.name, reviews: reviews)
+        let replacement = WorkshopChessLesson(
+            id: lessonID,
+            date: lesson.date,
+            opponent: lesson.opponent,
+            result: lesson.result,
+            verdict: built.verdict,
+            bestGrade: built.bestGrade,
+            bestIcon: built.bestIcon,
+            focusTitle: built.focusTitle,
+            focusDetail: built.focusDetail,
+            stockfishStyle: built.stockfishStyle,
+            drill: built.drill,
+            reviews: built.reviews
+        )
+        self.lesson = replacement
+        botSay = replacement.verdict
+
+        var lessons = WorkshopStore.load("workshopChessLessons", [WorkshopChessLesson]())
+        if let index = lessons.firstIndex(where: { $0.id == lessonID }) {
+            lessons[index] = replacement
+        } else {
+            lessons.insert(replacement, at: 0)
+        }
+        WorkshopStore.save(Array(lessons.prefix(20)), "workshopChessLessons")
+    }
+
     private func removeLessonIfNeeded() {
         guard let lessonID else { return }
         var lessons = WorkshopStore.load("workshopChessLessons", [WorkshopChessLesson]())
