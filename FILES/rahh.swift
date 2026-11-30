@@ -26686,7 +26686,7 @@ struct WorkshopLiveAnalysisView: View {
                 WorkshopSectionHeader(
                     kicker: "ANALYSIS / LIVE",
                     title: "Move grades",
-                    detail: "Play a rated bot or free-move a line. Every user move is graded by local Stockfish and the offline vault."
+                    detail: "Play a rated bot or free-move a line. Stockfish grades every user move; bundled Maia-2 adds a human pick."
                 )
 
                 HStack(spacing: 8) {
@@ -27224,6 +27224,7 @@ struct WorkshopLiveAnalysisView: View {
         botMoveToken += 1
         analysisToken += 1
         engineBest = ""
+        maiaBest = ""
         botThinking = false
     }
 
