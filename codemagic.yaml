@@ -1,6 +1,7 @@
 # Stockfish is compiled into the app from FILES/Stockfish/src with the NNUE file
-# in FILES/Stockfish/net. Maia remains opt-in: set MAIA_URL and
-# MAIA_SMALL_URL in CodeMagic → App → Environment variables as direct URLs.
+# in FILES/Stockfish/net. Maia-2 rapid is bundled as a CoreML model in
+# FILES/Models and compiled into the IPA. MAIA_URL, MAIA_SMALL_URL, and
+# MAIA2_URL are optional direct checkpoint URLs for in-app downloads/updates.
 
 workflows:
   nightly-build-ios:
