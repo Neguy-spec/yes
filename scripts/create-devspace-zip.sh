@@ -26,6 +26,7 @@ cp "$ROOT/codemagic.yaml" "$STAGE/codemagic.yaml"
 cp "$ROOT/watch-autocommit.sh" "$STAGE/watch-autocommit.sh"
 cp "$ROOT/nightly/apps.json" "$STAGE/nightly/apps.json"
 cp "$ROOT/stable/apps.json" "$STAGE/stable/apps.json"
+cp "$ROOT/scripts/github-release.sh" "$STAGE/scripts/github-release.sh"
 cp "$ROOT/scripts/install-swift.sh" "$STAGE/scripts/install-swift.sh"
 cp "$ROOT/scripts/setup-devspace.sh" "$STAGE/scripts/setup-devspace.sh"
 cp "$ROOT/scripts/fix-build.py" "$STAGE/scripts/fix-build.py"
@@ -203,14 +204,17 @@ make fix
 - CodeMagic `nightly-build-ios` runs on pushes to `main`
 - CodeMagic `stable-build-ios` runs on `v*` tags
 - IPAs are named `cubething<short-sha>.ipa`, with matching `.ipa.sha256`
-- Nightly is served from `raw.githubusercontent.com`; only stable gets a GitHub release
-- GitHub Actions `release.yml` publishes the stable IPA and rewrites `stable/apps.json`
-- Set `GITHUB_TOKEN` as a CodeMagic secret to enable publishing
+- CodeMagic uploads every IPA directly to a GitHub Release via `scripts/github-release.sh`
+- Only the small `apps.json` and `build-info.json` manifests are committed to `main`
+- Release assets can be up to 2 GiB each; regular repo files must stay under 100 MiB
+- Both nightly and stable manifests point at their release asset URLs
+- GitHub Actions `release.yml` only verifies those manifests; it no longer creates releases
+- Set `GITHUB_TOKEN` in the CodeMagic `token` secret group to enable publishing
 - Use a fine-grained GitHub token with **Contents: Read and write** on this repo; a classic token needs `repo`
-- Nightly pushes on commits to `main`; stable pushes on `v*` tags
+- Nightly builds on commits to `main`; stable builds on `v*` tags
 MD
 
-chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/Tools/make_app_icon.py"
+chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/github-release.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/Tools/make_app_icon.py"
 
 rm -f "$OUTPUT"
 (cd "$TMP_ROOT" && zip -qry "$OUTPUT" ultimate-devspace)

@@ -2,6 +2,9 @@
 # in FILES/Stockfish/net. Maia-2 rapid is bundled as a CoreML model in
 # FILES/Models and compiled into the IPA. MAIA_URL, MAIA_SMALL_URL, and
 # MAIA2_URL are optional direct checkpoint URLs for in-app downloads/updates.
+# IPAs are uploaded directly to GitHub Releases by scripts/github-release.sh.
+# Only small manifests are committed, so large IPAs stay under GitHub's 100 MiB
+# repository file limit while using the 2 GiB release asset limit.
 
 workflows:
   nightly-build-ios:
@@ -66,12 +69,12 @@ workflows:
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("nightly/build-info.json"))["ipa"])')"
           (unzip -l "nightly/$IPA_NAME" | head -30) || true
 
-      - name: auto commit and push all changes
+      - name: publish nightly release and manifest
         script: |
           set -euo pipefail
           LAST_MSG="$(git log -1 --pretty=%s)"
           case "$LAST_MSG" in
-            "nightly ipa "*|"stable ipa "*|"auto commit "*|"update source manifest"*)
+            "nightly ipa "*|"stable ipa "*|"nightly manifest "*|"stable manifest "*|"auto commit "*|"update source manifest"*)
               echo "Automated commit detected; skipping publish to avoid a rebuild loop."
               exit 0
               ;;
@@ -88,27 +91,40 @@ workflows:
             exit 1
           fi
           echo "Publish token present (length ${#PUBLISH_TOKEN})."
+          export GITHUB_TOKEN="$PUBLISH_TOKEN"
+          REPO="Neguy-spec/yes"
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("nightly/build-info.json"))["ipa"])')"
           test -f "nightly/$IPA_NAME"
           test -f "nightly/$IPA_NAME.sha256"
+          test -f "nightly/build-info.json"
           IPA_BYTES="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "nightly/$IPA_NAME")"
-          if [ "$IPA_BYTES" -gt 95000000 ]; then
-            echo "IPA is ${IPA_BYTES} bytes; GitHub rejects files over 100 MB. Skipping git publish; use the CodeMagic artifact."
-            exit 0
+          if [ "$IPA_BYTES" -ge 2147483648 ]; then
+            echo "IPA is ${IPA_BYTES} bytes; GitHub release assets must be under 2 GiB." >&2
+            exit 1
           fi
-          python3 - nightly "$IPA_NAME" <<'PY'
+          TAG="nightly-$(date -u +%Y%m%dT%H%M%SZ)-${CM_BUILD:-manual}-$(git rev-parse --short HEAD)"
+          bash scripts/github-release.sh \
+            --repo "$REPO" \
+            --tag "$TAG" \
+            --title "cubething app nightly $(date -u +%Y-%m-%d)" \
+            --notes "nightly IPA from $(git rev-parse HEAD)" \
+            --prerelease true \
+            --asset "nightly/$IPA_NAME" \
+            --asset "nightly/$IPA_NAME.sha256" \
+            --asset "nightly/build-info.json"
+          python3 - nightly "$IPA_NAME" "$TAG" "$REPO" <<'PY'
           import json
           import os
           import sys
           import urllib.parse
 
-          channel, ipa_name = sys.argv[1], sys.argv[2]
+          channel, ipa_name, tag, repo = sys.argv[1:5]
           with open(os.path.join(channel, "build-info.json")) as handle:
               info = json.load(handle)
           source = {
               "name": "cubething app nightly source",
               "identifier": "com.neguyspec.cubethingapp.nightly.source",
-              "website": "https://github.com/Neguy-spec/yes",
+              "website": "https://github.com/" + repo,
               "description": "teaches things",
               "apps": [
                   {
@@ -118,8 +134,8 @@ workflows:
                       "version": info["version"],
                       "versionDate": info["builtAt"],
                       "size": int(info["size"]),
-                      "downloadURL": "https://raw.githubusercontent.com/Neguy-spec/yes/main/{}/{}".format(
-                          channel, urllib.parse.quote(ipa_name)
+                      "downloadURL": "https://github.com/{}/releases/download/{}/{}".format(
+                          repo, tag, urllib.parse.quote(ipa_name)
                       ),
                       "localizedDescription": "teaches things"
                   }
@@ -131,14 +147,13 @@ workflows:
           PY
           git config user.name "Neguy-spec"
           git config user.email "shesh7365@gmail.com"
-          git add -f nightly/*.ipa nightly/*.sha256 nightly/build-info.json nightly/apps.json
-          git add -A
+          git add -f nightly/apps.json nightly/build-info.json
           if ! git diff --cached --quiet; then
-            git commit -m "nightly ipa $(date -u +%Y%m%d-%H%M)"
+            git commit -m "nightly manifest $(date -u +%Y%m%d-%H%M)"
             PUSHED_SHA="$(git rev-parse HEAD)"
-            git push "https://x-access-token:${PUBLISH_TOKEN}@github.com/Neguy-spec/yes.git" HEAD:main
-            echo "Pushed ${PUSHED_SHA} with all changes and the nightly IPA."
-            echo "Nightly is served from raw.githubusercontent.com; only stable creates a release."
+            git push "https://x-access-token:${PUBLISH_TOKEN}@github.com/$REPO.git" HEAD:main
+            echo "Pushed ${PUSHED_SHA} with the nightly manifest."
+            echo "Nightly IPA uploaded to release $TAG."
           else
             echo "Nothing changed, nothing to push."
           fi
@@ -213,12 +228,12 @@ workflows:
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
           (unzip -l "stable/$IPA_NAME" | head -30) || true
 
-      - name: auto commit and push all changes
+      - name: publish stable release and manifest
         script: |
           set -euo pipefail
           LAST_MSG="$(git log -1 --pretty=%s)"
           case "$LAST_MSG" in
-            "nightly ipa "*|"stable ipa "*|"auto commit "*|"update source manifest"*)
+            "nightly ipa "*|"stable ipa "*|"nightly manifest "*|"stable manifest "*|"auto commit "*|"update source manifest"*)
               echo "Automated commit detected; skipping publish to avoid a rebuild loop."
               exit 0
               ;;
@@ -235,31 +250,75 @@ workflows:
             exit 1
           fi
           echo "Publish token present (length ${#PUBLISH_TOKEN})."
+          export GITHUB_TOKEN="$PUBLISH_TOKEN"
+          REPO="Neguy-spec/yes"
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
           test -f "stable/$IPA_NAME"
           test -f "stable/$IPA_NAME.sha256"
+          test -f "stable/build-info.json"
           IPA_BYTES="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "stable/$IPA_NAME")"
-          if [ "$IPA_BYTES" -gt 95000000 ]; then
-            echo "IPA is ${IPA_BYTES} bytes; GitHub rejects files over 100 MB. Skipping git publish; use the CodeMagic artifact."
-            exit 0
+          if [ "$IPA_BYTES" -ge 2147483648 ]; then
+            echo "IPA is ${IPA_BYTES} bytes; GitHub release assets must be under 2 GiB." >&2
+            exit 1
           fi
+          TAG="stable-$(date -u +%Y%m%dT%H%M%SZ)-${CM_BUILD:-manual}-$(git rev-parse --short HEAD)"
+          bash scripts/github-release.sh \
+            --repo "$REPO" \
+            --tag "$TAG" \
+            --title "cubething app stable $(date -u +%Y-%m-%d)" \
+            --notes "stable IPA from $(git rev-parse HEAD)" \
+            --prerelease false \
+            --asset "stable/$IPA_NAME" \
+            --asset "stable/$IPA_NAME.sha256" \
+            --asset "stable/build-info.json"
+          python3 - stable "$IPA_NAME" "$TAG" "$REPO" <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.parse
+
+          channel, ipa_name, tag, repo = sys.argv[1:5]
+          with open(os.path.join(channel, "build-info.json")) as handle:
+              info = json.load(handle)
+          source = {
+              "name": "cubething app stable source",
+              "identifier": "com.neguyspec.cubethingapp.stable.source",
+              "website": "https://github.com/" + repo,
+              "description": "teaches things",
+              "apps": [
+                  {
+                      "name": "cubething app",
+                      "bundleIdentifier": info["bundleIdentifier"],
+                      "developerName": "Neguy-spec",
+                      "version": info["version"],
+                      "versionDate": info["builtAt"],
+                      "size": int(info["size"]),
+                      "downloadURL": "https://github.com/{}/releases/download/{}/{}".format(
+                          repo, tag, urllib.parse.quote(ipa_name)
+                      ),
+                      "localizedDescription": "teaches things"
+                  }
+              ]
+          }
+          with open(os.path.join(channel, "apps.json"), "w") as handle:
+              json.dump(source, handle, indent=2)
+              handle.write("\n")
+          PY
           STASH_DIR="$(mktemp -d)"
-          cp "stable/$IPA_NAME" "stable/$IPA_NAME.sha256" stable/build-info.json "$STASH_DIR/"
-          REMOTE="https://x-access-token:${PUBLISH_TOKEN}@github.com/Neguy-spec/yes.git"
+          cp stable/apps.json stable/build-info.json "$STASH_DIR/"
+          REMOTE="https://x-access-token:${PUBLISH_TOKEN}@github.com/$REPO.git"
           git fetch "$REMOTE" main
           git checkout -B publish-main FETCH_HEAD
-          mkdir -p stable
-          cp "$STASH_DIR/$IPA_NAME" "$STASH_DIR/$IPA_NAME.sha256" "$STASH_DIR/build-info.json" stable/
+          cp "$STASH_DIR/apps.json" "$STASH_DIR/build-info.json" stable/
           git config user.name "Neguy-spec"
           git config user.email "shesh7365@gmail.com"
-          git add -f stable/*.ipa stable/*.sha256 stable/build-info.json
-          git add -A
+          git add -f stable/apps.json stable/build-info.json
           if ! git diff --cached --quiet; then
-            git commit -m "stable ipa $(date -u +%Y%m%d-%H%M)"
+            git commit -m "stable manifest $(date -u +%Y%m%d-%H%M)"
             PUSHED_SHA="$(git rev-parse HEAD)"
             git push "$REMOTE" HEAD:main
-            echo "Pushed ${PUSHED_SHA} with all changes and the stable IPA."
-            echo "GitHub Actions release.yml will publish it."
+            echo "Pushed ${PUSHED_SHA} with the stable manifest."
+            echo "Stable IPA uploaded to release $TAG."
           else
             echo "Nothing changed, nothing to push."
           fi

@@ -1,123 +1,42 @@
-name: release stable ipa
+name: verify release manifests
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'stable/*.ipa'
-      - 'stable/*.sha256'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
 
-      - name: release stable IPA
-        env:
-          REPO: ${{ github.repository }}
-          RUN_NUM: ${{ github.run_number }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-          COMMIT_SHA: ${{ github.sha }}
+      - name: verify source manifests
         run: |
-          set -euo pipefail
-          dir="stable"
-          IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
-          ipa="$dir/$IPA_NAME"
-          sha="$ipa.sha256"
-          test -f "$ipa"
-          test -f "$sha"
-
-          expected_sha="$(awk '{print $1}' "$sha")"
-          actual_sha="$(sha256sum "$ipa" | awk '{print $1}')"
-          if [ "$expected_sha" != "$actual_sha" ]; then
-            echo "checksum mismatch for $ipa" >&2
-            exit 1
-          fi
-
-          meta="$(python3 - "$dir/build-info.json" <<'PY'
-          import json
-          import sys
-
-          with open(sys.argv[1]) as handle:
-              info = json.load(handle)
-          print(info["version"])
-          print(info["build"])
-          print(info["size"])
-          PY
-          )"
-          version="$(echo "$meta" | sed -n '1p')"
-          build="$(echo "$meta" | sed -n '2p')"
-          size="$(echo "$meta" | sed -n '3p')"
-          date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          tag="stable-${RUN_NUM}-${RUN_ATTEMPT}"
-
-          release_assets=("$ipa" "$sha")
-          if [ -f "$dir/build-info.json" ]; then
-            release_assets+=("$dir/build-info.json")
-          fi
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists."
-          else
-            gh release create "$tag" "${release_assets[@]}" \
-              --title "cubething app $version ($build)" \
-              --notes "stable build from $COMMIT_SHA" \
-              --target main
-          fi
-
-          IPA_PATH="$ipa" DIR="$dir" REPO="$REPO" TAG="$tag" \
-          VERSION="$version" DATE="$date" SIZE="$size" python3 - <<'PY'
+          python3 - <<'PY'
           import json
           import os
           import urllib.parse
 
-          ipa_name = os.path.basename(os.environ["IPA_PATH"])
-          download = "https://github.com/{}/releases/download/{}/{}".format(
-              os.environ["REPO"], os.environ["TAG"], urllib.parse.quote(ipa_name)
+          repo = os.environ.get("GITHUB_REPOSITORY", "Neguy-spec/yes")
+          prefixes = (
+              "https://github.com/{}/releases/download/".format(repo),
+              "https://raw.githubusercontent.com/{}/main/".format(repo),
           )
-          source = {
-              "name": "cubething app stable source",
-              "identifier": "com.neguyspec.cubethingapp.stable.source",
-              "website": "https://github.com/" + os.environ["REPO"],
-              "description": "teaches things",
-              "apps": [
-                  {
-                      "name": "cubething app",
-                      "bundleIdentifier": "com.neguyspec.cubethingapp",
-                      "developerName": "Neguy-spec",
-                      "version": os.environ["VERSION"],
-                      "versionDate": os.environ["DATE"],
-                      "size": int(os.environ["SIZE"]),
-                      "downloadURL": download,
-                      "localizedDescription": "teaches things"
-                  }
-              ]
-          }
-          path = os.path.join(os.environ["DIR"], "apps.json")
-          with open(path, "w") as handle:
-              json.dump(source, handle, indent=2)
-              handle.write("\n")
-          print("wrote " + path)
-          PY
 
-      - name: push source manifest
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "update source manifest"
-            git push
-          else
-            echo "Nothing changed, nothing to push."
-          fi
+          for channel in ("nightly", "stable"):
+              path = os.path.join(channel, "apps.json")
+              with open(path) as handle:
+                  source = json.load(handle)
+              app = source["apps"][0]
+              url = app["downloadURL"]
+              if not any(url.startswith(prefix) for prefix in prefixes):
+                  raise SystemExit("{} does not point to a GitHub-hosted IPA: {}".format(path, url))
+              name = urllib.parse.unquote(url.rsplit("/", 1)[-1])
+              if not name.endswith(".ipa"):
+                  raise SystemExit("{} download is not an IPA: {}".format(path, name))
+              if not isinstance(app["size"], int) or app["size"] <= 0:
+                  raise SystemExit("{} has an invalid size".format(path))
+              print("{}: {} ({} bytes)".format(path, name, app["size"]))
+          PY
