@@ -26165,7 +26165,7 @@ struct WorkshopLiveAnalysisView: View {
                 WorkshopSectionHeader(
                     kicker: "ANALYSIS / LIVE",
                     title: "Move grades",
-                    detail: "Play a rated bot or free-move a line. Every user move is graded against the offline vault."
+                    detail: "Play a rated bot or free-move a line. Every user move is graded by local Stockfish and the offline vault."
                 )
 
                 HStack(spacing: 8) {
@@ -26826,7 +26826,7 @@ struct WorkshopChessLessonListView: View {
                 WorkshopSectionHeader(
                     kicker: "MAIA / LESSONS",
                     title: "Bot lessons",
-                    detail: "Post-game notes from Live Analysis. The check is a local Stockfish-style vault read; no engine binary is bundled."
+                    detail: "Post-game notes from Live Analysis. The check uses the local Stockfish engine grade for each move."
                 )
 
                 if lessons.isEmpty {
