@@ -304,7 +304,7 @@ build_stockfish_objects() {
   flags=(
     -arch arm64
     -isysroot "$SDK_PATH"
-    -miphoneos-version-min "$MIN_IOS_VERSION"
+    -miphoneos-version-min="$MIN_IOS_VERSION"
     -stdlib=libc++
     -std=c++17
     -O2
