@@ -27214,7 +27214,8 @@ struct WorkshopLiveAnalysisView: View {
         history.append(choice.san)
         botMove = "\(selectedBot.name): \(choice.san) · \(choice.source)"
         botSay = choice.say
-        status = "\(selectedBot.name) played \(choice.san) (\(choice.source)). \(next.status)"
+        let fallbackNote = choice.source == "maia2 online" ? "" : (onlineError.map { "Online Maia unavailable (\($0)); used offline. " } ?? (onlineUCI == nil && LocalMaia.hasOnlineEndpoint ? "Online Maia returned no move; used offline. " : ""))
+        status = "\(fallbackNote)\(selectedBot.name) played \(choice.san) (\(choice.source)). \(next.status)"
         recordMatchResultIfNeeded()
         if !matchEnded && position.turn != userColor { scheduleBotMove() }
     }
