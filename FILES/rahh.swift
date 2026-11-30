@@ -17540,8 +17540,8 @@ enum ChessEngineCatalog {
     static let assets: [ChessEngineAsset] = [
         ChessEngineAsset(
             id: "stockfish",
-            name: "Local Stockfish",
-            detail: "Compiled into the app with its NNUE network. No download, no account, no network access needed.",
+            name: "Local Stockfish 16",
+            detail: "Stockfish 16 is compiled into the app with its NNUE network. No download, no account, no network access needed.",
             filename: "stockfish",
             url: ""
         ),
@@ -25927,6 +25927,91 @@ struct ChessMoveGrade: Identifiable {
             bestCentipawns: (sign == 1 ? evaluation : -evaluation) + loss,
             tag: label,
             source: "heuristic"
+        )
+    }
+
+    static func engine(
+        beforeScore: Int,
+        afterScore: Int,
+        bestMove: String,
+        before: ChessPosition,
+        after: ChessPosition,
+        move: ChessMove,
+        elo: Int,
+        ply: Int
+    ) -> ChessMoveGrade {
+        let moverAfter = -afterScore
+        let rawLoss = beforeScore - moverAfter
+        let loss = max(0, min(rawLoss, 1000))
+        let tolerance = ChessVault.tolerance(for: elo)
+        let book = ply < 24
+
+        func pieceValue(_ kind: ChessKind) -> Int {
+            switch kind {
+            case .pawn: return 100
+            case .knight: return 320
+            case .bishop: return 330
+            case .rook: return 500
+            case .queen: return 900
+            case .king: return 0
+            }
+        }
+
+        let moving = before.piece(at: move.from)
+        let captured = before.piece(at: move.to)
+        let capturedValue = (captured.map { pieceValue($0.kind) } ?? 0) + (move.isEnPassant ? 100 : 0)
+        let sacrifice = !move.isCastle
+            && (moving.map { pieceValue($0.kind) } ?? 0) - capturedValue >= 180
+
+        let title: String
+        let color: Color
+        if book && loss <= tolerance {
+            title = "Book"
+            color = .blue
+        } else if sacrifice && loss <= max(20, tolerance / 3) {
+            title = "Brilliant"
+            color = .purple
+        } else if loss <= 10 {
+            title = "Best"
+            color = RahhStyle.mint
+        } else if loss <= tolerance {
+            title = "Great"
+            color = .green
+        } else if loss <= tolerance * 2 {
+            title = "Inaccuracy"
+            color = .yellow
+        } else if loss <= tolerance * 4 {
+            title = "Mistake"
+            color = .orange
+        } else {
+            title = "Blunder"
+            color = .red
+        }
+
+        let tag: String
+        if move.promotion != nil {
+            tag = "Promotion"
+        } else if sacrifice {
+            tag = "Sacrifice"
+        } else if captured != nil || move.isEnPassant {
+            tag = "Capture"
+        } else if book {
+            tag = "Book"
+        } else if after.pieces.count <= 12 {
+            tag = "Endgame"
+        } else {
+            tag = "Quiet"
+        }
+
+        _ = bestMove
+        return ChessMoveGrade(
+            title: title,
+            color: color,
+            loss: loss,
+            evalCentipawns: moverAfter,
+            bestCentipawns: beforeScore,
+            tag: tag,
+            source: "stockfish"
         )
     }
 }
