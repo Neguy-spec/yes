@@ -18083,6 +18083,8 @@ final class ChessEngineDownloadManager: NSObject, ObservableObject, URLSessionDo
 
 struct ChessEngineLibraryView: View {
     @EnvironmentObject private var manager: ChessEngineDownloadManager
+    @AppStorage("workshopMaiaOnlineURL") private var maiaOnlineURL = ""
+    @AppStorage("workshopMaiaOnlineToken") private var maiaOnlineToken = ""
 
     @State private var urls: [String: String] = Dictionary(
         uniqueKeysWithValues: ChessEngineCatalog.assets.map { ($0.id, $0.configuredURL) }
