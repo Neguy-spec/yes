@@ -26018,6 +26018,9 @@ enum ChessLessonBuilder {
         } else {
             checked = "Local Stockfish check: \(worst.san) lost \(worst.loss) cp; the engine preferred \(worst.bestMove). Replay it in Live analysis to confirm."
         }
+        if let pick = maiaPick, !pick.isEmpty {
+            checked += " Maia-2 human pick was \(pick), which is useful for comparing human style with engine truth."
+        }
 
         let drill: String
         if worst.bestMove.isEmpty {
