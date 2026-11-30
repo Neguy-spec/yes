@@ -190,8 +190,8 @@ function Repair-Drivers {
     }
 
     $driverDirs = @(
-        (Join-Path ${env:ProgramFiles} "Common Files\Apple\Mobile Device Support\Drivers"),
-        (Join-Path ${env:ProgramFiles(x86)} "Common Files\Apple\Mobile Device Support\Drivers")
+        (Join-PathSafe ${env:ProgramFiles} "Common Files\Apple\Mobile Device Support\Drivers"),
+        (Join-PathSafe ${env:ProgramFiles(x86)} "Common Files\Apple\Mobile Device Support\Drivers")
     ) | Where-Object { $_ -and (Test-Path $_) }
 
     foreach ($dir in $driverDirs) {
