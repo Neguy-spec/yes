@@ -26208,7 +26208,24 @@ enum ChessBotEngine {
         return Choice(move: picked.move, san: san, score: picked.score, source: source, say: say)
     }
 
-    private static func speech(
+    static func choice(
+        for move: ChessMove,
+        source: String,
+        score: Int,
+        bot: PlayableChessBot,
+        position: ChessPosition
+    ) -> Choice {
+        let san = position.san(for: move)
+        return Choice(
+            move: move,
+            san: san,
+            score: score,
+            source: source,
+            say: speech(for: san, source: source, bot: bot, position: position, move: move)
+        )
+    }
+
+    static func speech(
         for san: String,
         source: String,
         bot: PlayableChessBot,
@@ -26229,6 +26246,10 @@ enum ChessBotEngine {
             base = "\(san) is my practical choice: develop, cover weaknesses, and keep the king safe."
         case "local stockfish":
             base = "Stockfish checked the position and chose \(san). That is the local engine move, not a guess."
+        case "maia2 rapid":
+            base = "Maia-2 chose \(san). That is the bundled human-style model, so expect a practical move rather than a perfect one."
+        case "maia2 online":
+            base = "Online Maia chose \(san). The remote human-style service answered before the offline fallback."
         default:
             base = bot.style == .human
                 ? "I like \(san). It is simple and keeps the game going."
