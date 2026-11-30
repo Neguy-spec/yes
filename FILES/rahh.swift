@@ -27117,6 +27117,7 @@ struct WorkshopLiveAnalysisView: View {
             DispatchQueue.main.async {
                 guard token == self.analysisToken else { return }
                 self.engineBest = beforeEval.bestMove
+                self.maiaBest = maiaPick?.uci ?? ""
                 self.grade = graded
                 let reviewID = self.reviews.first(where: { $0.ply == ply + 1 })?.id ?? UUID().uuidString
                 let review = ChessMoveReview(
