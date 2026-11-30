@@ -20,6 +20,7 @@ mkdir -p \
 cp "$ROOT/.devcontainer/devcontainer.json" "$STAGE/.devcontainer/devcontainer.json"
 cp "$ROOT/.github/workflows/release.yml" "$STAGE/.github/workflows/release.yml"
 cp "$ROOT/.github/workflows/artifact-mirror.yml" "$STAGE/.github/workflows/artifact-mirror.yml"
+cp "$ROOT/.github/workflows/validate-sideload.yml" "$STAGE/.github/workflows/validate-sideload.yml"
 cp "$ROOT/.gitignore" "$STAGE/.gitignore"
 cp "$ROOT/.gitattributes" "$STAGE/.gitattributes"
 cp "$ROOT/autocommit.sh" "$STAGE/autocommit.sh"
@@ -144,6 +145,7 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 - `codemagic.yaml` — two macOS workflows that build IPAs and upload them to GitHub Releases
 - `.github/workflows/release.yml` — verifies the AltStore manifests
 - `.github/workflows/artifact-mirror.yml` — mirrors published release IPAs and `ultimate-devspace.zip` into GitHub Actions artifacts
+- `.github/workflows/validate-sideload.yml` — parses the Windows installer and byte-checks the shell installer on every change
 - `.devcontainer/devcontainer.json` — Codespaces dev container
 - `scripts/install-swift.sh` — installs Swiftly, Swift 6.4.3, and Swift 5.9.2
 - `scripts/setup-devspace.sh` — runs on container creation
