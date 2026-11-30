@@ -281301,7 +281301,7 @@ struct WorkshopPGNReaderView: View {
                     result.append(WorkshopPGNMovePair(number: number, white: white, black: ""))
                     white = ""
                 }
-                number = Int(token.dropLast()) ?? number
+                number = Int(String(token.dropLast())) ?? number
                 continue
             }
             if white.isEmpty {
