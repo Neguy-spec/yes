@@ -72,8 +72,8 @@ esac
 command -v curl >/dev/null 2>&1 || die "curl is required"
 command -v python3 >/dev/null 2>&1 || die "python3 is required"
 
-API="https://api.github.com/repos/$REPO"
-UPLOADS="https://uploads.github.com/repos/$REPO"
+API="${GITHUB_API_BASE:-https://api.github.com/repos/$REPO}"
+UPLOADS="${GITHUB_UPLOADS_BASE:-https://uploads.github.com/repos/$REPO}"
 AUTH_HEADER=( -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" )
 RELEASE_JSON="$(mktemp)"
 trap 'rm -f "$RELEASE_JSON"' EXIT
