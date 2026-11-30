@@ -26304,7 +26304,7 @@ struct WorkshopLiveAnalysisView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("STOCKFISH-STYLE CHECK")
+                            Text("LOCAL STOCKFISH CHECK")
                                 .font(.caption2.weight(.bold))
                                 .kerning(1.1)
                                 .foregroundColor(RahhStyle.accent)
@@ -26455,7 +26455,7 @@ struct WorkshopLiveAnalysisView: View {
                             WorkshopDetailRow(label: "Depth", value: "\(result.depth) · ply \(result.ply)", mono: true)
                         }
 
-                        Text("Brilliant, Best, Great, Book, Inaccuracy, Mistake, and Blunder stay visible even without an exact vault hit. Bot moves use the same offline vault plus local pattern scoring; no Stockfish binary is bundled.")
+                        Text("Every user move is regraded by local Stockfish, with the offline vault as a fallback. Brilliant, Best, Great, Book, Inaccuracy, Mistake, and Blunder stay visible even without an exact vault hit.")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
