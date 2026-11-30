@@ -78,10 +78,16 @@ function Test-UsbDevice {
 function Get-IdeviceId {
     $candidates = @(
         (Get-Command idevice_id.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue),
-        (Join-Path ${env:ProgramFiles} "libimobiledevice\idevice_id.exe"),
-        (Join-Path ${env:ProgramFiles(x86)} "libimobiledevice\idevice_id.exe")
+        (Join-PathSafe ${env:ProgramFiles} "libimobiledevice\idevice_id.exe"),
+        (Join-PathSafe ${env:ProgramFiles(x86)} "libimobiledevice\idevice_id.exe")
     ) | Where-Object { $_ -and (Test-Path $_) }
     return ($candidates | Select-Object -First 1)
+}
+
+function Join-PathSafe {
+    param([string]$Base, [string]$Child)
+    if ([string]::IsNullOrWhiteSpace($Base)) { return $null }
+    return (Join-Path $Base $Child)
 }
 
 function Get-ConnectedUdid {
