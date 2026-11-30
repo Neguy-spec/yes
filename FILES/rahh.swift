@@ -2,6 +2,7 @@
 
 
 import SwiftUI
+import CoreML
 
 @main
 struct TestApp: App {
@@ -394,8 +395,8 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
         guard let model = loadModel() else { return nil }
         guard let selfArray = try? MLMultiArray(shape: [1], dataType: .int32),
               let opponentArray = try? MLMultiArray(shape: [1], dataType: .int32) else { return nil }
-        selfArray[0] = NSNumber(value: eloCategory(selfElo))
-        opponentArray[0] = NSNumber(value: eloCategory(opponentElo))
+        selfArray[[0] as [NSNumber]] = NSNumber(value: eloCategory(selfElo))
+        opponentArray[[0] as [NSNumber]] = NSNumber(value: eloCategory(opponentElo))
         guard let provider = try? MLDictionaryFeatureProvider(dictionary: [
             "board": board,
             "selfElo": selfArray,
