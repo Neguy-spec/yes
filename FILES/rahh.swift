@@ -26790,93 +26790,95 @@ struct WorkshopLiveAnalysisView: View {
                     }
                 }
 
-                if let lesson {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "book.fill")
-                                .font(.title2)
-                                .foregroundColor(.purple)
-                                .frame(width: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Maia lesson")
-                                    .font(.headline)
-                                Text("\(lesson.result) vs \(lesson.opponent)")
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            HStack(spacing: 4) {
-                                Image(systemName: lesson.bestIcon)
-                                Text(lesson.bestGrade)
-                                    .font(.caption2.weight(.bold))
-                            }
-                            .foregroundColor(.purple)
-                        }
-
-                        Text(lesson.verdict)
-                            .font(.caption)
-                            .foregroundColor(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(lesson.focusTitle.uppercased())
-                                .font(.caption2.weight(.bold))
-                                .kerning(1.1)
-                                .foregroundColor(RahhStyle.accent)
-                            Text(lesson.focusDetail)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("LOCAL STOCKFISH CHECK")
-                                .font(.caption2.weight(.bold))
-                                .kerning(1.1)
-                                .foregroundColor(RahhStyle.accent)
-                            Text(lesson.stockfishStyle)
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("YOUR DRILL")
-                                .font(.caption2.weight(.bold))
-                                .kerning(1.1)
-                                .foregroundColor(RahhStyle.accent)
-                            Text(lesson.drill)
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        ForEach(lesson.reviews) { review in
-                            HStack(spacing: 6) {
-                                Image(systemName: review.icon)
-                                Text("\(review.san) · \(review.title) · \(review.tag)")
-                                    .lineLimit(2)
-                                Spacer()
-                                if !review.bestMove.isEmpty {
-                                    Text("best \(review.bestMove)")
-                                        .font(.caption2.monospaced())
+                Group {
+                    if let lesson {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "book.fill")
+                                    .font(.title2)
+                                    .foregroundColor(.purple)
+                                    .frame(width: 28)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Maia lesson")
+                                        .font(.headline)
+                                    Text("\(lesson.result) vs \(lesson.opponent)")
+                                        .font(.caption2.weight(.bold))
                                         .foregroundColor(.secondary)
                                 }
+                                Spacer()
+                                HStack(spacing: 4) {
+                                    Image(systemName: lesson.bestIcon)
+                                    Text(lesson.bestGrade)
+                                        .font(.caption2.weight(.bold))
+                                }
+                                .foregroundColor(.purple)
                             }
-                            .font(.caption2)
-                            .padding(8)
-                            .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemBackground)))
-                        }
 
-                        NavigationLink {
-                            WorkshopChessLessonListView()
-                        } label: {
-                            Label("Open all bot lessons", systemImage: "books.vertical")
-                                .font(.caption.weight(.semibold))
+                            Text(lesson.verdict)
+                                .font(.caption)
+                                .foregroundColor(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(lesson.focusTitle.uppercased())
+                                    .font(.caption2.weight(.bold))
+                                    .kerning(1.1)
+                                    .foregroundColor(RahhStyle.accent)
+                                Text(lesson.focusDetail)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("LOCAL STOCKFISH CHECK")
+                                    .font(.caption2.weight(.bold))
+                                    .kerning(1.1)
+                                    .foregroundColor(RahhStyle.accent)
+                                Text(lesson.stockfishStyle)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("YOUR DRILL")
+                                    .font(.caption2.weight(.bold))
+                                    .kerning(1.1)
+                                    .foregroundColor(RahhStyle.accent)
+                                Text(lesson.drill)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            ForEach(lesson.reviews) { review in
+                                HStack(spacing: 6) {
+                                    Image(systemName: review.icon)
+                                    Text("\(review.san) · \(review.title) · \(review.tag)")
+                                        .lineLimit(2)
+                                    Spacer()
+                                    if !review.bestMove.isEmpty {
+                                        Text("best \(review.bestMove)")
+                                            .font(.caption2.monospaced())
+                                            .foregroundColor(.secondary)
+                                    }
+                                }
+                                .font(.caption2)
+                                .padding(8)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemBackground)))
+                            }
+
+                            NavigationLink {
+                                WorkshopChessLessonListView()
+                            } label: {
+                                Label("Open all bot lessons", systemImage: "books.vertical")
+                                    .font(.caption.weight(.semibold))
+                            }
                         }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
                     }
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
                 }
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color(.tertiarySystemBackground)))
