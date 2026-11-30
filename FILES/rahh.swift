@@ -25933,7 +25933,6 @@ struct ChessMoveGrade: Identifiable {
     static func engine(
         beforeScore: Int,
         afterScore: Int,
-        bestMove: String,
         before: ChessPosition,
         after: ChessPosition,
         move: ChessMove,
@@ -26003,7 +26002,6 @@ struct ChessMoveGrade: Identifiable {
             tag = "Quiet"
         }
 
-        _ = bestMove
         return ChessMoveGrade(
             title: title,
             color: color,
