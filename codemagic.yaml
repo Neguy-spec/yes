@@ -90,6 +90,11 @@ workflows:
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("nightly/build-info.json"))["ipa"])')"
           test -f "nightly/$IPA_NAME"
           test -f "nightly/$IPA_NAME.sha256"
+          IPA_BYTES="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "nightly/$IPA_NAME")"
+          if [ "$IPA_BYTES" -gt 95000000 ]; then
+            echo "IPA is ${IPA_BYTES} bytes; GitHub rejects files over 100 MB. Skipping git publish; use the CodeMagic artifact."
+            exit 0
+          fi
           python3 - nightly "$IPA_NAME" <<'PY'
           import json
           import os
@@ -233,6 +238,11 @@ workflows:
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
           test -f "stable/$IPA_NAME"
           test -f "stable/$IPA_NAME.sha256"
+          IPA_BYTES="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "stable/$IPA_NAME")"
+          if [ "$IPA_BYTES" -gt 95000000 ]; then
+            echo "IPA is ${IPA_BYTES} bytes; GitHub rejects files over 100 MB. Skipping git publish; use the CodeMagic artifact."
+            exit 0
+          fi
           STASH_DIR="$(mktemp -d)"
           cp "stable/$IPA_NAME" "stable/$IPA_NAME.sha256" stable/build-info.json "$STASH_DIR/"
           REMOTE="https://x-access-token:${PUBLISH_TOKEN}@github.com/Neguy-spec/yes.git"

@@ -488,7 +488,7 @@ PY
     ok "Codesigned with $CODE_SIGN_IDENTITY"
   fi
 
-  (cd "$stage" && zip -qy1r "$IPA_NAME" Payload)
+  (cd "$stage" && zip -qy0r "$IPA_NAME" Payload)
   mkdir -p "$OUT_DIR"
   rm -f "$IPA_PATH" "$IPA_PATH.sha256" "$OUT_DIR/build-info.json"
   cp "$stage/$IPA_NAME" "$IPA_PATH"

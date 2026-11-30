@@ -23229,6 +23229,14 @@ struct RahhWorkshopView: View {
                             destination: WorkshopBadgeGalleryView()
                         )
                         WorkshopMenuCard(
+                            kicker: "ARCHIVE",
+                            title: "Offline archive",
+                            subtitle: "Ten bundled blocks, about 900 MB of local-only data.",
+                            systemImage: "externaldrive.fill",
+                            color: .gray,
+                            destination: WorkshopArchiveView()
+                        )
+                        WorkshopMenuCard(
                             kicker: "SETTINGS",
                             title: "Workshop settings",
                             subtitle: "Accent, summary copy, and local data reset.",
@@ -25017,5 +25025,106 @@ enum RahhResourceLibrary {
         ), let data = try? Data(contentsOf: url),
            let text = String(data: data, encoding: .utf8) else { return [] }
         return text.split(separator: "\n").map(String.init)
+    }
+}
+
+enum RahhArchiveLibrary {
+    static let count = 10
+    static let formatter: ByteCountFormatter = {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        formatter.allowedUnits = [.useGB, .useMB]
+        return formatter
+    }()
+
+    static func url(for index: Int) -> URL? {
+        Bundle.main.url(
+            forResource: String(format: "cubething-archive-%02d", index),
+            withExtension: "bin",
+            subdirectory: "Archive"
+        )
+    }
+
+    static func size(of url: URL) -> Int64 {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let number = attributes[.size] as? NSNumber else { return 0 }
+        return number.int64Value
+    }
+
+    static func header(of url: URL) -> String {
+        guard let handle = try? FileHandle(forReadingFrom: url),
+              let data = try? handle.read(upToCount: 80),
+              let text = String(data: data, encoding: .utf8) else { return "Unreadable" }
+        try? handle.close()
+        return text.split(separator: "\n").first.map(String.init) ?? "Empty"
+    }
+}
+
+struct WorkshopArchiveView: View {
+    @State private var verification = "Headers not checked yet."
+
+    private var urls: [URL] {
+        (1...RahhArchiveLibrary.count).compactMap { RahhArchiveLibrary.url(for: $0) }
+    }
+
+    private var totalBytes: Int64 {
+        urls.reduce(Int64(0)) { $0 + RahhArchiveLibrary.size(of: $1) }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                WorkshopSectionHeader(
+                    kicker: "ARCHIVE / BLOCKS",
+                    title: "Offline archive",
+                    detail: "Bundled blocks stay on the device. They are not loaded into memory."
+                )
+
+                HStack(spacing: 8) {
+                    WorkshopStatBadge(
+                        value: RahhArchiveLibrary.formatter.string(fromByteCount: totalBytes),
+                        label: "on device"
+                    )
+                    WorkshopStatBadge(value: "\(urls.count)", label: "blocks")
+                }
+
+                ForEach(Array(urls.enumerated()), id: \.element) { index, url in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Block \(String(format: "%02d", index + 1))")
+                                .font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text(RahhArchiveLibrary.formatter.string(fromByteCount: RahhArchiveLibrary.size(of: url)))
+                                .font(.caption2.monospacedDigit())
+                                .foregroundColor(.secondary)
+                        }
+                        Text(url.lastPathComponent)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 9).fill(Color(.secondarySystemBackground)))
+                }
+
+                Button("Verify headers") { verify() }
+                    .buttonStyle(.borderedProminent)
+
+                Text(verification)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(16)
+        }
+        .navigationTitle("Offline archive")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func verify() {
+        let lines = urls.enumerated().map { index, url in
+            "\(String(format: "%02d", index + 1)): \(RahhArchiveLibrary.header(of: url))"
+        }
+        verification = lines.isEmpty ? "No archive blocks found." : lines.joined(separator: "\n")
     }
 }
