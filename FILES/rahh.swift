@@ -27136,7 +27136,8 @@ struct WorkshopLiveAnalysisView: View {
                 } else {
                     self.reviews.append(review)
                 }
-                self.status = "\(san): \(graded.title) from local Stockfish. Best was \(beforeEval.bestMove)."
+                let human = maiaPick?.uci ?? "none"
+                self.status = "\(san): \(graded.title) from local Stockfish. Best was \(beforeEval.bestMove); Maia human pick was \(human)."
                 self.refreshLessonWithEngineGrades()
             }
         }
@@ -27154,6 +27155,27 @@ struct WorkshopLiveAnalysisView: View {
         botThinking = true
         let snapshot = position
         let selectedBot = bot
+        if selectedBot.style == .human,
+           let request = LocalMaia.onlineRequest(
+               fen: snapshot.fen,
+               selfElo: selectedBot.elo,
+               opponentElo: elo
+           ) {
+            URLSession.shared.dataTask(with: request) { data, _, error in
+                let uci = error == nil ? LocalMaia.parseOnlineMove(from: data) : nil
+                DispatchQueue.main.async {
+                    guard token == self.botMoveToken else { return }
+                    self.botThinking = false
+                    self.playBotMove(
+                        from: snapshot,
+                        bot: selectedBot,
+                        onlineUCI: uci,
+                        onlineError: error?.localizedDescription
+                    )
+                }
+            }.resume()
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
             guard token == self.botMoveToken else { return }
             self.botThinking = false
@@ -27161,9 +27183,26 @@ struct WorkshopLiveAnalysisView: View {
         }
     }
 
-    private func playBotMove(from snapshot: ChessPosition, bot selectedBot: PlayableChessBot) {
+    private func playBotMove(
+        from snapshot: ChessPosition,
+        bot selectedBot: PlayableChessBot,
+        onlineUCI: String? = nil,
+        onlineError: String? = nil
+    ) {
         guard botEnabled else { return }
-        guard let choice = ChessBotEngine.move(for: snapshot, bot: selectedBot) else {
+        let choice: ChessBotEngine.Choice?
+        if let onlineUCI, let move = LocalStockfish.move(fromUCI: onlineUCI, in: snapshot) {
+            choice = ChessBotEngine.choice(
+                for: move,
+                source: "maia2 online",
+                score: 1000,
+                bot: selectedBot,
+                position: snapshot
+            )
+        } else {
+            choice = ChessBotEngine.move(for: snapshot, bot: selectedBot)
+        }
+        guard let choice else {
             status = "\(selectedBot.name) has no legal move."
             return
         }
