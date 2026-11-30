@@ -25532,7 +25532,7 @@ enum ChessLessonBuilder {
         if worst.bestMove.isEmpty {
             checked = "Stockfish-style vault check: no exact line for \(worst.san). Replay the position and name the threat before choosing again."
         } else {
-            checked = "Stockfish-style vault check: \(worst.san) lost \(worst.loss) cp; the stored best move was \(worst.bestMove). No engine binary is bundled."
+            checked = "Local Stockfish check: \(worst.san) lost \(worst.loss) cp; the engine preferred \(worst.bestMove). Replay it in Live analysis to confirm."
         }
 
         let drill: String
