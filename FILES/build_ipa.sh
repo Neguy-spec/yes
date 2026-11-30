@@ -189,6 +189,9 @@ STOCKFISH_NET_PARTS=(
 )
 STOCKFISH_OBJECTS=()
 STOCKFISH_EXPECTED_NET_SHA="5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b"
+MAIA_MODEL="$SCRIPT_DIR/Models/Maia2Rapid.mlmodel"
+MAIA_MODEL_NAME="Maia2Rapid"
+MAIA_MODEL_EXPECTED_SHA="a4631e9d0230a6a2c8d9dc5b796072fbef44155b5d5b00b17c06cbc56988cd1a"
 
 shopt -s nullglob
 SOURCE_FILES=("$SCRIPT_DIR"/*.swift)
@@ -345,6 +348,29 @@ build_stockfish_objects() {
     STOCKFISH_OBJECTS+=("$object")
   done
   ok "Compiled local Stockfish with embedded NNUE"
+}
+
+compile_maia_model() {
+  local app_dir="$1"
+  local build_dir="$TMP_DIR/maia-build"
+  local compiled="$build_dir/$MAIA_MODEL_NAME.mlmodelc"
+  local actual_sha
+
+  [ -f "$MAIA_MODEL" ] || die "Maia model is missing: $MAIA_MODEL"
+  actual_sha="$(hash_for "$MAIA_MODEL")"
+  [ "$actual_sha" = "$MAIA_MODEL_EXPECTED_SHA" ] \
+    || die "Maia model checksum mismatch: $actual_sha"
+
+  rm -rf "$build_dir"
+  mkdir -p "$build_dir"
+  log "Compiling bundled Maia-2 CoreML model"
+  xcrun coremlc compile "$MAIA_MODEL" "$build_dir" \
+    || die "CoreML compilation failed for $MAIA_MODEL"
+  [ -d "$compiled" ] || die "coremlc did not produce $MAIA_MODEL_NAME.mlmodelc"
+
+  rm -rf "$app_dir/$MAIA_MODEL_NAME.mlmodelc"
+  cp -R "$compiled" "$app_dir/$MAIA_MODEL_NAME.mlmodelc"
+  ok "Bundled offline Maia-2 rapid model"
 }
 
 file_size() {
