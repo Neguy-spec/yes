@@ -25241,7 +25241,7 @@ enum ChessVault {
               let handle = try? FileHandle(forReadingFrom: url) else { return nil }
         defer { try? handle.close() }
         guard readHeader(handle) != nil,
-              let data = try? handle.read(from: UInt64(headerSize), length: recordSize),
+              let data = readAt(handle, offset: UInt64(headerSize), length: recordSize),
               data.count == recordSize else { return nil }
         return ChessVaultRecord(data: data)
     }
@@ -25261,7 +25261,7 @@ enum ChessVault {
                   header.recordSize == recordSize else { continue }
 
             let tableOffset = UInt64(offsetsStart + targetBucket * 4)
-            guard let offsets = try? handle.read(from: tableOffset, length: 8),
+            guard let offsets = readAt(handle, offset: tableOffset, length: 8),
                   offsets.count == 8 else { continue }
 
             let start = number(offsets, 0, 4)
@@ -25270,7 +25270,7 @@ enum ChessVault {
 
             let byteCount = Int(end - start) * recordSize
             let recordOffset = UInt64(headerSize) + UInt64(start) * UInt64(recordSize)
-            guard let data = try? handle.read(from: recordOffset, length: byteCount) else { continue }
+            guard let data = readAt(handle, offset: recordOffset, length: byteCount) else { continue }
 
             var position = 0
             while position + recordSize <= data.count {
@@ -25294,8 +25294,13 @@ enum ChessVault {
         let recordSize: UInt16
     }
 
+    private static func readAt(_ handle: FileHandle, offset: UInt64, length: Int) -> Data? {
+        guard (try? handle.seek(toOffset: offset)) != nil else { return nil }
+        return try? handle.read(upToCount: length)
+    }
+
     private static func readHeader(_ handle: FileHandle) -> Header? {
-        guard let data = try? handle.read(from: 0, length: 16),
+        guard let data = readAt(handle, offset: 0, length: 16),
               data.count == 16,
               String(decoding: data[0..<4], as: UTF8.self) == "RVLT" else { return nil }
         return Header(
