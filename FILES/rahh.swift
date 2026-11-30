@@ -25729,6 +25729,8 @@ enum ChessBotEngine {
             base = "I am trying \(san). It is not the cleanest move, but people my rating do play it."
         case "engine pattern":
             base = "\(san) is my practical choice: develop, cover weaknesses, and keep the king safe."
+        case "local stockfish":
+            base = "Stockfish checked the position and chose \(san). That is the local engine move, not a guess."
         default:
             base = bot.style == .human
                 ? "I like \(san). It is simple and keeps the game going."
@@ -26023,6 +26025,8 @@ struct WorkshopLiveAnalysisView: View {
     @State private var history: [String] = []
     @State private var botThinking = false
     @State private var botMoveToken = 0
+    @State private var analysisToken = 0
+    @State private var engineBest = ""
     @State private var botMove = ""
     @State private var botSay = ""
     @State private var matchResult = ""
