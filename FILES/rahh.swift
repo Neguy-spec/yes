@@ -26163,6 +26163,22 @@ enum ChessBotEngine {
             )
         }
 
+        if bot.style == .human,
+           let prediction = LocalMaia.bestMove(
+               for: position,
+               selfElo: bot.elo,
+               opponentElo: LocalMaia.playerElo()
+           ),
+           let maiaMove = LocalStockfish.move(fromUCI: prediction.uci, in: position) {
+            return choice(
+                for: maiaMove,
+                source: prediction.source,
+                score: Int(prediction.probability * 1000),
+                bot: bot,
+                position: position
+            )
+        }
+
         if usesVault(bot),
            let record = ChessVault.analyze(fen: position.fen, elo: bot.elo) {
             let preferred = bot.style == .human ? record.playedMove : record.bestMove
