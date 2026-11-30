@@ -247,7 +247,10 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
     }
 
     static func playerElo() -> Int {
-        guard let data = UserDefaults.standard.data(forKey: "chess.profile.v1"),
+        let defaults = UserDefaults.standard
+        let pgnOverride = defaults.integer(forKey: "workshopAnalysisELO")
+        if pgnOverride > 0 { return pgnOverride }
+        guard let data = defaults.data(forKey: "chess.profile.v1"),
               let state = try? JSONDecoder().decode(ChessSaveState.self, from: data) else { return 1200 }
         return state.elo
     }
