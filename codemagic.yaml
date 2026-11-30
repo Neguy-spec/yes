@@ -38,7 +38,6 @@ workflows:
             curl -fL --retry 3 --connect-timeout 20 -o "FILES/Resources/Engines/$filename" "$url"
             chmod +x "FILES/Resources/Engines/$filename" || true
           }
-          fetch stockfish "${STOCKFISH_URL:-}"
           fetch maia3-79m.nnue "${MAIA_URL:-}"
           fetch maia3-23m.nnue "${MAIA_SMALL_URL:-}"
           ls -lh FILES/Resources/Engines || true
@@ -186,7 +185,6 @@ workflows:
             curl -fL --retry 3 --connect-timeout 20 -o "FILES/Resources/Engines/$filename" "$url"
             chmod +x "FILES/Resources/Engines/$filename" || true
           }
-          fetch stockfish "${STOCKFISH_URL:-}"
           fetch maia3-79m.nnue "${MAIA_URL:-}"
           fetch maia3-23m.nnue "${MAIA_SMALL_URL:-}"
           ls -lh FILES/Resources/Engines || true
