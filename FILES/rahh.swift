@@ -17405,7 +17405,7 @@ struct ChessBattleSetupView: View {
                 .font(.caption2)
                 .foregroundColor(.green)
 
-            Text("Real Maia and Stockfish moves need an engine provider or bundled model. Use Engines to download one, or let CodeMagic bundle it into the IPA. This screen prepares the challenge; it does not execute the engine locally.")
+            Text("Local Stockfish is compiled into this app. Maia still needs a downloaded checkpoint. This screen checks which engines are installed, then records the matchup; it does not run a downloaded binary.")
                 .font(.caption2)
                 .foregroundColor(.orange)
         }
@@ -25666,6 +25666,20 @@ enum ChessBotEngine {
     static func move(for position: ChessPosition, bot: PlayableChessBot) -> Choice? {
         let legal = position.legalMoves(for: position.turn)
         guard !legal.isEmpty else { return nil }
+
+        if bot.style == .engine,
+           let evaluation = LocalStockfish.analyze(fen: position.fen, elo: bot.elo, depth: 5, movetime: 140),
+           let engineMove = LocalStockfish.move(fromUCI: evaluation.bestMove, in: position) {
+            let san = position.san(for: engineMove)
+            let say = speech(for: san, source: "local stockfish", bot: bot, position: position, move: engineMove)
+            return Choice(
+                move: engineMove,
+                san: san,
+                score: evaluation.score,
+                source: "local stockfish",
+                say: say
+            )
+        }
 
         if usesVault(bot),
            let record = ChessVault.analyze(fen: position.fen, elo: bot.elo) {
