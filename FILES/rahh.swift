@@ -427,11 +427,11 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
 
         for (square, piece) in position.pieces {
             let channel = pieceChannel(piece.kind, color: piece.color)
-            array[[0, channel, square.rank, square.file] as [NSNumber]] = 1
+            array[[0, channel, square.rank, square.file] as [NSNumber]] = NSNumber(value: 1)
         }
         if position.turn == .white {
             for rank in 0..<8 {
-                for file in 0..<8 { array[[0, 12, rank, file] as [NSNumber]] = 1 }
+                for file in 0..<8 { array[[0, 12, rank, file] as [NSNumber]] = NSNumber(value: 1) }
             }
         }
         setCastling("K", color: .white, kingSide: true, in: position, on: array)
@@ -439,7 +439,7 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
         setCastling("k", color: .black, kingSide: true, in: position, on: array)
         setCastling("q", color: .black, kingSide: false, in: position, on: array)
         if let ep = position.enPassant {
-            array[[0, 17, ep.rank, ep.file] as [NSNumber]] = 1
+            array[[0, 17, ep.rank, ep.file] as [NSNumber]] = NSNumber(value: 1)
         }
         return array
     }
@@ -473,7 +473,7 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
               rook.color == color, rook.kind == .rook else { return }
         let channel = 13 + (color == .white ? 0 : 2) + (kingSide ? 0 : 1)
         for rank in 0..<8 {
-            for file in 0..<8 { array[[0, channel, rank, file] as [NSNumber]] = 1 }
+            for file in 0..<8 { array[[0, channel, rank, file] as [NSNumber]] = NSNumber(value: 1) }
         }
     }
 
