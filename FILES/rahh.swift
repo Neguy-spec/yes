@@ -18157,6 +18157,9 @@ struct ChessEngineLibraryView: View {
                             .font(.caption2)
                             .disableAutocorrection(true)
                             .textInputAutocapitalization(.never)
+                        if (manager.progress[asset.id] ?? 0) > 0 {
+                            ProgressView(value: manager.progress[asset.id] ?? 0)
+                        }
                         Button(action: { manager.download(asset, urlString: urls[asset.id] ?? asset.configuredURL) }) {
                             Label("Download checkpoint", systemImage: "arrow.down.circle")
                                 .font(.caption.weight(.bold))
@@ -27112,7 +27115,7 @@ struct WorkshopLiveAnalysisView: View {
                 before: before,
                 after: after,
                 move: move,
-                elo: self.elo,
+                elo: playerElo,
                 ply: ply
             )
 
