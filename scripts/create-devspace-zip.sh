@@ -76,7 +76,7 @@ let package = Package(
 SWIFT
 
 cat > "$STAGE/Makefile" <<'MAKE'
-.PHONY: help parse check build nightly stable verify clean safe-build fix extras
+.PHONY: help parse check build nightly stable verify clean safe-build fix extras sideload-check sideload
 
 help:
 	@echo "Dev space targets"
@@ -90,6 +90,8 @@ help:
 	@echo "  make safe-build Build with auto repair and retry"
 	@echo "  make fix      Repair from the last failed build log"
 	@echo "  make extras   Regenerate algorithm data from Tools/alg_list.js"
+	@echo "  make sideload-check Check the Apple mobile device stack"
+	@echo "  make sideload Install and repair the sideload stack"
 
 extras:
 	node Tools/generate-extras.js
