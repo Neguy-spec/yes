@@ -348,7 +348,7 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
             }
         }
 
-        for index in [choice] + candidates.indices.filter { $0 != choice } {
+        for index in [choice] + candidates.indices.filter({ $0 != choice }) {
             let modelUCI = candidates[index].uci
             let finalUCI = blackToMove ? mirrorUCI(modelUCI) : modelUCI
             guard LocalStockfish.move(fromUCI: finalUCI, in: position) != nil else { continue }
