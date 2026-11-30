@@ -26544,7 +26544,8 @@ struct WorkshopLiveAnalysisView: View {
             result = nil
             grade = graded
             recordReview(san: san, grade: graded, bestMove: "", ply: ply)
-            status = "\(san): \(graded.title) from local heuristic. No exact vault line for that position yet."
+            status = "\(san): \(graded.title) from local heuristic. Stockfish is checking the line."
+            scheduleEngineGrade(before: beforePosition, after: next, move: move, san: san, ply: ply)
             afterUserMove()
             return
         }
@@ -26552,8 +26553,64 @@ struct WorkshopLiveAnalysisView: View {
         let graded = ChessVaultGrader.grade(record: found, before: beforePosition, after: next, move: move, elo: elo)
         grade = graded
         recordReview(san: san, grade: graded, bestMove: found.bestMove, ply: ply)
-        status = "\(san): \(graded.title). Vault best was \(found.bestMove)."
+        status = "\(san): \(graded.title). Vault best was \(found.bestMove); Stockfish is checking."
+        scheduleEngineGrade(before: beforePosition, after: next, move: move, san: san, ply: ply)
         afterUserMove()
+    }
+
+    private func scheduleEngineGrade(
+        before: ChessPosition,
+        after: ChessPosition,
+        move: ChessMove,
+        san: String,
+        ply: Int
+    ) {
+        let token = analysisToken + 1
+        analysisToken = token
+        let beforeFEN = before.fen
+        let afterFEN = after.fen
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            let beforeEval = LocalStockfish.analyze(fen: beforeFEN, elo: 0, depth: 5)
+            let afterEval = LocalStockfish.analyze(fen: afterFEN, elo: 0, depth: 5)
+            guard token == self.analysisToken,
+                  let beforeEval,
+                  let afterEval else { return }
+
+            let graded = ChessMoveGrade.engine(
+                beforeScore: beforeEval.score,
+                afterScore: afterEval.score,
+                before: before,
+                after: after,
+                move: move,
+                elo: self.elo,
+                ply: ply
+            )
+
+            DispatchQueue.main.async {
+                guard token == self.analysisToken else { return }
+                self.engineBest = beforeEval.bestMove
+                self.grade = graded
+                let reviewID = self.reviews.first(where: { $0.ply == ply + 1 })?.id ?? UUID().uuidString
+                let review = ChessMoveReview(
+                    id: reviewID,
+                    ply: ply + 1,
+                    san: san,
+                    title: graded.title,
+                    icon: graded.icon,
+                    tag: graded.tag,
+                    loss: graded.loss,
+                    bestMove: beforeEval.bestMove,
+                    source: graded.source
+                )
+                if let index = self.reviews.firstIndex(where: { $0.ply == ply + 1 }) {
+                    self.reviews[index] = review
+                } else {
+                    self.reviews.append(review)
+                }
+                self.status = "\(san): \(graded.title) from local Stockfish. Best was \(beforeEval.bestMove)."
+            }
+        }
     }
 
     private func afterUserMove() {
