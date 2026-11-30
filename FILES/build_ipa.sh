@@ -183,13 +183,12 @@ FRAMEWORKS_PATH="$SDK_PATH/System/Library/Frameworks"
 SWIFT_VERSION="$(swiftc --version 2>&1 | head -1)"
 
 STOCKFISH_SOURCE="$SCRIPT_DIR/Stockfish/src"
-STOCKFISH_NET_NAME="nn-684d0e60e71d.nnue"
+STOCKFISH_NET_NAME="nn-5af11540bbfe.nnue"
 STOCKFISH_NET_PARTS=(
-  "$SCRIPT_DIR/Resources/Stockfish/nn-684d0e60e71d.nnue.part00"
-  "$SCRIPT_DIR/Resources/Stockfish/nn-684d0e60e71d.nnue.part01"
+  "$SCRIPT_DIR/Stockfish/net/nn-5af11540bbfe.nnue.part00"
 )
 STOCKFISH_OBJECTS=()
-STOCKFISH_EXPECTED_NET_SHA="684d0e60e71dc6a995cc5026fa623d46b96ae52931894609e981914cf3dd3d94"
+STOCKFISH_EXPECTED_NET_SHA="5af11540bbfefcb54e38c5dd000cab4b469dfa7599a1d55be5d2722c20a8929b"
 
 shopt -s nullglob
 SOURCE_FILES=("$SCRIPT_DIR"/*.swift)
