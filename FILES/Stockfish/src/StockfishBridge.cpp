@@ -78,7 +78,6 @@ const char* sf_analyze(const char* fen, int elo, int depth, int movetime) {
     Stockfish::Position position;
     position.set(fenText, false, &state, Stockfish::Threads.main());
 
-    Stockfish::Options["Threads"]   = std::string("1");
     Stockfish::Options["Hash"]      = std::string("16");
     Stockfish::Options["MultiPV"]   = std::string("1");
     Stockfish::Options["Skill Level"] = std::string("20");
