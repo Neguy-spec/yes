@@ -129,7 +129,7 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 - `FILES/build_ipa.sh` — nightly and stable IPA builder
 - `codemagic.yaml` — two macOS workflows that build IPAs and upload them to GitHub Releases
 - `.github/workflows/release.yml` — verifies the AltStore manifests
-- `.github/workflows/artifact-mirror.yml` — mirrors published release IPAs into GitHub Actions artifacts
+- `.github/workflows/artifact-mirror.yml` — mirrors published release IPAs and `ultimate-devspace.zip` into GitHub Actions artifacts
 - `.devcontainer/devcontainer.json` — Codespaces dev container
 - `scripts/install-swift.sh` — installs Swiftly, Swift 6.4.3, and Swift 5.9.2
 - `scripts/setup-devspace.sh` — runs on container creation
@@ -211,7 +211,7 @@ make fix
 - Release assets can be up to 2 GiB each; regular repo files must stay under 100 MiB
 - Both nightly and stable manifests point at their release asset URLs
 - GitHub Actions `release.yml` only verifies those manifests; it no longer creates releases
-- GitHub Actions `artifact-mirror.yml` mirrors every published release IPA into an Actions artifact
+- GitHub Actions `artifact-mirror.yml` mirrors every published release IPA and `ultimate-devspace.zip` into Actions artifacts
 - Set `GITHUB_TOKEN` in the CodeMagic `token` secret group to enable publishing
 - Use a fine-grained GitHub token with **Contents: Read and write** on this repo; a classic token needs `repo`
 - Nightly builds on commits to `main`; stable builds on `v*` tags
