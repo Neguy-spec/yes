@@ -26444,6 +26444,9 @@ struct WorkshopLiveAnalysisView: View {
                         .frame(height: 8)
 
                         WorkshopDetailRow(label: "Your move", value: lastMove.isEmpty ? (history.last ?? "—") : lastMove, mono: true)
+                        if !engineBest.isEmpty {
+                            WorkshopDetailRow(label: "Stockfish best", value: engineBest, mono: true)
+                        }
                         if let result {
                             WorkshopDetailRow(label: "Vault best", value: result.bestMove, mono: true)
                         }
