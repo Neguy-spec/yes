@@ -166,6 +166,9 @@ workflows:
       - nightly/*.ipa
       - nightly/*.sha256
       - nightly/build-info.json
+      - nightly/Sideload-Setup.*
+      - nightly/sideload-setup.sh
+      - nightly/SIDELOAD.md
       - FILES/output/nightly/*
       - .build-fix/report.json
       - .build-fix/logs/*
@@ -274,7 +277,11 @@ workflows:
             --prerelease false \
             --asset "stable/$IPA_NAME" \
             --asset "stable/$IPA_NAME.sha256" \
-            --asset "stable/build-info.json"
+            --asset "stable/build-info.json" \
+            --asset "stable/Sideload-Setup.cmd" \
+            --asset "stable/Sideload-Setup.ps1" \
+            --asset "stable/sideload-setup.sh" \
+            --asset "stable/SIDELOAD.md"
           python3 - stable "$IPA_NAME" "$TAG" "$REPO" <<'PY'
           import json
           import os
