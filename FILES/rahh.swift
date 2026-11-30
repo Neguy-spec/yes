@@ -17528,7 +17528,6 @@ extension ChessEngineAsset {
     var configuredURL: String {
         let env = ProcessInfo.processInfo.environment
         switch id {
-        case "stockfish": return env["STOCKFISH_URL"] ?? url
         case "maia3-79m": return env["MAIA_URL"] ?? url
         case "maia3-23m": return env["MAIA_SMALL_URL"] ?? url
         case "maia1-1500": return env["MAIA_URL"] ?? url
