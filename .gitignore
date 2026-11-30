@@ -17,6 +17,7 @@ __pycache__/
 *.pyc
 FILES/output/
 FILES/Resources/Engines/
+FILES/Stockfish/src/*.nnue
 
 Carthage/Build/
 

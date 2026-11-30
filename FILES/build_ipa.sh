@@ -182,6 +182,15 @@ fi
 FRAMEWORKS_PATH="$SDK_PATH/System/Library/Frameworks"
 SWIFT_VERSION="$(swiftc --version 2>&1 | head -1)"
 
+STOCKFISH_SOURCE="$SCRIPT_DIR/Stockfish/src"
+STOCKFISH_NET_NAME="nn-684d0e60e71d.nnue"
+STOCKFISH_NET_PARTS=(
+  "$SCRIPT_DIR/Resources/Stockfish/nn-684d0e60e71d.nnue.part00"
+  "$SCRIPT_DIR/Resources/Stockfish/nn-684d0e60e71d.nnue.part01"
+)
+STOCKFISH_OBJECTS=()
+STOCKFISH_EXPECTED_NET_SHA="684d0e60e71dc6a995cc5026fa623d46b96ae52931894609e981914cf3dd3d94"
+
 shopt -s nullglob
 SOURCE_FILES=("$SCRIPT_DIR"/*.swift)
 shopt -u nullglob
@@ -264,6 +273,83 @@ checksum_for() {
   hash="$(hash_for "$file")"
   printf '%s  %s\n' "$hash" "$(basename "$file")" > "$file.sha256"
   printf '%s' "$hash"
+}
+
+build_stockfish_objects() {
+  local build_dir="$TMP_DIR/stockfish-build"
+  local object_dir="$TMP_DIR/stockfish-objects"
+  local compiler
+  local actual_sha
+  local -a flags sources
+
+  [ -d "$STOCKFISH_SOURCE" ] || die "Stockfish source is missing: $STOCKFISH_SOURCE"
+  for part in "${STOCKFISH_NET_PARTS[@]}"; do
+    [ -f "$part" ] || die "Stockfish network shard is missing: $part"
+  done
+
+  compiler="$(xcrun --sdk iphoneos --find clang++ 2>/dev/null || command -v clang++ || true)"
+  [ -n "$compiler" ] || die "clang++ is required to build the local Stockfish engine"
+
+  rm -rf "$build_dir" "$object_dir"
+  mkdir -p "$build_dir" "$object_dir"
+  cp -R "$STOCKFISH_SOURCE/." "$build_dir/"
+  cat "${STOCKFISH_NET_PARTS[@]}" > "$build_dir/$STOCKFISH_NET_NAME"
+
+  actual_sha="$(hash_for "$build_dir/$STOCKFISH_NET_NAME")"
+  [ "$actual_sha" = "$STOCKFISH_EXPECTED_NET_SHA" ] \
+    || die "Stockfish network checksum mismatch: $actual_sha"
+
+  flags=(
+    -arch arm64
+    -isysroot "$SDK_PATH"
+    -miphoneos-version-min "$MIN_IOS_VERSION"
+    -stdlib=libc++
+    -std=c++17
+    -O2
+    -DNDEBUG
+    -DNO_TABLEBASES
+    -DUSE_POPCNT
+    -DUSE_NEON=8
+    -fno-exceptions
+  )
+
+  sources=(
+    attacks.cpp
+    benchmark.cpp
+    bitboard.cpp
+    engine.cpp
+    evaluate.cpp
+    memory.cpp
+    misc.cpp
+    movegen.cpp
+    movepick.cpp
+    position.cpp
+    score.cpp
+    search.cpp
+    thread.cpp
+    timeman.cpp
+    tt.cpp
+    tune.cpp
+    uci.cpp
+    ucioption.cpp
+    syzygy/tbprobe.cpp
+    nnue/nnue_accumulator.cpp
+    nnue/nnue_misc.cpp
+    nnue/network.cpp
+    nnue/features/k32h3.cpp
+    nnue/features/full_threats.cpp
+    nnue/features/pp_3wide.cpp
+    StockfishBridge.cpp
+  )
+
+  log "Compiling local Stockfish ($(printf '%s' "$compiler"))"
+  for source in "${sources[@]}"; do
+    local object="$object_dir/$(printf '%s' "$source" | tr '/' '_' | sed 's/\.cpp$/.o/')"
+    (cd "$build_dir" && "$compiler" "${flags[@]}" -I. -I.. -c "$source" -o "$object") \
+      || die "Stockfish compile failed: $source"
+    STOCKFISH_OBJECTS+=("$object")
+  done
+  ok "Compiled local Stockfish with embedded NNUE"
 }
 
 file_size() {
@@ -542,6 +628,10 @@ if [ "$CLEAN" -eq 1 ] && [ "$VERIFY_ONLY" -eq 0 ]; then
       -delete
   done
   ok "Cleaned generated artifacts"
+fi
+
+if [ "$VERIFY_ONLY" -eq 0 ]; then
+  build_stockfish_objects
 fi
 
 for variant in "${VARIANTS[@]}"; do
