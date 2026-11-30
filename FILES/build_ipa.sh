@@ -498,6 +498,9 @@ build_one() {
     read -r -a extra_flags <<< "$EXTRA_SWIFT_FLAGS"
     swift_flags+=( "${extra_flags[@]}" )
   fi
+  if [ "${#STOCKFISH_OBJECTS[@]}" -gt 0 ]; then
+    swift_flags+=( "${STOCKFISH_OBJECTS[@]}" -Xlinker -lc++ -Xlinker -lpthread )
+  fi
 
   log "Compiling with ${SWIFTC[*]}"
   if ! "${SWIFTC[@]}" "${swift_flags[@]}" -o "$app_dir/$APP_NAME" "${SOURCE_FILES[@]}"; then
