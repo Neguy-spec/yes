@@ -2752,9 +2752,9 @@ extension ChessLabData {
             id: "maia2",
             name: "Maia-2",
             role: "Legacy unified human model",
-            settings: "MIT · NeurIPS 2024 · unified 600–2600 model · v0.11.0 Rapid/Blitz weights.",
-            use: "Read its moves-by-rating behavior to see how a single skill-aware model differs from Maia-1 bands.",
-            warning: "The project recommends Maia-3 for new projects. Treat Maia-2 as a comparison model.",
+            settings: "MIT · NeurIPS 2024 · unified skill-aware model · bundled CoreML rapid weights.",
+            use: "Bundled offline for human-style bot moves. Optional online endpoint and original checkpoint downloads are available in Engines.",
+            warning: "Maia-2 predicts human choices, not best moves. Use Stockfish grading for objective checks.",
             color: .blue
         ),
         ChessBotGuide(
