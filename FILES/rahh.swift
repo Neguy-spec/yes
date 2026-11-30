@@ -17658,7 +17658,7 @@ struct ChessEngineLibraryView: View {
                 .font(.headline)
                 .foregroundColor(RahhStyle.accent)
 
-            Text("Pick Stockfish or a Maia checkpoint, paste a direct download URL, and the app downloads it in the background. Files live in Documents/Engines. CodeMagic can also bundle assets into FILES/Resources/Engines at build time.")
+            Text("Local Stockfish is compiled into this app with its NNUE network. Maia checkpoints stay opt-in: paste a direct download URL and the app saves it in Documents/Engines.")
                 .font(.caption)
                 .foregroundColor(.secondary)
 
@@ -17677,26 +17677,31 @@ struct ChessEngineLibraryView: View {
                     Text(asset.detail)
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                    TextField("Direct download URL", text: binding(for: asset))
-                        .textFieldStyle(.roundedBorder)
-                        .font(.caption2)
-                        .disableAutocorrection(true)
-                        .textInputAutocapitalization(.never)
-                    if (manager.progress[asset.id] ?? 0) > 0 {
-                        ProgressView(value: manager.progress[asset.id] ?? 0)
-                    }
-                    HStack {
+                    if asset.id == "stockfish" {
+                        Label("Built in · \(LocalStockfish.version)", systemImage: "cpu")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        TextField("Direct download URL", text: binding(for: asset))
+                            .textFieldStyle(.roundedBorder)
+                            .font(.caption2)
+                            .disableAutocorrection(true)
+                            .textInputAutocapitalization(.never)
+                        if (manager.progress[asset.id] ?? 0) > 0 {
+                            ProgressView(value: manager.progress[asset.id] ?? 0)
+                        }
                         Button(action: { manager.download(asset, urlString: urls[asset.id] ?? asset.configuredURL) }) {
                             Label("Download", systemImage: "arrow.down.circle")
                                 .font(.caption.weight(.bold))
                         }
                         .buttonStyle(.bordered)
-                        if manager.isInstalled(asset) {
-                            Text(manager.installedPath(asset))
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                        }
+                    }
+                    if manager.isInstalled(asset) && asset.id != "stockfish" {
+                        Text(manager.installedPath(asset))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
                     }
                     if let status = manager.message[asset.id], !status.isEmpty {
                         Text(status)
