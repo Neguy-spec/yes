@@ -420,7 +420,7 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
         for channel in 0..<18 {
             for rank in 0..<8 {
                 for file in 0..<8 {
-                    array[[0, channel, rank, file] as [NSNumber]] = 0
+                    array[[0, channel, rank, file] as [NSNumber]] = NSNumber(value: 0)
                 }
             }
         }
