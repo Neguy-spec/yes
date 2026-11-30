@@ -130,15 +130,31 @@ print(urllib.parse.quote(sys.argv[1], safe=""))
 PY
 )"
   echo "Uploading $NAME ($(wc -c < "$asset" | tr -d ' ') bytes)"
+  # --upload-file streams from disk; --data-binary @file loads the whole asset
+  # into memory and fails on large IPAs.
   curl -fLsS --retry 3 --retry-delay 2 -X POST \
     -H "Authorization: Bearer $TOKEN" \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     -H "Content-Type: application/octet-stream" \
-    --data-binary "@$asset" \
+    --upload-file "$asset" \
     "$UPLOADS/releases/$RELEASE_ID/assets?name=$ENCODED" -o /dev/null
   echo "Uploaded $NAME"
 done
+
+curl -fLsS "${AUTH_HEADER[@]}" "$API/releases/$RELEASE_ID" -o "$RELEASE_JSON"
+python3 - "$RELEASE_JSON" "${ASSETS[@]}" <<'PY'
+import json
+import os
+import sys
+
+with open(sys.argv[1]) as handle:
+    uploaded = {asset["name"] for asset in json.load(handle)["assets"]}
+missing = [os.path.basename(path) for path in sys.argv[2:] if os.path.basename(path) not in uploaded]
+if missing:
+    raise SystemExit("release is missing uploaded assets: " + ", ".join(missing))
+print("Verified {} release assets".format(len(sys.argv[2:])))
+PY
 
 if [ -n "$OUTPUT" ]; then
   printf '%s\n' "$RELEASE_URL" > "$OUTPUT"
