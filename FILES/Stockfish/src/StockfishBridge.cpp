@@ -1,8 +1,16 @@
-#include "engine.h"
+#include "bitboard.h"
+#include "endgame.h"
+#include "evaluate.h"
 #include "misc.h"
+#include "position.h"
+#include "psqt.h"
 #include "search.h"
+#include "syzygy/tbprobe.h"
+#include "thread.h"
+#include "tt.h"
 #include "uci.h"
 
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
@@ -14,18 +22,22 @@ namespace {
 
 std::mutex stockfishMutex;
 
-Stockfish::Engine& sharedEngine() {
-    static Stockfish::Engine engine;
-    static bool listenersInstalled = false;
-    if (!listenersInstalled) {
-        engine.set_on_verify_network([](std::string_view) {});
-        engine.set_on_start([]() {});
-        engine.set_on_update_no_moves([](const Stockfish::Engine::InfoShort&) {});
-        engine.set_on_update_full([](const Stockfish::Engine::InfoFull&) {});
-        engine.set_on_iter([](const Stockfish::Engine::InfoIter&) {});
-        listenersInstalled = true;
-    }
-    return engine;
+void ensureInitialized() {
+    static bool initialized = false;
+    if (initialized)
+        return;
+
+    Stockfish::UCI::init(Stockfish::Options);
+    Stockfish::Tune::init();
+    Stockfish::PSQT::init();
+    Stockfish::Bitboards::init();
+    Stockfish::Position::init();
+    Stockfish::Bitbases::init();
+    Stockfish::Endgames::init();
+    Stockfish::Threads.set(1);
+    Stockfish::Search::clear();
+    Stockfish::Eval::NNUE::init();
+    initialized = true;
 }
 
 char* duplicateString(const std::string& text) {
@@ -37,16 +49,17 @@ char* duplicateString(const std::string& text) {
     return buffer;
 }
 
-int scoreCentipawns(const Stockfish::Score& score, const Stockfish::Position& position) {
-    if (score.is<Stockfish::Score::Mate>()) {
-        int plies = score.get<Stockfish::Score::Mate>().plies;
-        return plies >= 0 ? 30000 - plies : -30000 - plies;
+int scoreCentipawns(Stockfish::Value value) {
+    std::string text = Stockfish::UCI::value(value);
+    std::size_t mate = text.find("mate");
+    if (mate != std::string::npos) {
+        int plies = std::abs(std::atoi(text.c_str() + mate + 4));
+        return text.rfind('-', mate) != std::string::npos ? -30000 + plies : 30000 - plies;
     }
-    if (score.is<Stockfish::Score::Tablebase>())
-        return 30000;
-
-    int raw = score.get<Stockfish::Score::InternalUnits>().value;
-    return Stockfish::UCIEngine::to_cp(raw, position);
+    const char* digits = text.c_str();
+    if (text.rfind("cp ", 0) == 0)
+        digits += 3;
+    return std::atoi(digits);
 }
 
 }  // namespace
@@ -58,60 +71,53 @@ const char* sf_analyze(const char* fen, int elo, int depth, int movetime) {
     if (!fen)
         return duplicateString("error|no fen|0|");
 
+    ensureInitialized();
+
     std::string fenText(fen);
-    Stockfish::Position parsed;
-    if (parsed.set(fenText, false).has_value())
-        return duplicateString("error|invalid fen|0|");
+    Stockfish::StateInfo state;
+    Stockfish::Position position;
+    position.set(fenText, false, &state, Stockfish::Threads.main());
 
-    auto& engine = sharedEngine();
-    int clampedElo = elo < Stockfish::Search::Skill::LowestElo ? Stockfish::Search::Skill::LowestElo : elo;
-    if (clampedElo > Stockfish::Search::Skill::HighestElo)
-        clampedElo = Stockfish::Search::Skill::HighestElo;
-
-    auto setOption = [&](const std::string& name, const std::string& value) {
-        std::istringstream command("name " + name + " value " + value);
-        engine.get_options().setoption(command);
-    };
-    setOption("Threads", "1");
-    setOption("Hash", "16");
-    setOption("MultiPV", "1");
-    setOption("UCI_LimitStrength", "true");
-    setOption("UCI_Elo", std::to_string(clampedElo));
-    setOption("Skill Level", "20");
-
-    if (engine.set_position(fenText, {}).has_value())
-        return duplicateString("error|invalid fen|0|");
-
-    std::string bestMove;
-    std::string principalVariation;
-    int centipawns = 0;
-    int completedDepth = 0;
-
-    engine.set_on_update_full([&](const Stockfish::Engine::InfoFull& info) {
-        if (info.depth <= completedDepth)
-            return;
-        completedDepth = info.depth;
-        centipawns = scoreCentipawns(info.score, parsed);
-        principalVariation = std::string(info.pv);
-    });
-    engine.set_on_bestmove([&](std::string_view best, std::string_view pv) {
-        bestMove = std::string(best);
-        if (!pv.empty())
-            principalVariation = std::string(pv);
-    });
+    Stockfish::Options["Threads"]   = std::string("1");
+    Stockfish::Options["Hash"]      = std::string("16");
+    Stockfish::Options["MultiPV"]   = std::string("1");
+    Stockfish::Options["Skill Level"] = std::string("20");
+    if (elo > 0) {
+        int clamped = elo < 1320 ? 1320 : elo;
+        if (clamped > 3190)
+            clamped = 3190;
+        Stockfish::Options["UCI_LimitStrength"] = std::string("true");
+        Stockfish::Options["UCI_Elo"]           = std::to_string(clamped);
+    } else {
+        Stockfish::Options["UCI_LimitStrength"] = std::string("false");
+    }
 
     Stockfish::Search::LimitsType limits;
     limits.depth = depth > 0 ? depth : 4;
-    limits.movetime = movetime > 0 ? movetime : 120;
+    if (depth <= 0)
+        limits.movetime = movetime > 0 ? movetime : 120;
 
-    engine.go(limits);
-    engine.wait_for_search_finished();
+    Stockfish::StateListPtr states(new std::deque<Stockfish::StateInfo>(1));
+    Stockfish::Threads.start_thinking(position, states, limits);
+    Stockfish::Threads.main()->wait_for_search_finished();
 
+    auto& rootMoves = Stockfish::Threads.main()->rootMoves;
+    if (rootMoves.empty())
+        return duplicateString("error|no move|0|");
+
+    std::string bestMove = Stockfish::UCI::move(rootMoves[0].pv[0], false);
     if (bestMove.empty() || bestMove == "(none)")
         return duplicateString("error|no move|0|");
 
-    std::string result = bestMove + "|" + std::to_string(centipawns) + "|"
-                       + std::to_string(completedDepth) + "|" + principalVariation;
+    std::string pv;
+    for (std::size_t i = 0; i < rootMoves[0].pv.size(); ++i) {
+        if (i)
+            pv += ' ';
+        pv += Stockfish::UCI::move(rootMoves[0].pv[i], false);
+    }
+
+    std::string result = bestMove + "|" + std::to_string(scoreCentipawns(rootMoves[0].score)) + "|"
+                       + std::to_string(Stockfish::Threads.main()->completedDepth) + "|" + pv;
     return duplicateString(result);
 }
 
