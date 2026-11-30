@@ -348,22 +348,17 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
             }
         }
 
-        let modelUCI = candidates[choice].uci
-        let finalUCI = blackToMove ? mirrorUCI(modelUCI) : modelUCI
-        guard LocalStockfish.move(fromUCI: finalUCI, in: position) != nil else {
-            guard let fallback = candidates.first else { return nil }
-            let fallbackUCI = blackToMove ? mirrorUCI(fallback.uci) : fallback.uci
+        for index in [choice] + candidates.indices.filter { $0 != choice } {
+            let modelUCI = candidates[index].uci
+            let finalUCI = blackToMove ? mirrorUCI(modelUCI) : modelUCI
+            guard LocalStockfish.move(fromUCI: finalUCI, in: position) != nil else { continue }
             return Prediction(
-                uci: fallbackUCI,
-                probability: 0,
+                uci: finalUCI,
+                probability: weights[index] / total,
                 source: "maia2 rapid"
             )
         }
-        return Prediction(
-            uci: finalUCI,
-            probability: weights[choice] / total,
-            source: "maia2 rapid"
-        )
+        return nil
     }
 
     private static func loadModel() -> MLModel? {
@@ -27106,10 +27101,10 @@ struct WorkshopLiveAnalysisView: View {
         DispatchQueue.global(qos: .userInitiated).async {
             let beforeEval = LocalStockfish.analyze(fen: beforeFEN, elo: 0, depth: 5)
             let afterEval = LocalStockfish.analyze(fen: afterFEN, elo: 0, depth: 5)
-            let maiaPick = LocalMaia.bestMove(for: before, selfElo: playerElo, opponentElo: opponentElo)
             guard token == self.analysisToken,
                   let beforeEval,
                   let afterEval else { return }
+            let maiaPick = LocalMaia.bestMove(for: before, selfElo: playerElo, opponentElo: opponentElo)
 
             let graded = ChessMoveGrade.engine(
                 beforeScore: beforeEval.score,
