@@ -306,38 +306,34 @@ build_stockfish_objects() {
     -std=c++17
     -O2
     -DNDEBUG
-    -DNO_TABLEBASES
     -DUSE_POPCNT
-    -DUSE_NEON=8
+    -DUSE_NEON
     -fno-exceptions
   )
 
   sources=(
-    attacks.cpp
     benchmark.cpp
+    bitbase.cpp
     bitboard.cpp
-    engine.cpp
+    endgame.cpp
     evaluate.cpp
-    memory.cpp
+    material.cpp
     misc.cpp
     movegen.cpp
     movepick.cpp
+    pawns.cpp
     position.cpp
-    score.cpp
+    psqt.cpp
     search.cpp
     thread.cpp
     timeman.cpp
     tt.cpp
-    tune.cpp
     uci.cpp
     ucioption.cpp
+    tune.cpp
     syzygy/tbprobe.cpp
-    nnue/nnue_accumulator.cpp
-    nnue/nnue_misc.cpp
-    nnue/network.cpp
-    nnue/features/k32h3.cpp
-    nnue/features/full_threats.cpp
-    nnue/features/pp_3wide.cpp
+    nnue/evaluate_nnue.cpp
+    nnue/features/half_ka_v2_hm.cpp
     StockfishBridge.cpp
   )
 
