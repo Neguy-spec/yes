@@ -377,18 +377,13 @@ wait_for_device() {
 }
 
 main() {
+  local setup_status=0
   case "$(uname -s)" in
     Darwin)
-      setup_macos
-      if [ "$MODE" = "check" ]; then
-        return $?
-      fi
+      setup_macos || setup_status=$?
       ;;
     Linux)
-      setup_linux
-      if [ "$MODE" = "check" ]; then
-        return $?
-      fi
+      setup_linux || setup_status=$?
       ;;
     MINGW*|MSYS*|CYGWIN*)
       setup_windows_hint
@@ -399,6 +394,10 @@ main() {
       return 2
       ;;
   esac
+
+  if [ "$MODE" = "check" ]; then
+    return "$setup_status"
+  fi
 
   if wait_for_device; then
     log "Ready: connect the device, unlock it, tap Trust, then open Sideloadly."
