@@ -27346,7 +27346,7 @@ struct WorkshopLiveAnalysisView: View {
     }
 
     private func makeLesson(label: String) {
-        let built = ChessLessonBuilder.build(result: label, botName: bot.name, reviews: reviews)
+        let built = ChessLessonBuilder.build(result: label, botName: bot.name, reviews: reviews, maiaPick: maiaBest)
         lesson = built
         lessonID = built.id
         botSay = built.verdict
@@ -27358,7 +27358,7 @@ struct WorkshopLiveAnalysisView: View {
 
     private func refreshLessonWithEngineGrades() {
         guard matchRecorded, let lesson, let lessonID else { return }
-        let built = ChessLessonBuilder.build(result: lesson.result, botName: bot.name, reviews: reviews)
+        let built = ChessLessonBuilder.build(result: lesson.result, botName: bot.name, reviews: reviews, maiaPick: maiaBest)
         let replacement = WorkshopChessLesson(
             id: lessonID,
             date: lesson.date,
