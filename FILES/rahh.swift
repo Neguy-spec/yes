@@ -17541,8 +17541,8 @@ enum ChessEngineCatalog {
     static let assets: [ChessEngineAsset] = [
         ChessEngineAsset(
             id: "stockfish",
-            name: "Stockfish 17",
-            detail: "Strongest reference engine. Paste a direct iOS binary URL, or let CodeMagic bundle it into FILES/Resources/Engines.",
+            name: "Local Stockfish",
+            detail: "Compiled into the app with its NNUE network. No download, no account, no network access needed.",
             filename: "stockfish",
             url: ""
         ),
@@ -17591,11 +17591,13 @@ final class ChessEngineDownloadManager: NSObject, ObservableObject, URLSessionDo
     }
 
     func isInstalled(_ asset: ChessEngineAsset) -> Bool {
-        FileManager.default.fileExists(atPath: engineDirectory.appendingPathComponent(asset.filename).path)
+        if asset.id == "stockfish" { return true }
+        return FileManager.default.fileExists(atPath: engineDirectory.appendingPathComponent(asset.filename).path)
     }
 
     func installedPath(_ asset: ChessEngineAsset) -> String {
-        engineDirectory.appendingPathComponent(asset.filename).path
+        if asset.id == "stockfish" { return "Built into app · \(LocalStockfish.version)" }
+        return engineDirectory.appendingPathComponent(asset.filename).path
     }
 
     func download(_ asset: ChessEngineAsset, urlString: String) {
