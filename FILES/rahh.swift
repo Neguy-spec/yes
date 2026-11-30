@@ -26968,6 +26968,9 @@ struct WorkshopLiveAnalysisView: View {
                         if !engineBest.isEmpty {
                             WorkshopDetailRow(label: "Stockfish best", value: engineBest, mono: true)
                         }
+                        if !maiaBest.isEmpty {
+                            WorkshopDetailRow(label: "Maia human pick", value: maiaBest, mono: true)
+                        }
                         if let result {
                             WorkshopDetailRow(label: "Vault best", value: result.bestMove, mono: true)
                         }
@@ -27090,10 +27093,13 @@ struct WorkshopLiveAnalysisView: View {
         analysisToken = token
         let beforeFEN = before.fen
         let afterFEN = after.fen
+        let playerElo = self.elo
+        let opponentElo = self.bot.elo
 
         DispatchQueue.global(qos: .userInitiated).async {
             let beforeEval = LocalStockfish.analyze(fen: beforeFEN, elo: 0, depth: 5)
             let afterEval = LocalStockfish.analyze(fen: afterFEN, elo: 0, depth: 5)
+            let maiaPick = LocalMaia.bestMove(for: before, selfElo: playerElo, opponentElo: opponentElo)
             guard token == self.analysisToken,
                   let beforeEval,
                   let afterEval else { return }
