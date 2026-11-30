@@ -1,0 +1,58 @@
+name: validate sideload setup
+
+on:
+  push:
+    paths:
+      - Sideload-Setup.cmd
+      - Sideload-Setup.ps1
+      - SIDELOAD.md
+      - scripts/sideload-setup.sh
+      - .github/workflows/validate-sideload.yml
+  pull_request:
+    paths:
+      - Sideload-Setup.cmd
+      - Sideload-Setup.ps1
+      - SIDELOAD.md
+      - scripts/sideload-setup.sh
+      - .github/workflows/validate-sideload.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: parse PowerShell installer
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD "Sideload-Setup.ps1"),
+            [ref]$null,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }
+          Write-Host "Sideload-Setup.ps1 parsed successfully"
+
+      - name: report sideload status
+        shell: pwsh
+        continue-on-error: true
+        run: .\Sideload-Setup.ps1 -CheckOnly -NoPause
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: check shell syntax
+        run: bash -n scripts/sideload-setup.sh
+
+      - name: report sideload status
+        run: bash scripts/sideload-setup.sh --check || true
