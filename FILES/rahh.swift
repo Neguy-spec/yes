@@ -404,7 +404,7 @@ h7h8q h7h8r h7h8b h7h8n h7g8q h7g8r h7g8b h7g8n
 
         var result = [Float](repeating: 0, count: multiArray.count)
         for index in 0..<multiArray.count {
-            result[index] = (multiArray.object(at: [NSNumber(value: index)]) as? NSNumber)?.floatValue ?? 0
+            result[index] = multiArray[[NSNumber(value: index)]].floatValue
         }
         return result
     }
@@ -26013,7 +26013,7 @@ enum ChessLessonBuilder {
             focusDetail = "Play a few graded games, then review the move with the largest loss. One habit per game is enough."
         }
 
-        let checked: String
+        var checked: String
         if worst.bestMove.isEmpty {
             checked = "Local Stockfish check: no saved best move for \(worst.san). Replay the position and name the threat before choosing again."
         } else {
