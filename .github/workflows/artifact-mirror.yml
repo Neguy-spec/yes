@@ -81,6 +81,7 @@ jobs:
           bash scripts/create-devspace-zip.sh
           test -f ultimate-devspace.zip
           unzip -t ultimate-devspace.zip >/dev/null
+          unzip -l ultimate-devspace.zip | grep -q 'Sideload-Setup.cmd'
           ls -lh ultimate-devspace.zip
 
       - name: upload zip artifact
