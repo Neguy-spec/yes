@@ -1,0 +1,63 @@
+name: mirror release artifacts
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to mirror into Actions artifacts
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  RETENTION_DAYS: 14
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --dir release-assets \
+            --pattern '*.ipa' \
+            --pattern '*.ipa.sha256' \
+            --pattern 'build-info.json'
+          ls -lh release-assets
+
+      - name: verify checksum
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum -c ./*.ipa.sha256
+
+      - name: upload Actions artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: cubething-${{ env.TAG }}
+          path: release-assets/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+      - name: summarize
+        run: |
+          {
+            echo "### Release mirrored to Actions artifacts"
+            echo ""
+            echo "- Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+            echo "- Artifact: ${{ steps.upload.outputs.artifact-url }}"
+            echo "- Retention: ${RETENTION_DAYS} days"
+          } >> "$GITHUB_STEP_SUMMARY"

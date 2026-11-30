@@ -19,6 +19,7 @@ mkdir -p \
 
 cp "$ROOT/.devcontainer/devcontainer.json" "$STAGE/.devcontainer/devcontainer.json"
 cp "$ROOT/.github/workflows/release.yml" "$STAGE/.github/workflows/release.yml"
+cp "$ROOT/.github/workflows/artifact-mirror.yml" "$STAGE/.github/workflows/artifact-mirror.yml"
 cp "$ROOT/.gitignore" "$STAGE/.gitignore"
 cp "$ROOT/.gitattributes" "$STAGE/.gitattributes"
 cp "$ROOT/autocommit.sh" "$STAGE/autocommit.sh"
@@ -126,8 +127,9 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 - `FILES/rahh.swift` — all SwiftUI sources in one file; add anything under `FILES/`
 - `Package.swift` — builds `FILES/rahh.swift` (deployment target iOS 15+, builds with the newest installed iOS SDK, including iOS 27 beta)
 - `FILES/build_ipa.sh` — nightly and stable IPA builder
-- `codemagic.yaml` — two macOS workflows that build and publish IPAs
-- `.github/workflows/release.yml` — releases IPAs and writes AltStore manifests
+- `codemagic.yaml` — two macOS workflows that build IPAs and upload them to GitHub Releases
+- `.github/workflows/release.yml` — verifies the AltStore manifests
+- `.github/workflows/artifact-mirror.yml` — mirrors published release IPAs into GitHub Actions artifacts
 - `.devcontainer/devcontainer.json` — Codespaces dev container
 - `scripts/install-swift.sh` — installs Swiftly, Swift 6.4.3, and Swift 5.9.2
 - `scripts/setup-devspace.sh` — runs on container creation
@@ -187,7 +189,7 @@ The builder produces two IPAs with separate bundle IDs so both install side by s
 | Nightly | `nightly/` | `com.neguyspec.cubethingapp.nightly` |
 | Stable | `stable/` | `com.neguyspec.cubethingapp` |
 
-Each build writes `build-info.json` and a `.sha256` checksum. GitHub Actions verifies the checksum before publishing.
+Each build writes `build-info.json` and a `.sha256` checksum. CodeMagic uploads the IPA to a GitHub Release, then GitHub Actions verifies the checksum and mirrors the release assets into an Actions artifact.
 
 ## When a build fails
 
@@ -209,6 +211,7 @@ make fix
 - Release assets can be up to 2 GiB each; regular repo files must stay under 100 MiB
 - Both nightly and stable manifests point at their release asset URLs
 - GitHub Actions `release.yml` only verifies those manifests; it no longer creates releases
+- GitHub Actions `artifact-mirror.yml` mirrors every published release IPA into an Actions artifact
 - Set `GITHUB_TOKEN` in the CodeMagic `token` secret group to enable publishing
 - Use a fine-grained GitHub token with **Contents: Read and write** on this repo; a classic token needs `repo`
 - Nightly builds on commits to `main`; stable builds on `v*` tags
