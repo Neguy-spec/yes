@@ -40,8 +40,10 @@ cp "$ROOT/Templates/Info.plist" "$STAGE/Templates/Info.plist"
 cp "$ROOT/FILES/build_ipa.sh" "$STAGE/FILES/build_ipa.sh"
 cp "$ROOT/FILES/Info.plist" "$STAGE/FILES/Info.plist"
 cp "$ROOT/FILES/AppIcon.png" "$STAGE/FILES/AppIcon.png"
-if [ -d "$ROOT/FILES/Resources" ]; then
-  cp -R "$ROOT/FILES/Resources" "$STAGE/FILES/Resources"
+# AnalysisVault holds local user saves and is intentionally not packaged.
+if [ -d "$ROOT/FILES/Resources/Reference" ]; then
+  mkdir -p "$STAGE/FILES/Resources"
+  cp -R "$ROOT/FILES/Resources/Reference" "$STAGE/FILES/Resources/Reference"
 fi
 
 cp "$ROOT/FILES/rahh.swift" "$STAGE/FILES/rahh.swift"
