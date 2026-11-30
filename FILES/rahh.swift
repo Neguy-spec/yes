@@ -23158,6 +23158,14 @@ struct RahhWorkshopView: View {
                             color: .green,
                             destination: WorkshopLiveAnalysisView()
                         )
+                        WorkshopMenuCard(
+                            kicker: "LESSONS",
+                            title: "Bot lessons",
+                            subtitle: "Read Maia's saved post-game drills and highest grade from every bot match.",
+                            systemImage: "books.vertical",
+                            color: .purple,
+                            destination: WorkshopChessLessonListView()
+                        )
                     }
 
                     WorkshopSectionHeader(
@@ -25366,6 +25374,122 @@ struct WorkshopRatingEvent: Codable, Identifiable, Hashable, Sendable {
     let result: String
 }
 
+struct ChessMoveReview: Codable, Identifiable, Hashable, Sendable {
+    let id: String
+    let ply: Int
+    let san: String
+    let title: String
+    let icon: String
+    let tag: String
+    let loss: Int
+    let bestMove: String
+    let source: String
+}
+
+struct WorkshopChessLesson: Codable, Identifiable, Hashable, Sendable {
+    let id: String
+    let date: Date
+    let opponent: String
+    let result: String
+    let verdict: String
+    let bestGrade: String
+    let bestIcon: String
+    let focusTitle: String
+    let focusDetail: String
+    let stockfishStyle: String
+    let drill: String
+    let reviews: [ChessMoveReview]
+}
+
+enum ChessLessonBuilder {
+    static func build(
+        result: String,
+        botName: String,
+        reviews: [ChessMoveReview]
+    ) -> WorkshopChessLesson {
+        let fallback = ChessMoveReview(
+            id: "none",
+            ply: 0,
+            san: "—",
+            title: "None",
+            icon: "questionmark.circle",
+            tag: "No moves",
+            loss: 0,
+            bestMove: "",
+            source: "heuristic"
+        )
+        let best = reviews.max { rank($0.title) < rank($1.title) } ?? fallback
+        let worst = reviews.max { $0.loss < $1.loss } ?? fallback
+        let outcome = result.lowercased()
+
+        let verdict: String
+        if outcome.contains("win") {
+            verdict = "You won against \(botName). Your highest grade was \(best.title). I am sending the game to the offline checker so the lesson targets the move that nearly slipped."
+        } else if outcome.contains("loss") || outcome.contains("resign") {
+            verdict = "You lost to \(botName). Your highest grade was \(best.title). The helpful part is not the result; it is the decision we can repair before the next game."
+        } else {
+            verdict = "You drew \(botName). Your highest grade was \(best.title). Let's turn the close positions into a repeatable plan."
+        }
+
+        let focusTitle: String
+        let focusDetail: String
+        switch worst.title {
+        case "Blunder", "Mistake", "Inaccuracy":
+            focusTitle = "Final safety scan"
+            focusDetail = "Your worst move was \(worst.san) (\(worst.title), \(worst.loss) cp). Before committing, scan checks, captures, threats, and loose pieces in that order."
+        case "Book":
+            focusTitle = "Turn book moves into a plan"
+            focusDetail = "You stayed in book. After the known line, choose a plan: improve the worst piece, open a file, or challenge the center."
+        case "Brilliant", "Best", "Great":
+            focusTitle = "Repeat your best shape"
+            focusDetail = "Your worst move was still \(worst.title). Keep developing with purpose, keep the king safe, and avoid moving the same piece twice."
+        default:
+            focusTitle = "Build one simple habit"
+            focusDetail = "Play a few graded games, then review the move with the largest loss. One habit per game is enough."
+        }
+
+        let checked: String
+        if worst.bestMove.isEmpty {
+            checked = "Stockfish-style vault check: no exact line for \(worst.san). Replay the position and name the threat before choosing again."
+        } else {
+            checked = "Stockfish-style vault check: \(worst.san) lost \(worst.loss) cp; the stored best move was \(worst.bestMove). No engine binary is bundled."
+        }
+
+        let drill: String
+        if worst.bestMove.isEmpty {
+            drill = "Drill: replay the game, stop before \(worst.san), and write down checks, captures, threats, and loose pieces."
+        } else {
+            drill = "Drill: set up the position before \(worst.san), find \(worst.bestMove) yourself, then replay the game from there."
+        }
+
+        return WorkshopChessLesson(
+            id: UUID().uuidString,
+            date: Date(),
+            opponent: botName,
+            result: result,
+            verdict: verdict,
+            bestGrade: best.title,
+            bestIcon: best.icon,
+            focusTitle: focusTitle,
+            focusDetail: focusDetail,
+            stockfishStyle: checked,
+            drill: drill,
+            reviews: Array(reviews.suffix(5))
+        )
+    }
+
+    private static func rank(_ title: String) -> Int {
+        switch title {
+        case "Brilliant": return 6
+        case "Best": return 5
+        case "Great": return 4
+        case "Book": return 3
+        case "Inaccuracy": return 2
+        case "Mistake": return 1
+        default: return 0
+        }
+    }
+}
 
 enum ChessBotStyle: String, Sendable {
     case human
@@ -25810,6 +25934,9 @@ struct WorkshopLiveAnalysisView: View {
     @State private var resultTag = "*"
     @State private var matchRecorded = false
     @State private var recordedEventID: String?
+    @State private var reviews: [ChessMoveReview] = []
+    @State private var lesson: WorkshopChessLesson?
+    @State private var lessonID: String?
     @State private var events: [WorkshopRatingEvent] = WorkshopStore.load("workshopRatingEvents", [WorkshopRatingEvent]())
 
     private var elo: Int { analysisELO > 0 ? analysisELO : store.state.elo }
@@ -25877,6 +26004,9 @@ struct WorkshopLiveAnalysisView: View {
                                 cancelBotMove()
                                 matchRecorded = false
                                 recordedEventID = nil
+                                reviews.removeAll()
+                                lesson = nil
+                                lessonID = nil
                                 matchResult = ""
                                 resultTag = "*"
                                 status = "Bot match off. Tap a move to grade it."
@@ -25952,6 +26082,95 @@ struct WorkshopLiveAnalysisView: View {
                         }
                     }
                 }
+
+                if let lesson {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "book.fill")
+                                .font(.title2)
+                                .foregroundColor(.purple)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Maia lesson")
+                                    .font(.headline)
+                                Text("\(lesson.result) vs \(lesson.opponent)")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            HStack(spacing: 4) {
+                                Image(systemName: lesson.bestIcon)
+                                Text(lesson.bestGrade)
+                                    .font(.caption2.weight(.bold))
+                            }
+                            .foregroundColor(.purple)
+                        }
+
+                        Text(lesson.verdict)
+                            .font(.caption)
+                            .foregroundColor(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(lesson.focusTitle.uppercased())
+                                .font(.caption2.weight(.bold))
+                                .kerning(1.1)
+                                .foregroundColor(RahhStyle.accent)
+                            Text(lesson.focusDetail)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("STOCKFISH-STYLE CHECK")
+                                .font(.caption2.weight(.bold))
+                                .kerning(1.1)
+                                .foregroundColor(RahhStyle.accent)
+                            Text(lesson.stockfishStyle)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("YOUR DRILL")
+                                .font(.caption2.weight(.bold))
+                                .kerning(1.1)
+                                .foregroundColor(RahhStyle.accent)
+                            Text(lesson.drill)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        ForEach(lesson.reviews) { review in
+                            HStack(spacing: 6) {
+                                Image(systemName: review.icon)
+                                Text("\(review.san) · \(review.title) · \(review.tag)")
+                                    .lineLimit(2)
+                                Spacer()
+                                if !review.bestMove.isEmpty {
+                                    Text("best \(review.bestMove)")
+                                        .font(.caption2.monospaced())
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                            .font(.caption2)
+                            .padding(8)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemBackground)))
+                        }
+
+                        NavigationLink {
+                            WorkshopChessLessonListView()
+                        } label: {
+                            Label("Open all bot lessons", systemImage: "books.vertical")
+                                .font(.caption.weight(.semibold))
+                        }
+                    }
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                }
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color(.tertiarySystemBackground)))
 
@@ -25982,6 +26201,30 @@ struct WorkshopLiveAnalysisView: View {
                             .font(.caption2.monospaced())
                             .foregroundColor(.secondary)
                             .lineLimit(3)
+                    }
+
+                    if !reviews.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("MOVE GRADES")
+                                .font(.caption2.weight(.bold))
+                                .kerning(1.1)
+                                .foregroundColor(RahhStyle.accent)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(reviews) { review in
+                                        HStack(spacing: 4) {
+                                            Image(systemName: review.icon)
+                                            Text("\(review.san) · \(review.title)")
+                                                .lineLimit(1)
+                                        }
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 5)
+                                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemBackground)))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 .padding(12)
@@ -26072,6 +26315,20 @@ struct WorkshopLiveAnalysisView: View {
         }
     }
 
+    private func recordReview(san: String, grade: ChessMoveGrade, bestMove: String, ply: Int) {
+        reviews.append(ChessMoveReview(
+            id: UUID().uuidString,
+            ply: ply + 1,
+            san: san,
+            title: grade.title,
+            icon: grade.icon,
+            tag: grade.tag,
+            loss: grade.loss,
+            bestMove: bestMove,
+            source: grade.source
+        ))
+    }
+
     private func analyze(move: ChessMove, san: String) {
         guard !matchEnded else {
             status = matchRecorded ? matchResult : position.status
@@ -26102,6 +26359,7 @@ struct WorkshopLiveAnalysisView: View {
             )
             result = nil
             grade = graded
+            recordReview(san: san, grade: graded, bestMove: "", ply: ply)
             status = "\(san): \(graded.title) from local heuristic. No exact vault line for that position yet."
             afterUserMove()
             return
@@ -26109,6 +26367,7 @@ struct WorkshopLiveAnalysisView: View {
         result = found
         let graded = ChessVaultGrader.grade(record: found, before: beforePosition, after: next, move: move, elo: elo)
         grade = graded
+        recordReview(san: san, grade: graded, bestMove: found.bestMove, ply: ply)
         status = "\(san): \(graded.title). Vault best was \(found.bestMove)."
         afterUserMove()
     }
@@ -26172,6 +26431,9 @@ struct WorkshopLiveAnalysisView: View {
         resultTag = "*"
         matchRecorded = false
         recordedEventID = nil
+        reviews.removeAll()
+        lesson = nil
+        lessonID = nil
         status = botEnabled
             ? "New game vs \(bot.name) (\(bot.elo)). You play \(userColor.title)."
             : "Board reset. Tap a move to grade it."
@@ -26185,9 +26447,11 @@ struct WorkshopLiveAnalysisView: View {
             status = "No moves to undo."
             return
         }
+        removeLessonIfNeeded()
         revertRecordedResultIfNeeded()
         history.removeLast(removeCount)
         positions.removeLast(min(removeCount, max(0, positions.count - 1)))
+        reviews.removeLast(min(removeCount, reviews.count))
         position = positions.last ?? ChessPosition.start()
         fen = position.fen
         lastMove = history.last ?? ""
@@ -26199,6 +26463,8 @@ struct WorkshopLiveAnalysisView: View {
         resultTag = "*"
         matchRecorded = false
         recordedEventID = nil
+        lesson = nil
+        lessonID = nil
         status = "Removed \(removeCount) move\(removeCount == 1 ? "" : "s"). \(position.status)"
         if botEnabled && userColor == .black && position.turn != userColor { scheduleBotMove() }
     }
@@ -26258,7 +26524,28 @@ struct WorkshopLiveAnalysisView: View {
         WorkshopStore.save(events, "workshopRatingEvents")
 
         matchResult = "\(label) vs \(bot.name) (\(bot.elo)): \(before) → \(after)"
-        status = matchResult
+        makeLesson(label: label)
+        status = "\(matchResult) · Maia made a lesson: \(lesson?.focusTitle ?? "Review your moves")."
+    }
+
+    private func makeLesson(label: String) {
+        let built = ChessLessonBuilder.build(result: label, botName: bot.name, reviews: reviews)
+        lesson = built
+        lessonID = built.id
+        botSay = built.verdict
+
+        var lessons = WorkshopStore.load("workshopChessLessons", [WorkshopChessLesson]())
+        lessons.insert(built, at: 0)
+        WorkshopStore.save(Array(lessons.prefix(20)), "workshopChessLessons")
+    }
+
+    private func removeLessonIfNeeded() {
+        guard let lessonID else { return }
+        var lessons = WorkshopStore.load("workshopChessLessons", [WorkshopChessLesson]())
+        lessons.removeAll { $0.id == lessonID }
+        WorkshopStore.save(lessons, "workshopChessLessons")
+        lesson = nil
+        self.lessonID = nil
     }
 
     private func copyPGN() {
@@ -26307,6 +26594,9 @@ struct WorkshopLiveAnalysisView: View {
         history.removeAll()
         lastMove = ""
         grade = nil
+        reviews.removeAll()
+        lesson = nil
+        lessonID = nil
         result = ChessVault.analyze(fen: parsed.fen, elo: elo)
         matchResult = ""
         resultTag = "*"
@@ -26332,6 +26622,9 @@ struct WorkshopLiveAnalysisView: View {
         grade = nil
         history.removeAll()
         lastMove = ""
+        reviews.removeAll()
+        lesson = nil
+        lessonID = nil
         botMove = ""
         botSay = ""
         matchResult = ""
@@ -26342,6 +26635,102 @@ struct WorkshopLiveAnalysisView: View {
         if botEnabled && position.turn != userColor { scheduleBotMove() }
     }
 }
+
+struct WorkshopChessLessonListView: View {
+    @State private var lessons: [WorkshopChessLesson] = WorkshopStore.load("workshopChessLessons", [WorkshopChessLesson]())
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                WorkshopSectionHeader(
+                    kicker: "MAIA / LESSONS",
+                    title: "Bot lessons",
+                    detail: "Post-game notes from Live Analysis. The check is a local Stockfish-style vault read; no engine binary is bundled."
+                )
+
+                if lessons.isEmpty {
+                    Text("Play and finish a bot game in Live Analysis. Maia will save a lesson here with your highest grade and one drill.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                } else {
+                    ForEach(lessons) { lesson in
+                        VStack(alignment: .leading, spacing: 9) {
+                            HStack(spacing: 8) {
+                                Image(systemName: lesson.bestIcon)
+                                    .font(.title3)
+                                    .foregroundColor(.purple)
+                                    .frame(width: 24)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(lesson.result) vs \(lesson.opponent)")
+                                        .font(.headline)
+                                    Text(lesson.date, style: .date)
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                Text(lesson.bestGrade)
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(.purple)
+                            }
+
+                            Text(lesson.verdict)
+                                .font(.caption)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            WorkshopDetailRow(label: "Focus", value: lesson.focusTitle)
+                            Text(lesson.focusDetail)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            Text(lesson.stockfishStyle)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            Text(lesson.drill)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            ForEach(lesson.reviews) { review in
+                                HStack(spacing: 6) {
+                                    Image(systemName: review.icon)
+                                    Text("\(review.san) · \(review.title)")
+                                    Spacer()
+                                    if !review.bestMove.isEmpty {
+                                        Text("best \(review.bestMove)")
+                                            .font(.caption2.monospaced())
+                                            .foregroundColor(.secondary)
+                                    }
+                                }
+                                .font(.caption2)
+                            }
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                    }
+
+                    Button("Clear all lessons") {
+                        lessons.removeAll()
+                        WorkshopStore.save(lessons, "workshopChessLessons")
+                    }
+                    .font(.caption)
+                    .foregroundColor(.red)
+                }
+            }
+            .padding(16)
+        }
+        .navigationTitle("Bot lessons")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            lessons = WorkshopStore.load("workshopChessLessons", [WorkshopChessLesson]())
+        }
+    }
+}
+
 struct WorkshopRatingLabView: View {
     @StateObject private var store = ChessSaveStore()
     @State private var opponent = "1600"
