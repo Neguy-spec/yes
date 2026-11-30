@@ -61,3 +61,36 @@ jobs:
             echo "- Artifact: ${{ steps.upload.outputs.artifact-url }}"
             echo "- Retention: ${RETENTION_DAYS} days"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  devspace-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: build dev space zip
+        run: |
+          set -euo pipefail
+          bash scripts/create-devspace-zip.sh
+          test -f ultimate-devspace.zip
+          unzip -t ultimate-devspace.zip >/dev/null
+          ls -lh ultimate-devspace.zip
+
+      - name: upload zip artifact
+        id: upload-zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultimate-devspace-${{ env.TAG }}
+          path: ultimate-devspace.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+      - name: summarize zip
+        run: |
+          {
+            echo "### Dev space zip mirrored to Actions artifacts"
+            echo ""
+            echo "- Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+            echo "- Zip artifact: ${{ steps.upload-zip.outputs.artifact-url }}"
+            echo "- Retention: ${RETENTION_DAYS} days"
+          } >> "$GITHUB_STEP_SUMMARY"
