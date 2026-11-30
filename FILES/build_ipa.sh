@@ -425,6 +425,7 @@ verify_ipa() {
   listing="$scratch/listing.txt"
   unzip -l "$ipa" > "$listing" || die "could not list IPA: $ipa"
   grep -Fq "Payload/$app.app/$app" "$listing" || die "missing executable in $ipa"
+  grep -Fq "Payload/$app.app/Maia2Rapid.mlmodelc/" "$listing" || die "missing bundled Maia model in $ipa"
   if icon="$(plutil -extract CFBundleIconFile raw -o - "$scratch/Info.plist" 2>/dev/null)" && [ -n "$icon" ]; then
     grep -Fq "Payload/$app.app/$icon" "$listing" || die "missing app icon: $icon"
   fi
@@ -588,6 +589,8 @@ PY
     cp -R "$SCRIPT_DIR/Resources/." "$app_dir/"
     ok "Bundled Resources/"
   fi
+
+  compile_maia_model "$app_dir"
 
   if [ "$SIGN" -eq 1 ] || [ -n "${CODE_SIGN_IDENTITY:-}" ]; then
     [ -n "${CODE_SIGN_IDENTITY:-}" ] || die "CODE_SIGN_IDENTITY required when signing"
