@@ -247,12 +247,12 @@ function Start-Elevated {
     if ($NoPause) { $arguments += "-NoPause" }
     Write-Step "Requesting administrator rights for driver installation."
     try {
-        Start-Process -FilePath "powershell.exe" -Verb RunAs -Wait -ArgumentList $arguments
+        $process = Start-Process -FilePath "powershell.exe" -Verb RunAs -Wait -PassThru -ArgumentList $arguments
+        exit $process.ExitCode
     } catch {
         Write-Warn "Elevation was cancelled. Driver installation needs administrator rights."
         exit 1
     }
-    exit $LASTEXITCODE
 }
 
 try {

@@ -214,8 +214,10 @@ setup_macos() {
     if [ "$(device_count)" -gt 0 ]; then
       return 0
     fi
-    [ "$(print_tool_status >/dev/null 2>&1; echo $?)" -eq 0 ]
-    return $?
+    if print_tool_status >/dev/null 2>&1; then
+      return 0
+    fi
+    return 1
   fi
 
   install_homebrew || warn "Continuing without Homebrew; Apple tools may already be present."
@@ -307,8 +309,10 @@ setup_linux() {
     if [ "$(device_count)" -gt 0 ]; then
       return 0
     fi
-    print_tool_status >/dev/null 2>&1
-    return $?
+    if print_tool_status >/dev/null 2>&1; then
+      return 0
+    fi
+    return 1
   fi
 
   setup_linux_packages || warn "Package installation was incomplete."
