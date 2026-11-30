@@ -19750,6 +19750,8 @@ extension ChessLabData {
 
 struct ChessBoardView: View {
     let position: ChessPosition
+    var interactiveColor: ChessColor? = nil
+    var isEnabled: Bool = true
     let onMove: (ChessMove, String) -> Void
 
     @State private var selected: ChessSquare? = nil
@@ -19863,7 +19865,7 @@ struct ChessBoardView: View {
     }
 
     private func tap(_ square: ChessSquare) {
-        if promotionFrom != nil { return }
+        guard isEnabled, promotionFrom == nil else { return }
 
         if let from = selected {
             if from == square {
@@ -19883,7 +19885,9 @@ struct ChessBoardView: View {
             }
         }
 
-        if let piece = position.pieces[square], piece.color == position.turn {
+        if let piece = position.pieces[square],
+           piece.color == position.turn,
+           interactiveColor == nil || piece.color == interactiveColor {
             selected = square
         } else {
             selected = nil
@@ -25357,6 +25361,231 @@ struct WorkshopRatingEvent: Codable, Identifiable, Hashable, Sendable {
     let result: String
 }
 
+
+enum ChessBotStyle: String, Sendable {
+    case human
+    case engine
+
+    var title: String {
+        switch self {
+        case .human: return "Human"
+        case .engine: return "Engine"
+        }
+    }
+}
+
+struct PlayableChessBot: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let elo: Int
+    let style: ChessBotStyle
+    let icon: String
+    let note: String
+}
+
+enum ChessBotRoster {
+    static let all: [PlayableChessBot] = [
+        PlayableChessBot(
+            id: "maia-800",
+            name: "Maia 800",
+            elo: 800,
+            style: .human,
+            icon: "person.crop.circle",
+            note: "Loose human moves. Good for building confidence and pattern spotting."
+        ),
+        PlayableChessBot(
+            id: "maia-1200",
+            name: "Maia 1200",
+            elo: 1200,
+            style: .human,
+            icon: "person.crop.circle",
+            note: "Club-level human choices, including ordinary mistakes."
+        ),
+        PlayableChessBot(
+            id: "maia-1600",
+            name: "Maia 1600",
+            elo: 1600,
+            style: .human,
+            icon: "person.crop.circle",
+            note: "A steady human opponent that punishes simple drops."
+        ),
+        PlayableChessBot(
+            id: "maia-2000",
+            name: "Maia 2000",
+            elo: 2000,
+            style: .human,
+            icon: "person.crop.circle",
+            note: "Strong human pattern play with fewer free moves."
+        ),
+        PlayableChessBot(
+            id: "engine-1400",
+            name: "Engine 1400",
+            elo: 1400,
+            style: .engine,
+            icon: "cpu",
+            note: "Objective and tactical. Punishes tactical oversights immediately."
+        ),
+        PlayableChessBot(
+            id: "engine-2200",
+            name: "Engine 2200",
+            elo: 2200,
+            style: .engine,
+            icon: "cpu",
+            note: "Sharp local pattern engine. Expect a hard game from move one."
+        )
+    ]
+
+    static func bot(_ id: String) -> PlayableChessBot {
+        all.first(where: { $0.id == id }) ?? all[1]
+    }
+
+    static func nearestRating(_ elo: Int) -> PlayableChessBot {
+        all.min { abs($0.elo - elo) < abs($1.elo - elo) } ?? all[1]
+    }
+}
+
+enum ChessBotEngine {
+    struct Choice {
+        let move: ChessMove
+        let san: String
+        let score: Int
+        let source: String
+    }
+
+    static func move(for position: ChessPosition, bot: PlayableChessBot) -> Choice? {
+        let legal = position.legalMoves(for: position.turn)
+        guard !legal.isEmpty else { return nil }
+
+        if usesVault(bot),
+           let record = ChessVault.analyze(fen: position.fen, elo: bot.elo) {
+            let preferred = bot.style == .human ? record.playedMove : record.bestMove
+            let vaultMove = legal.first(where: { uci($0) == preferred })
+                ?? legal.first(where: { uci($0) == record.bestMove })
+            if let vaultMove {
+                let source = uci(vaultMove) == record.playedMove && bot.style == .human
+                    ? "vault human"
+                    : "vault best"
+                return Choice(move: vaultMove, san: position.san(for: vaultMove), score: 1000, source: source)
+            }
+        }
+
+        let scored = legal.map { move -> (move: ChessMove, score: Int) in
+            (move, score(position, move, bot: bot))
+        }.sorted { $0.score > $1.score }
+
+        let picked = pick(scored, bot: bot)
+        let bestScore = scored.first?.score ?? picked.score
+        let source = picked.score < bestScore - 120
+            ? "human slip"
+            : (bot.style == .engine ? "engine pattern" : "human pattern")
+        return Choice(move: picked.move, san: position.san(for: picked.move), score: picked.score, source: source)
+    }
+
+    static func uci(_ move: ChessMove) -> String {
+        let promotion: String
+        if let promoted = move.promotion {
+            switch promoted {
+            case .queen: promotion = "q"
+            case .rook: promotion = "r"
+            case .bishop: promotion = "b"
+            case .knight: promotion = "n"
+            case .pawn, .king: promotion = ""
+            }
+        } else {
+            promotion = ""
+        }
+        return move.from.notation + move.to.notation + promotion
+    }
+
+    private static func usesVault(_ bot: PlayableChessBot) -> Bool {
+        if bot.style == .engine { return true }
+        let chance = min(0.82, max(0.08, (Double(bot.elo) - 600) / 2400))
+        return Double.random(in: 0...1) < chance
+    }
+
+    private static func pick(
+        _ scored: [(move: ChessMove, score: Int)],
+        bot: PlayableChessBot
+    ) -> (move: ChessMove, score: Int) {
+        guard !scored.isEmpty else { fatalError("empty legal move list") }
+        let strength = min(1, max(0, (Double(bot.elo) - 600) / 2000))
+        let slipChance = bot.style == .engine
+            ? max(0.02, 0.18 - strength * 0.16)
+            : max(0.08, 0.34 - strength * 0.22)
+
+        if Double.random(in: 0...1) < slipChance {
+            let fraction = bot.style == .engine ? 0.45 : 0.65
+            let poolSize = max(1, Int(Double(scored.count) * fraction))
+            return Array(scored.suffix(poolSize)).randomElement() ?? scored[0]
+        }
+
+        let top = bot.style == .engine
+            ? max(1, 3 - Int(strength * 2))
+            : max(1, 5 - Int(strength * 3))
+        return Array(scored.prefix(top)).randomElement() ?? scored[0]
+    }
+
+    private static func score(_ position: ChessPosition, _ move: ChessMove, bot: PlayableChessBot) -> Int {
+        let mover = position.turn
+        let sign = mover == .white ? 1 : -1
+        let beforeMobility = ChessHeuristic.mobility(position, for: mover)
+        var after = position
+        after.apply(move)
+
+        var value = ChessHeuristic.material(after) * 10 * sign
+        value += (ChessHeuristic.mobility(after, for: mover) - beforeMobility) * 4
+        value += centerScore(after, mover) * 7
+        value += developmentBonus(position, move, mover)
+        value -= hangingPenalty(after, move, mover)
+        if after.inCheck(mover.opposite) { value += 24 }
+        if move.isCastle { value += 30 }
+        if let promotion = move.promotion {
+            value += promotion == .queen ? 180 : 70
+        }
+
+        let noise = bot.style == .engine ? 6 : max(8, 22 - bot.elo / 100)
+        return value + Int.random(in: -noise...noise)
+    }
+
+    private static func centerScore(_ position: ChessPosition, _ color: ChessColor) -> Int {
+        let squares = [
+            ChessSquare(file: 3, rank: 3), ChessSquare(file: 4, rank: 3),
+            ChessSquare(file: 3, rank: 4), ChessSquare(file: 4, rank: 4)
+        ]
+        var total = 0
+        for square in squares {
+            if let piece = position.pieces[square], piece.color == color { total += 1 }
+        }
+        return total
+    }
+
+    private static func developmentBonus(_ before: ChessPosition, _ move: ChessMove, _ color: ChessColor) -> Int {
+        guard let piece = before.piece(at: move.from),
+              piece.kind != .pawn, piece.kind != .king,
+              move.from.rank == color.homeRank,
+              move.to.rank != color.homeRank else { return 0 }
+        return 18
+    }
+
+    private static func hangingPenalty(_ position: ChessPosition, _ move: ChessMove, _ mover: ChessColor) -> Int {
+        guard let moved = position.pieces[move.to] else { return 0 }
+        let capturedByOpponent = position.legalMoves(for: mover.opposite).contains { $0.to == move.to }
+        guard capturedByOpponent else { return 0 }
+        return pieceValue(moved.kind) / 20
+    }
+
+    private static func pieceValue(_ kind: ChessKind) -> Int {
+        switch kind {
+        case .pawn: return 100
+        case .knight: return 320
+        case .bishop: return 330
+        case .rook: return 500
+        case .queen: return 900
+        case .king: return 0
+        }
+    }
+}
+
 struct ChessMoveGrade: Identifiable {
     let id = UUID()
     let title: String
@@ -25453,15 +25682,65 @@ enum ChessVaultGrader {
 struct WorkshopLiveAnalysisView: View {
     @StateObject private var store = ChessSaveStore()
     @AppStorage("workshopAnalysisELO") private var analysisELO = 0
+    @AppStorage("workshopLiveBotEnabled") private var botEnabled = true
+    @AppStorage("workshopLiveBot") private var botID = "maia-1200"
+    @AppStorage("workshopLiveSide") private var userColorRaw = ChessColor.white.rawValue
     @State private var position = ChessPosition.start()
+    @State private var positions: [ChessPosition] = [ChessPosition.start()]
     @State private var fen = ChessPosition.start().fen
+    @State private var startingFEN = ChessPosition.start().fen
     @State private var result: ChessVaultRecord?
     @State private var grade: ChessMoveGrade?
     @State private var lastMove = ""
     @State private var status = "Tap a legal move on the board to grade it."
     @State private var history: [String] = []
+    @State private var botThinking = false
+    @State private var botMoveToken = 0
+    @State private var botMove = ""
+    @State private var matchResult = ""
+    @State private var resultTag = "*"
+    @State private var matchRecorded = false
+    @State private var recordedEventID: String?
+    @State private var events: [WorkshopRatingEvent] = WorkshopStore.load("workshopRatingEvents", [WorkshopRatingEvent]())
 
     private var elo: Int { analysisELO > 0 ? analysisELO : store.state.elo }
+    private var bot: PlayableChessBot { ChessBotRoster.bot(botID) }
+    private var userColor: ChessColor { ChessColor(rawValue: userColorRaw) ?? .white }
+    private var isTerminal: Bool { position.status == "Checkmate" || position.status == "Stalemate" }
+    private var matchEnded: Bool { isTerminal || matchRecorded }
+    private var isBotTurn: Bool { botEnabled && !matchEnded && position.turn != userColor }
+
+    private var pgnText: String {
+        var parts: [String] = []
+        for (offset, san) in history.enumerated() {
+            if offset % 2 == 0 {
+                parts.append("\(offset / 2 + 1). \(san)")
+            } else {
+                parts.append(san)
+            }
+        }
+        return parts.joined(separator: " ")
+    }
+
+    private var fullPGN: String {
+        guard !history.isEmpty else { return "" }
+        let white = userColor == .white ? "You" : bot.name
+        let black = userColor == .black ? "You" : bot.name
+        var header = [
+            "[Event \"Live bot match\"]",
+            "[White \"\(white)\"]",
+            "[Black \"\(black)\"]",
+            "[WhiteElo \"\(userColor == .white ? store.state.elo : bot.elo)\"]",
+            "[BlackElo \"\(userColor == .black ? store.state.elo : bot.elo)\"]"
+        ]
+        if startingFEN != ChessPosition.start().fen {
+            header.append("[SetUp \"1\"]")
+            header.append("[FEN \"\(startingFEN)\"]")
+        }
+        header.append("[Result \"\(resultTag)\"]")
+        let headerText = header.joined(separator: "\n")
+        return "\(headerText)\n\n\(pgnText) \(resultTag)".trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var body: some View {
         ScrollView {
@@ -25469,31 +25748,116 @@ struct WorkshopLiveAnalysisView: View {
                 WorkshopSectionHeader(
                     kicker: "ANALYSIS / LIVE",
                     title: "Move grades",
-                    detail: "Legal moves are checked against the offline vault at your ELO."
+                    detail: "Play a rated bot or free-move a line. Every user move is graded against the offline vault."
                 )
 
                 HStack(spacing: 8) {
                     WorkshopStatBadge(value: ChessVault.formatter.string(fromByteCount: ChessVault.totalBytes()), label: "vault")
                     WorkshopStatBadge(value: "\(ChessVault.recordCount())", label: "positions")
                     WorkshopStatBadge(value: "\(elo)", label: analysisELO > 0 ? "pgn elo" : "your elo")
+                    WorkshopStatBadge(value: botEnabled ? "\(bot.elo)" : "free", label: "bot")
                 }
+
+                VStack(alignment: .leading, spacing: 9) {
+                    Toggle("Play a bot", isOn: $botEnabled)
+                        .font(.caption.weight(.semibold))
+                        .onChange(of: botEnabled) { enabled in
+                            if enabled {
+                                startGame()
+                            } else {
+                                cancelBotMove()
+                                matchRecorded = false
+                                recordedEventID = nil
+                                matchResult = ""
+                                resultTag = "*"
+                                status = "Bot match off. Tap a move to grade it."
+                            }
+                        }
+
+                    if botEnabled {
+                        Picker("Bot", selection: $botID) {
+                            ForEach(ChessBotRoster.all) { option in
+                                Text("\(option.name) · \(option.elo)").tag(option.id)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        .font(.caption)
+                        .onChange(of: botID) { _ in startGame() }
+
+                        Picker("You play", selection: $userColorRaw) {
+                            Text("White").tag(ChessColor.white.rawValue)
+                            Text("Black").tag(ChessColor.black.rawValue)
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: userColorRaw) { _ in startGame() }
+
+                        HStack {
+                            Label("\(bot.name) · \(bot.elo)", systemImage: bot.icon)
+                                .font(.caption.weight(.semibold))
+                            Spacer()
+                            Text(bot.style.title)
+                                .font(.caption2.weight(.bold))
+                                .foregroundColor(.secondary)
+                        }
+                        Text(bot.note)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+
+                        HStack(spacing: 8) {
+                            Button("New game") { startGame() }
+                            Button("Undo") { undoTurn() }
+                            Button("Resign") { resign() }
+                        }
+                        .font(.caption)
+
+                        HStack(spacing: 8) {
+                            Button("Copy PGN") { copyPGN() }
+                            Button("Save PGN") { saveMatchPGN() }
+                        }
+                        .font(.caption)
+
+                        if !botMove.isEmpty {
+                            Text("Bot: \(botMove)")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                        if !matchResult.isEmpty {
+                            Text(matchResult)
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(RahhStyle.mint)
+                        }
+                    }
+                }
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.tertiarySystemBackground)))
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("BOARD")
                         .font(.caption2.weight(.bold))
                         .kerning(1.2)
                         .foregroundColor(RahhStyle.accent)
-                    ChessBoardView(position: position) { move, san in
-                        analyze(move: move, san: san)
-                    }
+                    ChessBoardView(
+                        position: position,
+                        interactiveColor: botEnabled ? userColor : nil,
+                        isEnabled: !botThinking && !isBotTurn && !matchEnded,
+                        onMove: { move, san in
+                            analyze(move: move, san: san)
+                        }
+                    )
                     .frame(maxWidth: 420)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                    if !history.isEmpty {
-                        Text(history.suffix(8).joined(separator: " "))
+                    if botThinking {
+                        Text("\(bot.name) is thinking…")
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                            .lineLimit(2)
+                    }
+
+                    if !pgnText.isEmpty {
+                        Text(pgnText)
+                            .font(.caption2.monospaced())
+                            .foregroundColor(.secondary)
+                            .lineLimit(3)
                     }
                 }
                 .padding(12)
@@ -25530,7 +25894,7 @@ struct WorkshopLiveAnalysisView: View {
                         WorkshopDetailRow(label: "ELO band", value: "\(result.eloBand)", mono: true)
                         WorkshopDetailRow(label: "Depth", value: "\(result.depth) · ply \(result.ply)", mono: true)
 
-                        Text(" Grades compare your move with the vault best line. No Stockfish binary is bundled.")
+                        Text(" Grades compare your move with the vault best line. Bot moves use the same offline vault plus local pattern scoring; no Stockfish binary is bundled.")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -25547,7 +25911,7 @@ struct WorkshopLiveAnalysisView: View {
                     HStack(spacing: 8) {
                         Button("Load FEN") { loadFEN() }
                         Button("Sample") { loadSample() }
-                        Button("Reset") { reset() }
+                        Button("Reset") { startGame() }
                         if analysisELO > 0 {
                             Button("Clear PGN ELO") { analysisELO = 0 }
                         }
@@ -25566,68 +25930,267 @@ struct WorkshopLiveAnalysisView: View {
         }
         .navigationTitle("Live analysis")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            if botEnabled && history.isEmpty && userColor == .black { scheduleBotMove() }
+        }
     }
 
     private func analyze(move: ChessMove, san: String) {
+        guard !matchEnded else {
+            status = matchRecorded ? matchResult : position.status
+            return
+        }
+        guard !botThinking, !isBotTurn else { return }
+
         let beforePosition = position
         let before = position.fen
-        position.apply(move)
-        fen = position.fen
+        var next = beforePosition
+        next.apply(move)
+        position = next
+        positions.append(next)
+        fen = next.fen
         history.append(san)
         lastMove = san
 
         guard let found = ChessVault.analyze(fen: before, elo: elo) else {
-            let tag = ChessHeuristic.tag(before: beforePosition, after: position, mover: beforePosition.turn)
+            let tag = ChessHeuristic.tag(before: beforePosition, after: next, mover: beforePosition.turn)
             result = nil
             grade = nil
             status = "\(san): \(tag.title) from local heuristic. No exact vault line for that position yet."
+            afterUserMove()
             return
         }
         result = found
-        let graded = ChessVaultGrader.grade(record: found, before: beforePosition, after: position, move: move, elo: elo)
+        let graded = ChessVaultGrader.grade(record: found, before: beforePosition, after: next, move: move, elo: elo)
         grade = graded
         status = "\(san): \(graded.title). Vault best was \(found.bestMove)."
+        afterUserMove()
+    }
+
+    private func afterUserMove() {
+        recordMatchResultIfNeeded()
+        if !matchEnded { scheduleBotMove() }
+    }
+
+    private func scheduleBotMove() {
+        guard botEnabled, !matchEnded, position.turn != userColor, !botThinking else { return }
+        let token = botMoveToken + 1
+        botMoveToken = token
+        botThinking = true
+        let snapshot = position
+        let selectedBot = bot
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            guard token == self.botMoveToken else { return }
+            self.botThinking = false
+            self.playBotMove(from: snapshot, bot: selectedBot)
+        }
+    }
+
+    private func playBotMove(from snapshot: ChessPosition, bot selectedBot: PlayableChessBot) {
+        guard botEnabled else { return }
+        guard let choice = ChessBotEngine.move(for: snapshot, bot: selectedBot) else {
+            status = "\(selectedBot.name) has no legal move."
+            return
+        }
+        var next = snapshot
+        next.apply(choice.move)
+        position = next
+        positions.append(next)
+        fen = next.fen
+        history.append(choice.san)
+        botMove = "\(selectedBot.name): \(choice.san) · \(choice.source)"
+        status = "\(selectedBot.name) played \(choice.san) (\(choice.source)). \(next.status)"
+        recordMatchResultIfNeeded()
+        if !matchEnded && position.turn != userColor { scheduleBotMove() }
+    }
+
+    private func cancelBotMove() {
+        botMoveToken += 1
+        botThinking = false
+    }
+
+    private func startGame() {
+        cancelBotMove()
+        position = ChessPosition.start()
+        positions = [position]
+        fen = position.fen
+        startingFEN = position.fen
+        history.removeAll()
+        lastMove = ""
+        result = nil
+        grade = nil
+        botMove = ""
+        matchResult = ""
+        resultTag = "*"
+        matchRecorded = false
+        recordedEventID = nil
+        status = botEnabled
+            ? "New game vs \(bot.name) (\(bot.elo)). You play \(userColor.title)."
+            : "Board reset. Tap a move to grade it."
+        if botEnabled && userColor == .black { scheduleBotMove() }
+    }
+
+    private func undoTurn() {
+        cancelBotMove()
+        let removeCount = botEnabled && history.count >= 2 ? 2 : 1
+        guard history.count >= removeCount else {
+            status = "No moves to undo."
+            return
+        }
+        revertRecordedResultIfNeeded()
+        history.removeLast(removeCount)
+        positions.removeLast(min(removeCount, max(0, positions.count - 1)))
+        position = positions.last ?? ChessPosition.start()
+        fen = position.fen
+        lastMove = history.last ?? ""
+        result = nil
+        grade = nil
+        botMove = ""
+        matchResult = ""
+        resultTag = "*"
+        matchRecorded = false
+        recordedEventID = nil
+        status = "Removed \(removeCount) move\(removeCount == 1 ? "" : "s"). \(position.status)"
+        if botEnabled && userColor == .black && position.turn != userColor { scheduleBotMove() }
+    }
+
+    private func revertRecordedResultIfNeeded() {
+        guard matchRecorded, let eventID = recordedEventID else { return }
+        guard let event = events.first(where: { $0.id == eventID }) else { return }
+        store.state.elo = event.before
+        store.save()
+        events.removeAll { $0.id == eventID }
+        WorkshopStore.save(events, "workshopRatingEvents")
+    }
+
+    private func resign() {
+        guard botEnabled else {
+            status = "Turn on Play a bot to resign a match."
+            return
+        }
+        guard !matchRecorded else {
+            status = matchResult.isEmpty ? "That match already ended." : matchResult
+            return
+        }
+        recordResult(0, label: "Resigned", tag: userColor == .white ? "0-1" : "1-0")
+    }
+
+    private func recordMatchResultIfNeeded() {
+        guard botEnabled, !matchRecorded, isTerminal else { return }
+        if position.status == "Checkmate" {
+            let userWon = position.turn != userColor
+            recordResult(userWon ? 1 : 0, label: userWon ? "Win" : "Loss", tag: userWon ? "1-0" : "0-1")
+        } else {
+            recordResult(0.5, label: "Draw", tag: "1/2-1/2")
+        }
+    }
+
+    private func recordResult(_ score: Double, label: String, tag: String) {
+        guard !matchRecorded else { return }
+        matchRecorded = true
+        resultTag = tag
+        let before = store.state.elo
+        let after = ChessVaultRating.next(player: before, opponent: bot.elo, score: score)
+        store.state.elo = after
+        store.save()
+
+        let event = WorkshopRatingEvent(
+            id: UUID().uuidString,
+            date: Date(),
+            before: before,
+            after: after,
+            opponent: bot.elo,
+            score: score,
+            result: "\(label) vs \(bot.name)"
+        )
+        events.insert(event, at: 0)
+        recordedEventID = event.id
+        events = Array(events.prefix(20))
+        WorkshopStore.save(events, "workshopRatingEvents")
+
+        matchResult = "\(label) vs \(bot.name) (\(bot.elo)): \(before) → \(after)"
+        status = matchResult
+    }
+
+    private func copyPGN() {
+        guard !fullPGN.isEmpty else {
+            status = "No moves to copy yet."
+            return
+        }
+        UIPasteboard.general.string = fullPGN
+        status = "Bot game PGN copied."
+    }
+
+    private func saveMatchPGN() {
+        let pgn = fullPGN
+        guard !pgn.isEmpty else {
+            status = "No moves to save yet."
+            return
+        }
+        var games = WorkshopStore.load("workshopGames", [WorkshopGame]())
+        guard !games.contains(where: { $0.pgn == pgn }) else {
+            status = "That game is already in your journal."
+            return
+        }
+        games.insert(WorkshopGame(
+            id: UUID().uuidString,
+            date: Date(),
+            opponent: bot.name,
+            event: "Live bot · \(bot.style.title)",
+            result: resultTag,
+            pgn: pgn,
+            note: matchResult.isEmpty ? "Bot \(bot.name) (\(bot.elo))." : matchResult
+        ), at: 0)
+        WorkshopStore.save(games, "workshopGames")
+        status = "Bot game saved to your journal."
     }
 
     private func loadFEN() {
+        cancelBotMove()
         guard let parsed = ChessPosition.fromFEN(fen.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             status = "That FEN did not parse."
             return
         }
         position = parsed
+        positions = [parsed]
         fen = parsed.fen
+        startingFEN = parsed.fen
         history.removeAll()
         lastMove = ""
         grade = nil
         result = ChessVault.analyze(fen: parsed.fen, elo: elo)
+        matchResult = ""
+        resultTag = "*"
+        matchRecorded = false
+        recordedEventID = nil
+        botMove = ""
         status = result == nil ? "No exact vault line for this FEN. Play a move for a heuristic grade." : "Vault line loaded for \(ChessVault.band(for: elo)) ELO. Play a move to grade it."
+        if botEnabled && position.turn != userColor { scheduleBotMove() }
     }
 
     private func loadSample() {
+        cancelBotMove()
         guard let sample = ChessVault.sample(for: elo) else {
             status = "No vault samples found."
             return
         }
         fen = sample.fen
         position = ChessPosition.fromFEN(sample.fen) ?? ChessPosition.start()
+        positions = [position]
+        startingFEN = position.fen
         result = sample
         grade = nil
         history.removeAll()
         lastMove = ""
+        botMove = ""
+        matchResult = ""
+        resultTag = "*"
+        matchRecorded = false
+        recordedEventID = nil
         status = "Loaded a \(sample.eloBand) ELO position. Play a move to grade it against the vault."
-    }
-
-    private func reset() {
-        position = ChessPosition.start()
-        fen = position.fen
-        result = nil
-        grade = nil
-        lastMove = ""
-        history.removeAll()
-        status = "Board reset. Tap a move to grade it."
+        if botEnabled && position.turn != userColor { scheduleBotMove() }
     }
 }
-
 struct WorkshopRatingLabView: View {
     @StateObject private var store = ChessSaveStore()
     @State private var opponent = "1600"
