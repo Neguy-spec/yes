@@ -23358,6 +23358,46 @@ struct WorkshopSectionHeader: View {
     }
 }
 
+struct WorkshopMultilineField: View {
+    let title: String
+    @Binding var text: String
+    var monospaced = false
+    var lines = 4
+
+    private var editorFont: Font {
+        monospaced ? .system(.caption, design: .monospaced) : .caption
+    }
+
+    private var placeholderFont: Font {
+        monospaced ? .system(.body, design: .monospaced) : .body
+    }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            TextEditor(text: $text)
+                .font(editorFont)
+                .frame(minHeight: CGFloat(max(56, lines * 17)))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .background(Color(.secondarySystemBackground))
+                .cornerRadius(8)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color(.separator), lineWidth: 0.5)
+                )
+
+            if text.isEmpty {
+                Text(title)
+                    .font(placeholderFont)
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 12)
+                    .padding(.top, 10)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
 struct WorkshopMenuCard<Destination: View>: View {
     let kicker: String
     let title: String
@@ -24179,12 +24219,8 @@ struct WorkshopChessJournalView: View {
                         ForEach(results, id: \.self) { Text($0.capitalized).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    TextField("PGN", text: $pgn, axis: .vertical)
-                        .font(.caption.monospaced())
-                        .lineLimit(6)
-                    TextField("Lesson", text: $note, axis: .vertical)
-                        .font(.caption)
-                        .lineLimit(4)
+                    WorkshopMultilineField(title: "PGN", text: $pgn, monospaced: true, lines: 6)
+                    WorkshopMultilineField(title: "Lesson", text: $note, lines: 4)
                     Button("Save game") { save() }
                         .buttonStyle(.borderedProminent)
                         .disabled(opponent.isEmpty || pgn.isEmpty)
@@ -24313,10 +24349,7 @@ struct WorkshopPGNReaderView: View {
                     detail: "A quick text pass. It does not check legality; it just makes the PGN readable."
                 )
 
-                TextField("PGN", text: $pgn, axis: .vertical)
-                    .font(.caption.monospaced())
-                    .lineLimit(8)
-                    .textFieldStyle(.roundedBorder)
+                WorkshopMultilineField(title: "PGN", text: $pgn, monospaced: true, lines: 8)
 
                 HStack {
                     Button("Copy moves") {
@@ -24399,16 +24432,12 @@ struct WorkshopCubeSolveLogView: View {
                         ForEach(CubeMethod.allCases) { Text($0.title).tag($0.rawValue) }
                     }
                     .pickerStyle(.menu)
-                    TextField("Scramble", text: $scramble, axis: .vertical)
-                        .font(.caption.monospaced())
-                        .lineLimit(3)
+                    WorkshopMultilineField(title: "Scramble", text: $scramble, monospaced: true, lines: 3)
                     TextField("Seconds", text: $seconds)
                         .keyboardType(.decimalPad)
                         .font(.caption.monospaced())
                     TextField("Misses", text: $errors)
-                    TextField("Note", text: $note, axis: .vertical)
-                        .font(.caption)
-                        .lineLimit(3)
+                    WorkshopMultilineField(title: "Note", text: $note, lines: 3)
                     Button("Save solve") { save() }
                         .buttonStyle(.borderedProminent)
                         .disabled(Double(seconds) == nil)
@@ -24642,13 +24671,9 @@ struct WorkshopEngineRunListView: View {
                         ForEach(ChessEngineCatalog.assets) { Text($0.name).tag($0.id) }
                     }
                     .pickerStyle(.menu)
-                    TextField("Position or FEN", text: $position, axis: .vertical)
-                        .font(.caption.monospaced())
-                        .lineLimit(3)
+                    WorkshopMultilineField(title: "Position or FEN", text: $position, monospaced: true, lines: 3)
                     TextField("Verdict", text: $verdict)
-                    TextField("Note", text: $note, axis: .vertical)
-                        .font(.caption)
-                        .lineLimit(3)
+                    WorkshopMultilineField(title: "Note", text: $note, lines: 3)
                     Button("Save run") { save() }
                         .buttonStyle(.borderedProminent)
                         .disabled(verdict.isEmpty)
@@ -24824,9 +24849,7 @@ struct WorkshopScratchpadView: View {
 
                 VStack(alignment: .leading, spacing: 9) {
                     TextField("Title", text: $title)
-                    TextField("Note", text: $bodyText, axis: .vertical)
-                        .font(.caption)
-                        .lineLimit(6)
+                    WorkshopMultilineField(title: "Note", text: $bodyText, lines: 6)
                     Button("Save note") { save() }
                         .buttonStyle(.borderedProminent)
                         .disabled(title.isEmpty && bodyText.isEmpty)
