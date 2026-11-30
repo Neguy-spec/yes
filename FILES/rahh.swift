@@ -25968,7 +25968,8 @@ enum ChessLessonBuilder {
     static func build(
         result: String,
         botName: String,
-        reviews: [ChessMoveReview]
+        reviews: [ChessMoveReview],
+        maiaPick: String? = nil
     ) -> WorkshopChessLesson {
         let fallback = ChessMoveReview(
             id: "none",
@@ -26982,7 +26983,7 @@ struct WorkshopLiveAnalysisView: View {
                             WorkshopDetailRow(label: "Depth", value: "\(result.depth) · ply \(result.ply)", mono: true)
                         }
 
-                        Text("Every user move is regraded by local Stockfish, with the offline vault as a fallback. Brilliant, Best, Great, Book, Inaccuracy, Mistake, and Blunder stay visible even without an exact vault hit.")
+                        Text("Every user move is regraded by local Stockfish, with the offline vault as a fallback. Bundled Maia-2 shows the move a human at this ELO would likely choose. Brilliant, Best, Great, Book, Inaccuracy, Mistake, and Blunder stay visible even without an exact vault hit.")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
