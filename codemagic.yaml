@@ -68,6 +68,16 @@ workflows:
           echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("nightly/build-info.json"))["ipa"])')"
           (unzip -l "nightly/$IPA_NAME" | head -30) || true
+          test -f "nightly/cubething-sideloader.zip"
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("nightly/cubething-sideloader.zip") as archive:
+              names = archive.namelist()
+          for required in ("cubething-sideloader/Sideloader.cmd", "cubething-sideloader/app.py", "cubething-sideloader/web/index.html"):
+              if required not in names:
+                  raise SystemExit("sideloader zip is missing " + required)
+          print("sideloader zip verified:", len(names), "files")
+          PY
 
       - name: publish nightly release and manifest
         script: |
@@ -115,6 +125,7 @@ workflows:
             --asset "nightly/Sideload-Setup.cmd" \
             --asset "nightly/Sideload-Setup.ps1" \
             --asset "nightly/sideload-setup.sh" \
+            --asset "nightly/cubething-sideloader.zip" \
             --asset "nightly/SIDELOAD.md"
           python3 - nightly "$IPA_NAME" "$TAG" "$REPO" <<'PY'
           import json
@@ -168,6 +179,7 @@ workflows:
       - nightly/build-info.json
       - nightly/Sideload-Setup.*
       - nightly/sideload-setup.sh
+      - nightly/cubething-sideloader.zip
       - nightly/SIDELOAD.md
       - FILES/output/nightly/*
       - .build-fix/report.json
@@ -234,6 +246,16 @@ workflows:
           echo "Installed iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
           IPA_NAME="$(python3 -c 'import json; print(json.load(open("stable/build-info.json"))["ipa"])')"
           (unzip -l "stable/$IPA_NAME" | head -30) || true
+          test -f "stable/cubething-sideloader.zip"
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("stable/cubething-sideloader.zip") as archive:
+              names = archive.namelist()
+          for required in ("cubething-sideloader/Sideloader.cmd", "cubething-sideloader/app.py", "cubething-sideloader/web/index.html"):
+              if required not in names:
+                  raise SystemExit("sideloader zip is missing " + required)
+          print("sideloader zip verified:", len(names), "files")
+          PY
 
       - name: publish stable release and manifest
         script: |
@@ -281,6 +303,7 @@ workflows:
             --asset "stable/Sideload-Setup.cmd" \
             --asset "stable/Sideload-Setup.ps1" \
             --asset "stable/sideload-setup.sh" \
+            --asset "stable/cubething-sideloader.zip" \
             --asset "stable/SIDELOAD.md"
           python3 - stable "$IPA_NAME" "$TAG" "$REPO" <<'PY'
           import json
@@ -340,6 +363,7 @@ workflows:
       - stable/build-info.json
       - stable/Sideload-Setup.*
       - stable/sideload-setup.sh
+      - stable/cubething-sideloader.zip
       - stable/SIDELOAD.md
       - FILES/output/stable/*
       - .build-fix/report.json

@@ -37,6 +37,10 @@ cp "$ROOT/scripts/sideload-setup.sh" "$STAGE/scripts/sideload-setup.sh"
 cp "$ROOT/Sideload-Setup.cmd" "$STAGE/Sideload-Setup.cmd"
 cp "$ROOT/Sideload-Setup.ps1" "$STAGE/Sideload-Setup.ps1"
 cp "$ROOT/SIDELOAD.md" "$STAGE/SIDELOAD.md"
+cp -R "$ROOT/Sideloader" "$STAGE/Sideloader"
+find "$STAGE/Sideloader" -name __pycache__ -type d -prune -exec rm -rf {} +
+rm -rf "$STAGE/Sideloader/dist"
+bash "$STAGE/Sideloader/package.sh" "$STAGE" >/dev/null
 cp "$ROOT/Tools/make_app_icon.py" "$STAGE/Tools/make_app_icon.py"
 cp "$ROOT/Tools/ValidateAlgorithms.swift" "$STAGE/Tools/ValidateAlgorithms.swift"
 cp "$ROOT/Tools/alg_list.js" "$STAGE/Tools/alg_list.js"
@@ -77,7 +81,7 @@ let package = Package(
 SWIFT
 
 cat > "$STAGE/Makefile" <<'MAKE'
-.PHONY: help parse check build nightly stable verify clean safe-build fix extras sideload-check sideload
+.PHONY: help parse check build nightly stable verify clean safe-build fix extras sideload-check sideload sideloader sideloader-check
 
 help:
 	@echo "Dev space targets"
@@ -93,6 +97,8 @@ help:
 	@echo "  make extras   Regenerate algorithm data from Tools/alg_list.js"
 	@echo "  make sideload-check Check the Apple mobile device stack"
 	@echo "  make sideload Install and repair the sideload stack"
+	@echo "  make sideloader Build cubething-sideloader.zip"
+	@echo "  make sideloader-check Run the sideloader self-test"
 
 extras:
 	node Tools/generate-extras.js
@@ -130,6 +136,12 @@ sideload-check:
 
 sideload:
 	bash scripts/sideload-setup.sh
+
+sideloader:
+	bash Sideloader/package.sh
+
+sideloader-check:
+	cd Sideloader && python3 app.py --self-test
 MAKE
 
 cat > "$STAGE/README.md" <<'MD'
@@ -152,6 +164,8 @@ A self-contained starter for building a SwiftUI iOS app with CodeMagic, GitHub A
 - `scripts/safe-build.sh` + `scripts/fix-build.py` — repair obvious build failures and retry once
 - `scripts/sideload-setup.sh` — installs Apple mobile support and keeps repairing drivers until a device appears
 - `Sideload-Setup.cmd` + `Sideload-Setup.ps1` — double-click Windows installer for Apple Mobile Device Support, iTunes, Sideloadly, and USB drivers
+- `Sideloader/` — full desktop sideloading UI (`Sideloader.cmd` on Windows, `Sideloader.command` on macOS) with driver setup, device detection, IPA installs, and restart prompts
+- `cubething-sideloader.zip` — ready-to-run sideloader package built from `Sideloader/`
 - `SIDELOAD.md` — sideload setup and troubleshooting steps
 - `autocommit.sh` and `watch-autocommit.sh` — auto add/commit/push all changes
 
@@ -213,10 +227,10 @@ The builder produces two IPAs with separate bundle IDs so both install side by s
 | Stable | `stable/` | `com.neguyspec.cubethingapp` |
 
 Each build writes `build-info.json` and a `.sha256` checksum. It also copies
-`Sideload-Setup.cmd`, `Sideload-Setup.ps1`, `sideload-setup.sh`, and
-`SIDELOAD.md` next to the IPA. CodeMagic uploads the IPA and those helpers to a
-GitHub Release, then GitHub Actions verifies the checksum and mirrors the
-release assets into an Actions artifact.
+`Sideload-Setup.cmd`, `Sideload-Setup.ps1`, `sideload-setup.sh`,
+`cubething-sideloader.zip`, and `SIDELOAD.md` next to the IPA. CodeMagic uploads
+the IPA and those helpers to a GitHub Release, then GitHub Actions verifies the
+checksum and mirrors the release assets into an Actions artifact.
 
 ## Sideload setup
 
@@ -253,7 +267,7 @@ make fix
 - Nightly builds on commits to `main`; stable builds on `v*` tags
 MD
 
-chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/github-release.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/scripts/sideload-setup.sh" "$STAGE/Tools/make_app_icon.py"
+chmod +x "$STAGE/autocommit.sh" "$STAGE/watch-autocommit.sh" "$STAGE/FILES/build_ipa.sh" "$STAGE/scripts/github-release.sh" "$STAGE/scripts/install-swift.sh" "$STAGE/scripts/setup-devspace.sh" "$STAGE/scripts/safe-build.sh" "$STAGE/scripts/fix-build.py" "$STAGE/scripts/sideload-setup.sh" "$STAGE/Sideloader/sideloader.sh" "$STAGE/Sideloader/Sideloader.command" "$STAGE/Sideloader/package.sh" "$STAGE/Tools/make_app_icon.py"
 
 rm -f "$OUTPUT"
 (cd "$TMP_ROOT" && zip -qry "$OUTPUT" ultimate-devspace)

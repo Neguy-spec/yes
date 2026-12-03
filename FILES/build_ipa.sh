@@ -418,6 +418,13 @@ copy_sideload_helpers() {
     cp "$REPO_ROOT/scripts/sideload-setup.sh" "$out/sideload-setup.sh"
     chmod +x "$out/sideload-setup.sh" 2>/dev/null || true
   fi
+  if [ -f "$REPO_ROOT/Sideloader/package.sh" ]; then
+    if bash "$REPO_ROOT/Sideloader/package.sh" "$out" >/dev/null 2>&1; then
+      ok "Bundled $out/cubething-sideloader.zip"
+    else
+      warn "Could not package the bundled sideloader"
+    fi
+  fi
 }
 
 verify_ipa() {

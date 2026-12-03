@@ -3,17 +3,25 @@ name: validate sideload setup
 on:
   push:
     paths:
+      - Sideloader/**
       - Sideload-Setup.cmd
       - Sideload-Setup.ps1
       - SIDELOAD.md
       - scripts/sideload-setup.sh
+      - FILES/build_ipa.sh
+      - codemagic.yaml
+      - Makefile
       - .github/workflows/validate-sideload.yml
   pull_request:
     paths:
+      - Sideloader/**
       - Sideload-Setup.cmd
       - Sideload-Setup.ps1
       - SIDELOAD.md
       - scripts/sideload-setup.sh
+      - FILES/build_ipa.sh
+      - codemagic.yaml
+      - Makefile
       - .github/workflows/validate-sideload.yml
   workflow_dispatch:
 
@@ -21,10 +29,66 @@ permissions:
   contents: read
 
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: check shell syntax
+        run: |
+          bash -n scripts/sideload-setup.sh
+          bash -n Sideloader/sideloader.sh
+          bash -n Sideloader/package.sh
+
+      - name: compile sideloader
+        run: python -m py_compile Sideloader/app.py Sideloader/sideloader/core.py Sideloader/sideloader/device_probe.py
+
+      - name: run sideloader self-test
+        working-directory: Sideloader
+        run: python app.py --self-test
+
+      - name: check web assets
+        run: node --check Sideloader/web/app.js
+
+      - name: package sideloader
+        run: |
+          bash Sideloader/package.sh "$RUNNER_TEMP/sideloader-dist"
+          python - "$RUNNER_TEMP/sideloader-dist/cubething-sideloader.zip" <<'PY'
+          import sys
+          import zipfile
+          path = sys.argv[1]
+          with zipfile.ZipFile(path) as archive:
+              assert archive.testzip() is None
+              names = set(archive.namelist())
+          required = {
+              "cubething-sideloader/app.py",
+              "cubething-sideloader/Sideloader.cmd",
+              "cubething-sideloader/sideloader.sh",
+              "cubething-sideloader/web/index.html",
+              "cubething-sideloader/web/styles.css",
+              "cubething-sideloader/web/app.js",
+          }
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit("missing from package: " + ", ".join(missing))
+          print("package ok:", len(names), "entries")
+          PY
+
+      - name: report sideload status
+        run: bash scripts/sideload-setup.sh --check || true
+
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: parse PowerShell installer
         shell: pwsh
@@ -41,18 +105,16 @@ jobs:
           }
           Write-Host "Sideload-Setup.ps1 parsed successfully"
 
+      - name: run sideloader self-test
+        working-directory: Sideloader
+        run: python app.py --self-test
+
+      - name: launch through the Windows launcher
+        working-directory: Sideloader
+        shell: cmd
+        run: Sideloader.cmd --self-test
+
       - name: report sideload status
         shell: pwsh
         continue-on-error: true
         run: .\Sideload-Setup.ps1 -CheckOnly -NoPause
-
-  linux:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: check shell syntax
-        run: bash -n scripts/sideload-setup.sh
-
-      - name: report sideload status
-        run: bash scripts/sideload-setup.sh --check || true

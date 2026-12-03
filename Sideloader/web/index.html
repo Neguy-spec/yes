@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>cubething Sideloader</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m3.4 7.2 8.6 4.3 8.6-4.3M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <div class="brand-text">
+          <strong>cubething</strong>
+          <span>Sideloader</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-tab="overview">
+          <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6V11h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-tab="install">
+          <svg viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Install IPA</span>
+        </button>
+        <button class="nav-item" data-tab="drivers">
+          <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-.6-.6-2.1 2.3-2.9Z"/></svg>
+          <span>Drivers</span>
+          <span class="nav-badge" id="driverBadge" hidden>!</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5h8M8 13h8M8 17h5"/></svg>
+          <span>Activity</span>
+        </button>
+        <button class="nav-item" data-tab="about">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg>
+          <span>About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="chip-row">
+          <span class="chip" id="platformChip">Loading</span>
+          <span class="chip admin-chip" id="adminChip" hidden>Admin</span>
+        </div>
+        <div class="tiny" id="versionLine">v0.0.0</div>
+        <button class="ghost-btn small" id="quitBtn">Quit sideloader</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p id="pageSubtitle">Connect an iPhone or iPad to get started.</p>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="refreshBtn" title="Refresh device list" aria-label="Refresh">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+          </button>
+          <div class="conn-pill offline" id="connPill"><span class="dot"></span><span id="connText">No device</span></div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- OVERVIEW -->
+        <section class="panel" data-panel="overview">
+          <div class="banner warning" id="setupBanner" hidden>
+            <div class="banner-icon">!</div>
+            <div class="banner-body">
+              <strong>Device drivers need setup</strong>
+              <span id="setupBannerText">Install the Apple mobile stack once, then the app can talk to your iPhone or iPad.</span>
+            </div>
+            <button class="primary-btn small" data-go="drivers">Set up drivers</button>
+          </div>
+
+          <div class="grid two-one">
+            <article class="card device-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">Connected device</span>
+                  <h2 id="deviceName">No iPhone or iPad</h2>
+                </div>
+                <span class="status-badge" id="deviceStatus">Offline</span>
+              </div>
+
+              <div class="device-body">
+                <div class="phone-wrap">
+                  <div class="phone">
+                    <div class="phone-screen">
+                      <div class="phone-island"></div>
+                      <div class="phone-glow"></div>
+                      <div class="phone-cube">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m3.4 7.2 8.6 4.3 8.6-4.3M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                      </div>
+                      <div class="phone-time" id="phoneTime">9:41</div>
+                    </div>
+                  </div>
+                  <div class="phone-shadow"></div>
+                </div>
+
+                <dl class="device-facts">
+                  <div><dt>Model</dt><dd id="deviceModel">—</dd></div>
+                  <div><dt>iOS</dt><dd id="deviceIOS">—</dd></div>
+                  <div><dt>Connection</dt><dd id="deviceConn">—</dd></div>
+                  <div><dt>UDID</dt><dd class="mono" id="deviceUDID">—</dd></div>
+                </dl>
+              </div>
+
+              <div class="card-actions">
+                <button class="ghost-btn" id="refreshDeviceBtn">
+                  <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+                  Refresh
+                </button>
+                <button class="ghost-btn danger-text" id="restartDeviceBtn" disabled>
+                  <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>
+                  Restart device
+                </button>
+              </div>
+            </article>
+
+            <div class="stack">
+              <article class="card quick-card">
+                <span class="eyebrow">Quick install</span>
+                <h3>Drop in an IPA</h3>
+                <p>Signed IPAs install directly. Unsigned IPAs can be handed to Sideloadly for signing.</p>
+                <button class="primary-btn" data-go="install">Choose an IPA</button>
+                <div class="mini-note" id="quickHint">No IPA selected yet.</div>
+              </article>
+
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <span class="eyebrow">Ready to install</span>
+                    <h3>IPA files nearby</h3>
+                  </div>
+                </div>
+                <div class="ipa-list" id="nearbyList">
+                  <div class="empty-row">IPA files next to the app will show up here.</div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">System check</span>
+                <h3>Driver status</h3>
+              </div>
+              <button class="ghost-btn small" data-go="drivers">Manage</button>
+            </div>
+            <div class="component-strip" id="componentStrip"></div>
+          </article>
+        </section>
+
+        <!-- INSTALL -->
+        <section class="panel" data-panel="install" hidden>
+          <div class="grid two-one">
+            <article class="card">
+              <span class="eyebrow">Step 1</span>
+              <h2>Pick your IPA</h2>
+              <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose an IPA file">
+                <div class="drop-icon">
+                  <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+                </div>
+                <strong>Drop an IPA here</strong>
+                <span>or click to browse — files stay on this computer</span>
+                <input type="file" id="fileInput" accept=".ipa" hidden>
+                <div class="upload-bar" id="uploadBar" hidden><div id="uploadFill"></div></div>
+              </div>
+              <div class="path-row">
+                <input class="text-input" id="pathInput" placeholder="/path/to/cubething.ipa" spellcheck="false">
+                <button class="ghost-btn" id="loadPathBtn">Load path</button>
+              </div>
+
+              <div class="ipa-preview" id="ipaPreview" hidden>
+                <div class="app-icon" id="ipaIcon">◈</div>
+                <div class="ipa-meta">
+                  <strong id="ipaName">App.ipa</strong>
+                  <span id="ipaBundle">com.example.app</span>
+                  <div class="badge-row">
+                    <span class="mini-badge" id="ipaVersion">v1.0</span>
+                    <span class="mini-badge" id="ipaSize">0 MB</span>
+                    <span class="mini-badge sign" id="ipaSigned">Unsigned</span>
+                  </div>
+                </div>
+                <button class="icon-btn" id="clearIpaBtn" title="Clear">×</button>
+              </div>
+
+              <div class="notice warn" id="signWarning" hidden>
+                <strong>Unsigned IPA</strong>
+                <span>iOS will reject this unless the device is jailbroken. Sign it with Sideloadly, or force an install attempt.</span>
+                <button class="ghost-btn small" id="openSideloadlyBtn">Open Sideloadly</button>
+              </div>
+            </article>
+
+            <div class="stack">
+              <article class="card">
+                <span class="eyebrow">Step 2</span>
+                <h2>Install</h2>
+                <label class="field-label" for="deviceSelect">Target device</label>
+                <select class="select" id="deviceSelect">
+                  <option value="">No device connected</option>
+                </select>
+                <label class="check-row">
+                  <input type="checkbox" id="forceCheck">
+                  <span>Force install (jailbroken devices only)</span>
+                </label>
+                <button class="primary-btn wide" id="installBtn" disabled>Install IPA</button>
+                <div class="job-status" id="installStatus" hidden>
+                  <div class="job-status-text" id="installStatusText">Working…</div>
+                  <div class="progress-bar"><div id="installProgress"></div></div>
+                </div>
+                <p class="tiny">After a successful install you'll be asked whether to restart the device.</p>
+              </article>
+              <article class="card">
+                <div class="card-head">
+                  <h3>Install log</h3>
+                  <button class="ghost-btn small" data-clear="installLog">Clear</button>
+                </div>
+                <pre class="console" id="installLog">Ready.</pre>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- DRIVERS -->
+        <section class="panel" data-panel="drivers" hidden>
+          <div class="banner danger" id="adminBanner" hidden>
+            <div class="banner-icon">!</div>
+            <div class="banner-body">
+              <strong>Administrator rights required</strong>
+              <span>Relaunch the sideloader as administrator so it can install the Apple USB drivers.</span>
+            </div>
+            <button class="primary-btn small" id="relaunchBtn">Relaunch as admin</button>
+          </div>
+
+          <div class="banner success" id="rebootBanner" hidden>
+            <div class="banner-icon">↻</div>
+            <div class="banner-body">
+              <strong>A restart is needed to finish setup</strong>
+              <span>Windows queued driver changes. Restart now or later — the app will remind you.</span>
+            </div>
+            <button class="primary-btn small" id="restartComputerBtn">Restart computer</button>
+          </div>
+
+          <div class="grid two-one">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">One-click setup</span>
+                  <h2>Apple mobile stack</h2>
+                </div>
+                <button class="primary-btn" id="setupBtn">Install / repair everything</button>
+              </div>
+              <p class="muted">This installs Apple Mobile Device Support, iTunes, every Apple USB driver package, restarts Apple services, and sets up a private iOS communication engine. It is safe to run again.</p>
+              <div class="component-grid" id="componentGrid"></div>
+              <div class="job-status" id="setupStatus" hidden>
+                <div class="job-status-text" id="setupStatusText">Working…</div>
+                <div class="progress-bar"><div id="setupProgress"></div></div>
+              </div>
+              <pre class="console tall" id="setupLog">Setup has not run yet.</pre>
+            </article>
+
+            <div class="stack">
+              <article class="card help-card">
+                <span class="eyebrow">Checklist</span>
+                <h3>Before you start</h3>
+                <ul class="checklist">
+                  <li>Use a data-capable USB cable in a direct port.</li>
+                  <li>Unlock the device and tap <strong>Trust</strong> when asked.</li>
+                  <li>Install iTunes from Apple if winget is unavailable.</li>
+                  <li>Restart the computer when Windows asks.</li>
+                </ul>
+              </article>
+              <article class="card">
+                <h3>Device restart</h3>
+                <p class="muted">After installing an app, iOS sometimes needs a reboot before the home screen icon appears.</p>
+                <button class="ghost-btn" id="restartDeviceBtn2" disabled>Restart connected device</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOGS -->
+        <section class="panel" data-panel="logs" hidden>
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">Everything in one place</span>
+                <h2>Activity log</h2>
+              </div>
+              <div class="button-row">
+                <button class="ghost-btn small" id="downloadLogBtn">Download</button>
+                <button class="ghost-btn small" id="clearGlobalLogBtn">Clear</button>
+              </div>
+            </div>
+            <pre class="console huge" id="globalLog">Sideloader started.</pre>
+          </article>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="panel" data-panel="about" hidden>
+          <div class="grid two">
+            <article class="card">
+              <span class="eyebrow">cubething Sideloader</span>
+              <h2>Fast, local, no account required</h2>
+              <p class="muted">A full desktop UI for installing IPAs, repairing Apple mobile drivers, and restarting devices. It runs entirely on this computer and talks to the device over USB.</p>
+              <dl class="about-facts">
+                <div><dt>Version</dt><dd id="aboutVersion">1.0.0</dd></div>
+                <div><dt>Platform</dt><dd id="aboutPlatform">—</dd></div>
+                <div><dt>Data folder</dt><dd class="mono" id="aboutData">—</dd></div>
+                <div><dt>Log file</dt><dd class="mono" id="aboutLog">—</dd></div>
+              </dl>
+              <div class="button-row">
+                <button class="primary-btn" id="openSideloadlyBtn2">Open Sideloadly</button>
+                <button class="ghost-btn" id="quitBtn2">Quit</button>
+              </div>
+            </article>
+            <article class="card">
+              <span class="eyebrow">How signing works</span>
+              <h3>Signed vs unsigned</h3>
+              <p class="muted">iOS only installs apps signed with an Apple ID or a development certificate. This app installs already-signed IPAs directly. For unsigned builds, use the built-in hand-off to Sideloadly, or install on a jailbroken device with Force install enabled.</p>
+              <p class="muted">The driver setup installs Sideloadly automatically on Windows when winget is available.</p>
+              <div class="notice info">
+                <strong>Tip</strong>
+                <span>Keep the sideloader window open while installing. Closing it stops the local server.</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="modal-backdrop" id="modalRoot" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

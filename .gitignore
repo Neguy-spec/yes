@@ -16,6 +16,9 @@ playground.xcworkspace
 .vscode/
 __pycache__/
 *.pyc
+Sideloader/dist/
+nightly/cubething-sideloader.zip
+stable/cubething-sideloader.zip
 FILES/output/
 FILES/Resources/Engines/
 FILES/Stockfish/src/*.nnue

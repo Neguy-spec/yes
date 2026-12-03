@@ -1,0 +1,4 @@
+# The sideloader core uses only the Python standard library.
+# pymobiledevice3 is installed into a private virtual environment on first setup.
+# Kept here so packaging tools and scanners see the real dependency range.
+pymobiledevice3>=11,<12

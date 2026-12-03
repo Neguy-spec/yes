@@ -1,4 +1,4 @@
-.PHONY: help parse validate check build nightly stable verify clean ci zip fix safe-build extras autocommit autocommit-stop autocommit-status install-autocommit
+.PHONY: help parse validate check build nightly stable verify clean ci zip fix safe-build extras sideloader sideloader-check autocommit autocommit-stop autocommit-status install-autocommit
 
 VALIDATE_BIN := /tmp/opencode/cfop-validate
 
@@ -15,6 +15,8 @@ help:
 	@echo "  make ci         check + build both variants"
 	@echo "  make extras     Regenerate COLL, ZBLS/ZBLL libraries and algorithm alternatives"
 	@echo "  make zip        Rebuild ultimate-devspace.zip"
+	@echo "  make sideloader Build the cubething-sideloader release zip"
+	@echo "  make sideloader-check Run the sideloader self-test"
 	@echo "  make fix        Apply repairs from the last failed build log"
 	@echo "  make safe-build Build with automatic failure repair and retry"
 	@echo "  make autocommit Start the never-stop auto-commit daemon"
@@ -55,6 +57,12 @@ ci: check
 
 zip:
 	bash scripts/create-devspace-zip.sh
+
+sideloader:
+	bash Sideloader/package.sh
+
+sideloader-check:
+	cd Sideloader && python3 app.py --self-test
 
 fix:
 	@LOG=$$(ls -t .build-fix/logs/*.log 2>/dev/null | head -1); \
