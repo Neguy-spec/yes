@@ -1,4 +1,4 @@
-.PHONY: help parse validate check build nightly stable verify clean ci zip fix safe-build extras
+.PHONY: help parse validate check build nightly stable verify clean ci zip fix safe-build extras autocommit autocommit-stop autocommit-status install-autocommit
 
 VALIDATE_BIN := /tmp/opencode/cfop-validate
 
@@ -17,6 +17,10 @@ help:
 	@echo "  make zip        Rebuild ultimate-devspace.zip"
 	@echo "  make fix        Apply repairs from the last failed build log"
 	@echo "  make safe-build Build with automatic failure repair and retry"
+	@echo "  make autocommit Start the never-stop auto-commit daemon"
+	@echo "  make autocommit-stop   Stop the auto-commit daemon"
+	@echo "  make autocommit-status Show auto-commit daemon state"
+	@echo "  make install-autocommit Persist auto-commit across reboots/shells"
 
 extras:
 	node Tools/generate-extras.js
@@ -59,3 +63,16 @@ fix:
 
 safe-build:
 	bash scripts/safe-build.sh --variant all --clean
+
+autocommit:
+	bash scripts/start-autocommit.sh
+
+autocommit-stop:
+	bash scripts/stop-autocommit.sh
+
+autocommit-status:
+	@pgrep -af '[a]utocommit-daemon\.sh|[w]atch-autocommit\.sh' || echo "autocommit daemon is not running"
+	@tail -n 5 /tmp/opencode/autocommit.log 2>/dev/null || true
+
+install-autocommit:
+	bash scripts/install-autocommit.sh
