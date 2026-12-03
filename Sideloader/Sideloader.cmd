@@ -11,15 +11,21 @@ echo.
 set "PY_EXE="
 set "PY_ARGS="
 
-where py >nul 2>nul
+where python >nul 2>nul
 if not errorlevel 1 (
-  set "PY_EXE=py"
-  set "PY_ARGS=-3"
+  python -c "import sys; raise SystemExit(0 if sys.version_info >= (3,9) else 1)" >nul 2>nul
+  if not errorlevel 1 set "PY_EXE=python"
 )
 
 if not defined PY_EXE (
-  where python >nul 2>nul
-  if not errorlevel 1 set "PY_EXE=python"
+  where py >nul 2>nul
+  if not errorlevel 1 (
+    py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3,9) else 1)" >nul 2>nul
+    if not errorlevel 1 (
+      set "PY_EXE=py"
+      set "PY_ARGS=-3"
+    )
+  )
 )
 
 if not defined PY_EXE (
