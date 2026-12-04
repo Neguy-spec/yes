@@ -40,6 +40,7 @@ struct DrillzView: View {
                         Text("Brain Lab").tag(Mode.brain)
                     }
                     .pickerStyle(.segmented)
+                    .tint(RahhStyle.accent)
 
                     if mode == .brain {
                         BrainTrainingView()
@@ -56,6 +57,7 @@ struct DrillzView: View {
                 }
                 .padding()
             }
+            .background(RahhStyle.paper.ignoresSafeArea())
             .navigationTitle("Training Lab")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { restart() }
@@ -68,9 +70,10 @@ struct DrillzView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Known \(knownSet.count) / \(MemCards.all.count)")
                     .font(.subheadline.weight(.bold))
+                    .foregroundColor(RahhStyle.ink)
                 Text("Streak \(streak)")
                     .font(.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(RahhStyle.inkSecondary)
             }
             Spacer()
             Button(action: { restart() }) {
@@ -78,10 +81,10 @@ struct DrillzView: View {
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.bordered)
+            .tint(RahhStyle.accent)
         }
         .padding(14)
-        .rahhPanel()
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private var modeBit: some View {
@@ -91,6 +94,7 @@ struct DrillzView: View {
                 Text("Quiz").tag(true)
             }
             .pickerStyle(.segmented)
+            .tint(RahhStyle.accent)
             .onChange(of: quizMode) { _ in
                 revealed = false
                 picked = nil
@@ -99,11 +103,11 @@ struct DrillzView: View {
 
             Toggle("Only missed cases", isOn: $onlyMissed)
                 .font(.caption.weight(.semibold))
+                .tint(RahhStyle.accent)
                 .onChange(of: onlyMissed) { _ in restart() }
         }
         .padding(14)
-        .rahhPanel()
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private func cardBit(_ card: MemCard) -> some View {
@@ -113,21 +117,21 @@ struct DrillzView: View {
                     .font(.caption2.weight(.bold))
                     .padding(.horizontal, 9)
                     .padding(.vertical, 4)
-                    .background(Color.accentColor.opacity(0.16))
-                    .foregroundColor(.accentColor)
-                    .cornerRadius(8)
+                    .background(Capsule().fill(RahhStyle.accent.opacity(0.14)))
+                    .foregroundColor(RahhStyle.accent)
                 Spacer()
                 Text("\(index + 1) / \(cards.count)")
                     .font(.caption.monospacedDigit())
-                    .foregroundColor(.secondary)
+                    .foregroundColor(RahhStyle.inkSecondary)
             }
 
             Text(card.title)
                 .font(.headline)
+                .foregroundColor(RahhStyle.ink)
 
             Text(card.cue)
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
 
             if quizMode {
                 quizBit(card)
@@ -137,8 +141,7 @@ struct DrillzView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .rahhPanel()
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private func studyBit(_ card: MemCard) -> some View {
@@ -147,25 +150,28 @@ struct DrillzView: View {
                 HStack {
                     Text(revealed ? card.alg : "Reveal algorithm")
                         .font(revealed ? .caption.monospaced().weight(.bold) : .subheadline.weight(.semibold))
-                        .foregroundColor(revealed ? .accentColor : .primary)
+                        .foregroundColor(revealed ? RahhStyle.accent : RahhStyle.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: revealed ? "eye.slash" : "eye")
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
                 .padding(12)
-                .background(Color(.tertiarySystemBackground))
-                .cornerRadius(6)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color(.tertiarySystemBackground))
+                )
             }
             .buttonStyle(.plain)
 
             if knownSet.contains(card.id) {
-                Text("Known")
+                Label("Known", systemImage: "checkmark.circle.fill")
                     .font(.caption2)
-                    .foregroundColor(.green)
+                    .foregroundColor(RahhStyle.mint)
             }
             if missedSet.contains(card.id) {
-                Text("Missed · review again")
+                Label("Missed · review again", systemImage: "arrow.counterclockwise.circle.fill")
                     .font(.caption2)
-                    .foregroundColor(.orange)
+                    .foregroundColor(RahhStyle.accentSoft)
             }
         }
     }
@@ -174,7 +180,7 @@ struct DrillzView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Which algorithm fits this case?")
                 .font(.caption.weight(.bold))
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
 
             ForEach(options, id: \.self) { alg in
                 Button(action: { pick(alg) }) {
@@ -182,9 +188,11 @@ struct DrillzView: View {
                         .font(.caption.monospaced())
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(10)
-                        .background(optionColor(alg, card: card))
-                        .cornerRadius(5)
-                        .foregroundColor(.primary)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(optionColor(alg, card: card))
+                        )
+                        .foregroundColor(RahhStyle.ink)
                 }
                 .buttonStyle(.plain)
                 .disabled(picked != nil)
@@ -192,13 +200,13 @@ struct DrillzView: View {
 
             if let picked {
                 if picked == card.alg {
-                    Text("Got it")
+                    Label("Got it", systemImage: "checkmark.circle.fill")
                         .font(.caption.weight(.bold))
-                        .foregroundColor(.green)
+                        .foregroundColor(RahhStyle.mint)
                 } else {
-                    Text("Missed · \(card.alg)")
+                    Label("Missed · \(card.alg)", systemImage: "arrow.counterclockwise.circle.fill")
                         .font(.caption.weight(.bold))
-                        .foregroundColor(.orange)
+                        .foregroundColor(RahhStyle.accentSoft)
                 }
             }
         }
@@ -211,28 +219,29 @@ struct DrillzView: View {
                     Text("Review again")
                         .font(.caption.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Color.orange.opacity(0.18))
-                        .foregroundColor(.orange)
-                        .cornerRadius(6)
+                        .background(Capsule().fill(RahhStyle.accentSoft.opacity(0.20)))
+                        .foregroundColor(RahhStyle.accent)
                 }
+                .buttonStyle(.plain)
 
                 Button(action: { record(card, knew: true); advance() }) {
                     Text("Got it")
                         .font(.caption.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Color.green.opacity(0.18))
-                        .foregroundColor(.green)
-                        .cornerRadius(6)
+                        .background(Capsule().fill(RahhStyle.mint.opacity(0.20)))
+                        .foregroundColor(RahhStyle.mint)
                 }
+                .buttonStyle(.plain)
             }
 
             Button(action: { advance() }) {
                 Image(systemName: "chevron.right")
                     .font(.subheadline.weight(.bold))
                     .frame(width: 42, height: 42)
-                    .background(Color(.tertiarySystemBackground))
-                    .cornerRadius(6)
+                    .background(Circle().fill(Color(.tertiarySystemBackground)))
+                    .foregroundColor(RahhStyle.ink)
             }
+            .buttonStyle(.plain)
             .disabled(quizMode && picked == nil && !revealed)
         }
     }
@@ -241,29 +250,29 @@ struct DrillzView: View {
         VStack(spacing: 10) {
             Text("Session complete")
                 .font(.headline)
+                .foregroundColor(RahhStyle.ink)
             Text("\(knownSet.count) known · \(missedSet.count) in the review pile.")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
             Button(action: { restart() }) {
                 Text("Run it again")
                     .font(.subheadline.weight(.bold))
                     .padding(.horizontal, 18)
                     .padding(.vertical, 10)
-                    .background(Color.accentColor)
+                    .background(Capsule().fill(RahhStyle.accent))
                     .foregroundColor(.white)
-                    .cornerRadius(6)
             }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 36)
-        .rahhPanel()
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private func optionColor(_ alg: String, card: MemCard) -> Color {
         guard let picked else { return Color(.tertiarySystemBackground) }
-        if alg == card.alg { return Color.green.opacity(0.20) }
-        if alg == picked { return Color.red.opacity(0.20) }
+        if alg == card.alg { return RahhStyle.mint.opacity(0.20) }
+        if alg == picked { return RahhStyle.accent.opacity(0.18) }
         return Color(.tertiarySystemBackground)
     }
 
@@ -313,5 +322,3 @@ struct DrillzView: View {
         buildOptions()
     }
 }
-
-
