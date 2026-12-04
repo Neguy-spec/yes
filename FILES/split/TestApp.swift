@@ -1,5 +1,4 @@
 import SwiftUI
-import CoreML
 
 @main
 struct TestApp: App {
@@ -9,8 +8,7 @@ struct TestApp: App {
         WindowGroup {
             HomeView()
                 .environmentObject(spotify)
+                .tint(RahhStyle.accent)
         }
     }
 }
-
-
