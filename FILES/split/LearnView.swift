@@ -74,6 +74,7 @@ struct LearnView: View {
                 }
                 .padding()
             }
+            .background(RahhStyle.paper.ignoresSafeArea())
             .navigationTitle(initialCategoryFilter?.rawValue ?? "Full CFOP & Fingertricks")
             .searchable(text: $searchText, prompt: "Search F2L cases, Sune, T-Perm, M2...")
         }
@@ -97,11 +98,11 @@ struct LearnView: View {
             if let lesson = nextLesson {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.right.circle.fill")
-                        .foregroundColor(.accentColor)
+                        .foregroundColor(RahhStyle.accent)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Next up")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(RahhStyle.inkSecondary)
                         Text(lesson.title)
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
@@ -119,28 +120,31 @@ struct LearnView: View {
                 .foregroundColor(color)
             Text(value)
                 .font(.caption.weight(.bold))
+                .foregroundColor(RahhStyle.ink)
             Text(title)
                 .font(.caption2)
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(color.opacity(0.10))
-        .cornerRadius(6)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(color.opacity(0.12))
+        )
     }
 
     private var shortcutCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Shortest Routes First", systemImage: "sparkles")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.teal)
+                .foregroundColor(RahhStyle.mint)
             Text("Every lesson opens on the shortest sourced algorithm with a full hand script. Switch routes any time to compare alternatives.")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
 
             Toggle("Show only shortest-route lessons", isOn: $shortestOnly)
                 .font(.caption.weight(.semibold))
-                .tint(.teal)
+                .tint(RahhStyle.mint)
 
             HStack(spacing: 6) {
                 Text("\(AlgorithmAlternativeStore.totalOptions) algorithms")
@@ -150,19 +154,18 @@ struct LearnView: View {
                 Text("all fingertricks")
             }
             .font(.caption2.weight(.semibold))
-            .foregroundColor(.accentColor)
+            .foregroundColor(RahhStyle.accent)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.teal.opacity(0.10))
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private var fingertrickEncyclopediaLink: some View {
         NavigationLink(destination: FingertrickEncyclopediaView()) {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(RahhStyle.accent.opacity(0.16))
                         .frame(width: 42, height: 42)
                     Image(systemName: "hand.raised.fingers.spread.fill")
@@ -171,18 +174,18 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Fingertrick Encyclopedia")
                         .font(.subheadline.weight(.semibold))
+                        .foregroundColor(RahhStyle.ink)
                     Text("Every move, hand, finger, tip and 3D cue")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(RahhStyle.inkSecondary)
             }
             .padding(13)
-            .rahhPanel()
-            .cornerRadius(6)
+            .rahhCard()
         }
         .buttonStyle(.plain)
     }
@@ -192,7 +195,7 @@ struct LearnView: View {
             NavigationLink(destination: CubeMethodLabView()) {
                 HStack(spacing: 12) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(RahhStyle.accent.opacity(0.16))
                             .frame(width: 42, height: 42)
                         Image(systemName: "cube.transparent")
@@ -201,18 +204,18 @@ struct LearnView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Cube methods")
                             .font(.subheadline.weight(.semibold))
+                            .foregroundColor(RahhStyle.ink)
                         Text("11 methods, with summer and winter reps")
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(RahhStyle.inkSecondary)
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.semibold))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
                 .padding(13)
-                .rahhPanel()
-                .cornerRadius(6)
+                .rahhCard()
             }
             .buttonStyle(.plain)
 
@@ -220,22 +223,22 @@ struct LearnView: View {
                 NavigationLink(destination: CubeAllCasesView()) {
                     Label("All cases", systemImage: "square.grid.3x3.fill")
                         .font(.caption.weight(.bold))
+                        .foregroundColor(RahhStyle.mint)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .rahhPanel()
+                        .rahhCard(cornerRadius: 12)
                 }
                 .buttonStyle(.plain)
-                .foregroundColor(RahhStyle.mint)
 
                 NavigationLink(destination: CubeSeasonPlaybookView()) {
                     Label("Summer & winter", systemImage: "sun.and.horizon.fill")
                         .font(.caption.weight(.bold))
+                        .foregroundColor(RahhStyle.accentSoft)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .rahhPanel()
+                        .rahhCard(cornerRadius: 12)
                 }
                 .buttonStyle(.plain)
-                .foregroundColor(.orange)
             }
         }
     }
@@ -251,29 +254,29 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(initialCategoryFilter == .f2lAlternatives ? "Alternatives Instead Of 41 Cases" : "Drill Log")
                         .font(.headline)
+                        .foregroundColor(RahhStyle.ink)
                     Text("\(done) of \(relevant.count) lessons mastered")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
                 Spacer()
                 Text("\(Int(pct * 100))%")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(RahhStyle.accent)
             }
 
             ProgressView(value: pct)
-                .tint(.accentColor)
+                .tint(RahhStyle.accent)
         }
         .padding(16)
-        .rahhPanel()
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private var brainTrainingLink: some View {
         NavigationLink(destination: BrainTrainingView()) {
             HStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(RahhStyle.accent.opacity(0.16))
                         .frame(width: 42, height: 42)
                     Image(systemName: "brain.head.profile")
@@ -282,18 +285,18 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Train like your brain actually learns")
                         .font(.subheadline.weight(.semibold))
+                        .foregroundColor(RahhStyle.ink)
                     Text("Retrieve first, grade confidence, revisit weak cases.")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(RahhStyle.inkSecondary)
             }
             .padding(13)
-            .rahhPanel()
-            .cornerRadius(6)
+            .rahhCard()
         }
         .buttonStyle(.plain)
     }
@@ -308,30 +311,28 @@ struct LearnView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Best F2L Alternatives Compared", systemImage: "sparkles")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.teal)
+                .foregroundColor(RahhStyle.mint)
             Text("• Keyhole: Leave 1 bottom corner open, use D/D' to insert 3 middle edges in 4 moves.\n• 8355: Use only Sexy Move (R U R' U') + a working corner.\n• 3-Trigger Intuitive: Hide corner -> align edge -> restore.")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.teal.opacity(0.12))
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private var zbExplainerCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("ZB Flow, Not A Separate ZBL Step", systemImage: "bolt.fill")
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(.red)
+                .foregroundColor(RahhStyle.accent)
             Text("ZBLS inserts the last F2L pair and orients the last-layer edges. ZBLL then solves the whole last layer in one alg. This app uses ZB Flow as the umbrella label because ZBL is not a standard acronym. Current databases list 493 ZBLL cases; the starter set here covers representative cases from each family.")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.red.opacity(0.10))
-        .cornerRadius(6)
+        .rahhCard()
     }
 
     private var lessonsListSection: some View {
@@ -340,12 +341,13 @@ struct LearnView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .font(.largeTitle)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                     Text("No matching algorithms found")
                         .font(.headline)
+                        .foregroundColor(RahhStyle.ink)
                     Text("Try Keyhole, Sune, T-Perm, ZBLS or M2.")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
@@ -367,10 +369,10 @@ struct LearnView: View {
         return HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(done ? Color.green.opacity(0.16) : Color.accentColor.opacity(0.14))
+                    .fill(done ? RahhStyle.mint.opacity(0.16) : RahhStyle.accent.opacity(0.12))
                     .frame(width: 46, height: 46)
                 Image(systemName: done ? "checkmark.seal.fill" : lesson.category.systemImage)
-                    .foregroundColor(done ? .green : .accentColor)
+                    .foregroundColor(done ? RahhStyle.mint : RahhStyle.accent)
                     .font(.title3)
             }
 
@@ -378,36 +380,33 @@ struct LearnView: View {
                 HStack(spacing: 6) {
                     Text(lesson.title)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
+                        .foregroundColor(RahhStyle.ink)
                         .lineLimit(1)
                     Spacer()
                     Text(lesson.difficulty.rawValue)
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
-                        .background(Color(.tertiarySystemBackground))
-                        .cornerRadius(6)
+                        .background(Capsule().fill(Color(.tertiarySystemBackground)))
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
 
                 Text(lesson.algorithm)
                     .font(.caption.monospaced().weight(.medium))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(RahhStyle.accent)
                     .lineLimit(1)
 
                 Text(lesson.recognitionCue)
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(RahhStyle.inkSecondary)
                     .lineLimit(2)
             }
 
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
+                .foregroundColor(RahhStyle.inkSecondary)
         }
         .padding(14)
-        .rahhPanel()
-        .cornerRadius(6)
+        .rahhCard()
     }
 }
-
-
