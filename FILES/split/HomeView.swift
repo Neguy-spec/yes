@@ -75,6 +75,7 @@ struct HomeView: View {
                     .tag(Tab.chess)
             }
         }
+        .tint(RahhStyle.accent)
         .onAppear {
             shake.start()
         }
@@ -86,19 +87,21 @@ struct HomeView: View {
         }
         .overlay(alignment: .top) {
             if !chessUnlocked && shake.progress > 0 {
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     Label("Shake phone for 10 seconds", systemImage: "hand.raised.fingers.spread.fill")
                         .font(.caption.weight(.bold))
+                        .foregroundColor(RahhStyle.ink)
                     Text("Keep shaking to unlock the chess easter egg")
                         .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                     ProgressView(value: shake.progress)
+                        .tint(RahhStyle.accent)
                     Text(String(format: "%.1f / 10.0 seconds", shake.progress * 10))
                         .font(.caption2.monospacedDigit())
-                        .foregroundColor(.secondary)
+                        .foregroundColor(RahhStyle.inkSecondary)
                 }
-                .padding(12)
-                .rahhPanel()
+                .padding(14)
+                .rahhCard()
                 .padding()
             }
         }
@@ -120,5 +123,3 @@ struct HomeView: View {
         }
     }
 }
-
-
